@@ -7,9 +7,9 @@
 <title>Rebound after Drawdown</title>
 <link rel="stylesheet" href="../../../shared/utfit.css">
 <style>
-  .mh{padding:44px 0 18px}
-  .mh h1{font-size:40px;line-height:1.15;letter-spacing:-.02em}
-  .mh .sub{margin-top:8px;color:#6b7290;font-size:15px;max-width:760px;line-height:1.6}
+  .mh{padding:22px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+  .mh h1{font-size:28px;line-height:1.2;letter-spacing:-.01em}
+  .mh .sub{color:#6b7290;font-size:13.5px}
   .empty{border:1.5px dashed #d5daea;border-radius:18px;padding:40px;text-align:center;color:#6b7290;margin:20px 0 60px}
   .empty a{color:#2f56ff;font-weight:600}
   #view{width:100%;border:0;display:block;margin-bottom:60px;min-height:400px}
@@ -48,7 +48,7 @@ function fit(){ if (D && D.documentElement) frame.style.height = D.getElementByI
 frame.addEventListener('load', async () => {
   const api = await waitReady();
   if (!api || !api.ready()){ $('sub').textContent = ''; $('empty').hidden = false; frame.hidden = true; return; }
-  $('sub').textContent = `ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown แล้วผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจากวันแรกที่ลงถึง Median และนับจากจุดต่ำสุด ข้อมูลจาก ${api.csvName() || 'ไฟล์ Model Performance'}`;
+  $('sub').textContent = `ข้อมูลจาก ${api.csvName() || 'ไฟล์ Model Performance'}`;   // the section hint explains the method
   const css = D.createElement('style');
   css.textContent = `html,body{background:transparent!important;margin:0!important;padding:0!important;overflow:hidden}
     body > *:not(#rroot){display:none!important}

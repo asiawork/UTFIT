@@ -116,9 +116,16 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .rb-tbl tfoot td{text-align:right;padding:7px 10px;border-top:2px solid var(--navy);font-weight:600}
 .rb-tbl tfoot td:first-child{text-align:left}
 .rb-dot{cursor:pointer}
-.rbp-pick{display:grid;gap:10px;margin-bottom:4px}
-.rbp-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.rbp-row>span{width:52px;font-weight:600;color:var(--navy);font-size:14px}
+.rbp-pick{background:#fff;border:1.5px solid var(--line);border-radius:12px;margin-bottom:4px}
+.rbp-top{display:flex;flex-wrap:wrap;gap:10px 22px;padding:10px 14px}
+.rbp-grp{display:flex;align-items:center;gap:10px}
+.rbp-grp>span{font-weight:600;color:var(--navy);font-size:14px}
+.rbp-seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
+.rbp-seg button{border:0;border-left:1.5px solid var(--line);background:#fff;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap}
+.rbp-seg button:first-child{border-left:0}
+.rbp-seg button:hover{background:#eef1f6}
+.rbp-seg button[aria-checked="true"]{background:var(--navy);color:#fff}
+.rbp-per{border-top:1px solid var(--line);padding:8px 14px;background:#fafbfc;border-radius:0 0 12px 12px}
 @media print{.rb-sec{display:none !important}}
 body.capturing #rbFig{padding:14px 18px 16px}
 .rb-figbar{display:flex;justify-content:flex-end;margin:8px 0 -4px}
@@ -1878,14 +1885,15 @@ function reboundPage(root){
       const m = RBP.sel, pf = WP.portfolio(FULL, {[m]: 1}, state.start, state.end); title = m;
       if (pf.dates.length >= 30) R = {pf, med: WP.stats(pf, MODEL_INFO[m].filter / 100).cycDDMedian, start: pf.dates[0], end: pf.dates[pf.dates.length - 1], okey: 'rbm-' + m, title};
     }
-    const btn = (id, label, sub) => `<button role="radio" aria-checked="${id === RBP.sel}" data-sel="${id}">${label}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+    const btn = (id, label, tip) => `<button role="radio" aria-checked="${id === RBP.sel}" data-sel="${id}"${tip ? ` title="${esc(tip)}"` : ''}>${label}</button>`;
+    // one compact bar: plans and models side by side, the period underneath
     root.innerHTML = `<div class="rbp-pick">
-        <div class="rbp-row"><span>แผน</span><div class="period-opts" role="radiogroup" aria-label="แผน">${plans.map(p => btn(p.id, 'แผน ' + p.no, p.name)).join('')}</div></div>
-        <div class="rbp-row"><span>โมเดล</span><div class="period-opts" role="radiogroup" aria-label="โมเดล">${models.map(m => btn(m, m)).join('')}</div></div>
-        <div id="rbpPeriod"></div></div>
+        <div class="rbp-top"><div class="rbp-grp"><span>แผน</span><div class="rbp-seg" role="radiogroup" aria-label="แผน">${plans.map(p => btn(p.id, 'แผน ' + p.no, p.name)).join('')}</div></div>
+        <div class="rbp-grp"><span>โมเดล</span><div class="rbp-seg" role="radiogroup" aria-label="โมเดล">${models.map(m => btn(m, m)).join('')}</div></div></div>
+        <div id="rbpPeriod" class="rbp-per"></div></div>
       <section class="eq rb-sec" id="rb">${R ? '' : '<div class="hint">ข้อมูลในช่วงนี้ไม่พอ</div>'}</section>`;
     root.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { RBP.sel = b.dataset.sel; draw(); });
-    const pb = root.querySelector('#rbpPeriod'); pb.innerHTML = periodHTML(false, true, ['slide']);   // the slide period is for the reports only bindPeriod(pb, draw);
+    const pb = root.querySelector('#rbpPeriod'); pb.innerHTML = periodHTML(false, true, ['slide']); bindPeriod(pb, draw);   // the slide period is for the reports only
     if (R) reboundInto(root.querySelector('#rb'), R);
   };
   draw();
