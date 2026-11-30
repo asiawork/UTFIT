@@ -96,6 +96,10 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .hp-tbl tr.na td{color:var(--muted);text-align:left}
 .pbar{display:inline-block;width:90px;height:7px;border-radius:999px;background:#fde2e2;overflow:hidden}
 .pbar i{display:block;height:100%;background:#16a34a}
+.rb-tabs{display:flex;border-bottom:2px solid var(--line);margin:6px 0 10px}
+.rb-tabs button{border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;padding:10px 22px;font:inherit;font-size:16px;font-weight:600;color:var(--muted);cursor:pointer}
+.rb-tabs button:hover{color:var(--navy)}
+.rb-tabs button[aria-selected="true"]{color:var(--navy);font-weight:700;border-bottom-color:var(--navy);background:#f3f5f9;border-radius:8px 8px 0 0}
 .rb-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 4px}
 .rb-kpi>div{border:1px solid var(--line);border-radius:8px;padding:9px 12px}
 .rb-kpi span{display:block;font-size:12px;color:var(--muted)}
@@ -139,6 +143,8 @@ body.capturing #rbFig{padding:14px 18px 16px}
 .eq-legend i{display:inline-block;width:18px;height:0;border-top:2.5px solid}
 .eq-legend i.thin{border-top-width:1.5px}
 .eq-legend i.box{width:14px;height:10px;border:0}
+.eq-legend i.dot{width:10px;height:10px;border:0;border-radius:50%}
+.eq-legend i.dia{width:9px;height:9px;border:2.4px solid;background:#fff;transform:rotate(45deg);margin:0 2px}
 .eq-wrap{position:relative}
 .eq svg{display:block;width:100%;height:auto;overflow:visible}
 .eq-sub{font-family:var(--head);font-size:13px;color:var(--navy);font-weight:600;margin:10px 0 2px}
@@ -1670,19 +1676,24 @@ function drawHolding(r){
 
 /* ================= rebound after drawdown (plans 1-5 only, screen only, not in reports) ================= */
 // episode = peak -> (trough) -> back to that peak; kept when its trough is deeper than the plan's Median Drawdown.
-// return after h months = NAV(last date <= EDATE(trough, h)) / NAV(trough) - 1
-const RB_H = [3, 6];
+// return after h months = NAV(last date <= EDATE(start, h)) / NAV(start) - 1, start = the trough (after) or
+// the first day the drawdown reached the Median (m, afterM), at that day's NAV since a fund can only be bought at its daily NAV
+const RB_H = [3, 6, 12], hLab = h => h === 12 ? '1Y' : h + 'M';
+function rbAfter(v, d, s, base = v[s]){
+  const n = v.length, last = d[n - 1];
+  return RB_H.map(h => { const tg = WP.edate(d[s], h); if (tg > last) return null;
+    let j = s; while (j + 1 < n && d[j + 1] <= tg) j++; return {h, j, r: v[j] / base - 1}; });
+}
 function reboundEvents(pf, med){
-  const v = pf.nav, d = pf.dates, n = v.length, out = [], last = d[n - 1];
+  const v = pf.nav, d = pf.dates, n = v.length, out = [];
   let pk = 0;
   for (let i = 1; i < n; i++){
     if (v[i] >= v[pk]){ pk = i; continue; }
     let k = i, t = i; while (k < n && v[k] < v[pk]){ if (v[k] < v[t]) t = k; k++; }
     const dd = v[t] / v[pk] - 1;
     if (dd < med){
-      const after = RB_H.map(h => { const tg = WP.edate(d[t], h); if (tg > last) return null;
-        let j = t; while (j + 1 < n && d[j + 1] <= tg) j++; return {h, j, r: v[j] / v[t] - 1}; });
-      out.push({pk, t, k: k < n ? k : null, dd, after});
+      let m = pk + 1; while (v[m] / v[pk] - 1 > med) m++;
+      out.push({pk, t, m, k: k < n ? k : null, dd, ddM: v[m] / v[pk] - 1, after: rbAfter(v, d, t), afterM: rbAfter(v, d, m)});
     }
     pk = k < n ? k : pk; i = k;
   }
@@ -1702,12 +1713,18 @@ function reboundInto(box, R){
   const ev = reboundEvents(pf, med), key = e => pf.dates[e.t];
   const off = (EQ.rbOff = EQ.rbOff || {})[R.okey] = (EQ.rbOff[R.okey] || new Set());   // troughs left out, per plan / model
   const inc = e => !off.has(key(e)), use = ev.filter(inc);
+  // tab: returns counted from the first day the round reached the Median, or from its trough (max drawdown)
+  const isM = (EQ.rbBase || 'med') === 'med', F = isM ? 'afterM' : 'after', A = e => isM ? e.m : e.t, lev = e => isM ? e.ddM : e.dd;
+  const fromTxt = isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุด';
   let pk = -Infinity; const dd = pf.nav.map(x => { if (x > pk) pk = x; return x / pk - 1; });
   const cum = pf.nav.map(x => x / pf.nav[0] - 1);
 
-  const W = 1100, padL = 66, padR = 18, padT = 14, padB = 30, H1 = 320, H2 = 170, H3 = 260;
+  const W = 1100, padL = 66, padR = 18, padT = 14, padB = 30, H2 = 170;
   const x = i => padL + (W - padL - padR) * i / (n - 1);
   let lo = Math.min(0, ...cum), hi = Math.max(0, ...cum); const st = niceStep(hi - lo || 0.01, 5); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
+  // each round that already has a 3M figure gets a box with its 3M/6M near it on the top chart, with an arrow to its trough
+  const bxUse = use.filter(e => e[F].some(Boolean)), BW = 158, BH = 104;
+  const H1 = bxUse.length ? 470 : 330;
   const yTop = hi + (hi - lo) * 0.12, yBot = lo - (hi - lo) * 0.07;
   const y1 = v => padT + (H1 - padT - padB) * (yTop - v) / (yTop - yBot);
   const ddMin = Math.min(...dd, med), st2 = niceStep(-ddMin || 0.001, 4), ddLo = Math.floor(ddMin / st2) * st2 || -st2;
@@ -1720,25 +1737,55 @@ function reboundInto(box, R){
   const path = (v, yf) => v.map((val, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + yf(val).toFixed(1)).join('');
   const lbl = (X, Y, t, c, anchor = 'middle') => `<text x="${X}" y="${Y}" text-anchor="${anchor}" font-size="12.5" font-weight="600" fill="${c}" stroke="#fff" stroke-width="4" paint-order="stroke">${t}</text>`;
   const rc = v => v == null ? '#8b93a3' : v >= 0 ? 'var(--pos)' : 'var(--neg)';
-  const tip = (e, q) => `<title>#${q + 1} ${thDate(key(e))}: ${pct(e.dd)}${e.after.map((a, k) => a ? ` ${RB_H[k]}M ${pct(a.r)}` : '').join('')}</title>`;
+  const tip = (e, q) => `<title>#${q + 1} จุดต่ำสุด ${thDate(key(e))}: ${pct(e.dd)}\nนับจาก${fromTxt} ${thDate(pf.dates[A(e)])}:${e[F].map((a, k) => a ? ` ${hLab(RB_H[k])} ${pct(a.r)}` : '').join('') || ' —'}</title>`;
+  const MC = '#e8a317', MT = '#b7790f';   // Median: diamond and box heading
 
+  // Median diamond; when it would sit on the trough dot it becomes a larger open outline around that dot so both show
+  const dia = e => { const mx = x(e.m), my = y1(cum[e.m]), near = Math.hypot(mx - x(e.t), my - y1(cum[e.t])) < 12, cx = near ? x(e.t) : mx, cy = near ? y1(cum[e.t]) : my, h = near ? 9 : 5;
+    return `<rect x="${cx - h}" y="${cy - h}" width="${2 * h}" height="${2 * h}" transform="rotate(45 ${cx} ${cy})" fill="${near ? 'none' : '#fff'}" stroke="${MC}" stroke-width="2.4"/>`; };
   // timeline: every episode; left-out ones are grey hollow dots without the 3M/6M trail
   const all1 = ev.map((e, q) => { const ty = y1(cum[e.t]), on = inc(e);
-    let pts = `${x(e.t)},${ty}`; e.after.forEach(a => { if (a) pts += ` ${x(a.j)},${y1(cum[a.j])}`; });
+    let pts = `${x(A(e))},${y1(cum[A(e)])}`; e[F].forEach(a => { if (a) pts += ` ${x(a.j)},${y1(cum[a.j])}`; });
     return `<g class="rb-dot" data-rb="${key(e)}">${on ? `<polyline points="${pts}" fill="none" stroke="#8b93a3" stroke-width="1.2" stroke-dasharray="3 2"/>
-      ${e.after.map(a => a ? `<circle cx="${x(a.j)}" cy="${y1(cum[a.j])}" r="4" fill="${rc(a.r)}"/>` : '').join('')}` : ''}
-      <circle cx="${x(e.t)}" cy="${ty}" r="5" fill="${on ? 'var(--neg)' : '#fff'}" stroke="${on ? 'var(--neg)' : '#c3c9d4'}" stroke-width="1.6"/>
-      <circle cx="${x(e.t)}" cy="${ty}" r="10" fill="transparent"/>${tip(e, q)}</g>`; }).join('');
+      ${e[F].map(a => a ? `<circle cx="${x(a.j)}" cy="${y1(cum[a.j])}" r="4" fill="${rc(a.r)}"/>` : '').join('')}` : ''}
+      ${isM ? (() => { const cx = x(e.m), cy = y1(cum[e.m]); return `<rect x="${cx - 5.5}" y="${cy - 5.5}" width="11" height="11" transform="rotate(45 ${cx} ${cy})" fill="#fff" stroke="${on ? MC : '#c3c9d4'}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="10" fill="transparent"/>`; })()
+        : `<circle cx="${x(e.t)}" cy="${ty}" r="5" fill="${on ? 'var(--neg)' : '#fff'}" stroke="${on ? 'var(--neg)' : '#c3c9d4'}" stroke-width="1.6"/><circle cx="${x(e.t)}" cy="${ty}" r="10" fill="transparent"/>`}${tip(e, q)}</g>`; }).join('');   // Median tab marks only the Median day
   const H2b = H2;
   const dots2 = ev.map((e, q) => { const on = inc(e), cx = x(e.t), cy = y2(e.dd); return `<g class="rb-dot" data-rb="${key(e)}"><circle cx="${cx}" cy="${cy}" r="5" fill="${on ? 'var(--neg)' : '#fff'}" stroke="${on ? 'var(--neg)' : '#c3c9d4'}" stroke-width="2"/>
       <circle cx="${cx}" cy="${cy}" r="11" fill="transparent"/>${tip(e, q)}</g>`; }).join('');
-  // labels on the equity curve itself: "n -x%" under each chosen trough, "3M +x%" / "6M +x%" above their points;
-  // each label moves one row further away from its point until it no longer overlaps anything already placed
+  // "-x%" under each chosen trough on the equity curve; it moves further away from its point until it no longer
+  // overlaps the line, a dot, another label or a box
   const P1 = [], hit = b => P1.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
-  use.forEach(e => P1.push({x0: x(e.t) - 5, x1: x(e.t) + 5, y0: y1(cum[e.t]) - 5, y1: y1(cum[e.t]) + 5}));
+  use.forEach(e => { if (!isM) P1.push({x0: x(e.t) - 5, x1: x(e.t) + 5, y0: y1(cum[e.t]) - 5, y1: y1(cum[e.t]) + 5}); if (isM) P1.push({x0: x(e.m) - 7, x1: x(e.m) + 7, y0: y1(cum[e.m]) - 7, y1: y1(cum[e.m]) + 7}); e[F].forEach(a => { if (a) P1.push({x0: x(a.j) - 5, x1: x(a.j) + 5, y0: y1(cum[a.j]) - 5, y1: y1(cum[a.j]) + 5}); }); });
   { const stp = Math.max(1, Math.floor(n / 400)); for (let i = 0; i < n; i += stp){ const X = x(i), Y = y1(cum[i]); P1.push({x0: X - 1.5, x1: X + 1.5, y0: Y - 2.5, y1: Y + 2.5}); } }   // keep labels off the line
+  // place each box near its trough: below, above or beside it at growing distances, inside the plot and clear of the
+  // line, dots and other boxes. Among the free spots the one with the shortest arrow that crosses the fewest things
+  // wins. Deepest rounds go first; at most 6 boxes, and a round with no free spot gets none (the table has every round)
+  const segHits = (ax, ay, bx, by) => P1.filter(o => { for (let t = 0.12; t < 0.88; t += 0.04){ const X = ax + (bx - ax) * t, Y = ay + (by - ay) * t; if (X > o.x0 && X < o.x1 && Y > o.y0 && Y < o.y1) return true; } return false; }).length;
+  const boxed = new Set();
+  const blk = [...bxUse].sort((a, b) => a.dd - b.dd).map(e => { if (boxed.size >= 6) return ''; const px = x(A(e)), py = y1(cum[A(e)]);
+    const at = (cx, y0) => { const X = Math.min(Math.max(cx - BW / 2, padL + 4), W - padR - BW - 4), Y = Math.min(Math.max(y0, padT), H1 - padB - 2 - BH); return {x0: X, x1: X + BW, y0: Y, y1: Y + BH}; };
+    const c = []; for (let k = 0; k < 16; k++) for (const dx of [0, -BW / 2 - 24, BW / 2 + 24]) c.push(at(px + dx, py + 22 + k * 14), at(px + dx, py - BH - 22 - k * 14));
+    for (let k = 0; k < 10; k++) c.push(at(px + BW / 2 + 30 + k * 16, py - BH / 2), at(px - BW / 2 - 30 - k * 16, py - BH / 2));
+    const end = q => [Math.min(Math.max(px, q.x0), q.x1), Math.min(Math.max(py, q.y0), q.y1)];
+    const score = q => { const [ax, ay] = end(q); return Math.hypot(px - ax, py - ay) + 400 * segHits(ax, ay, px, py); };
+    const free = c.filter(q => !hit(q));
+    if (!free.length) return '';
+    const b = free.reduce((a, q) => score(q) < score(a) ? q : a); P1.push(b); boxed.add(e);
+    const X = b.x0, Y = b.y0, c2 = X + BW - 10;
+    const [ax, ay] = end(b), L = Math.hypot(px - ax, py - ay) || 1, ux = (px - ax) / L, uy = (py - ay) / L;
+    const tx = px - ux * 8, ty = py - uy * 8, hx = tx - ux * 9, hy = ty - uy * 9;   // arrow stops just short of the dot
+    const v = a => `<tspan fill="${rc(a && a.r)}">${a ? pct(a.r) : '—'}</tspan>`;
+    return `<g class="rb-dot" data-rb="${key(e)}">${L > 14 ? `<line x1="${ax}" y1="${ay}" x2="${hx}" y2="${hy}" stroke="#8b93a3" stroke-width="1.4"/><path d="M${tx},${ty}L${hx - uy * 4.5},${hy + ux * 4.5}L${hx + uy * 4.5},${hy - ux * 4.5}Z" fill="#8b93a3"/>` : ''}
+      <rect x="${X}" y="${Y}" width="${BW}" height="${BH}" rx="6" fill="#fff" stroke="#c9ced8" stroke-width="1.2"/>
+      <text x="${X + 10}" y="${Y + 18}" font-size="14" font-weight="700" fill="var(--navy,#0f1a3c)">${isM ? thDate(pf.dates[e.m]) : thDate(key(e)).replace(/^\d+ /, '')}</text>${isM ? `<text x="${c2}" y="${Y + 18}" font-size="13" font-weight="700" text-anchor="end" fill="#6a7488">(${pct(e.ddM)})</text>` : ''}
+      ${isM ? `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="${MC}" stroke-width="1.8"/>` : `<circle cx="${X + 14}" cy="${Y + 35}" r="4" fill="var(--neg)"/>`}
+      <text x="${X + 24}" y="${Y + 39.5}" font-size="12.5" fill="#6a7488">${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุด'}</text>${isM ? '' : `<text x="${c2}" y="${Y + 39.5}" font-size="12.5" font-weight="700" text-anchor="end" fill="#3d4659">${pct(e.dd)}</text>`}
+      <line x1="${X + 8}" x2="${X + BW - 8}" y1="${Y + 48}" y2="${Y + 48}" stroke="#eceef2"/>
+      ${RB_H.map((h, k) => `<text y="${Y + 65 + k * 16}" font-size="15" font-weight="700"><tspan x="${X + 10}" fill="#6a7488">${hLab(h)}</tspan><tspan x="${c2}" text-anchor="end">${v(e[F][k])}</tspan></text>`).join('')}${tip(e, ev.indexOf(e))}</g>`; }).join('');
+  const dias = [].filter(e => isM && boxed.has(e)).map(e => `<g class="rb-dot" data-rb="${key(e)}">${dia(e)}${tip(e, ev.indexOf(e))}</g>`).join('');   // only rounds with a box, so busy series stay readable
   const items = [];
-  use.forEach(e => items.push({e, pri: 0, i: e.t, dir: 1, txt: '', val: pct(e.dd), c: 'var(--neg)'}));
+  use.filter(e => !isM && !boxed.has(e) && use.length <= 8).forEach(e => items.push({e, pri: 0, i: e.t, dir: 1, txt: '', val: pct(e.dd), c: 'var(--neg)'}));   // boxed rounds show this % in the box
   items.sort((p, q) => p.pri - q.pri || p.i - q.i);
   // try spots near the point first (preferred side, then right/left of it, then further out on either side);
   // a spot must stay inside the plot and must not touch the line, a dot or another label
@@ -1753,62 +1800,49 @@ function reboundInto(box, R){
     const nx = Math.min(Math.max(px, b.x0), b.x1), ny = Math.min(Math.max(py, b.y0), b.y1), far = Math.hypot(nx - px, ny - py) > 16;
     return `<g class="rb-dot" data-rb="${key(o.e)}">${far ? `<line x1="${px}" y1="${py}" x2="${nx}" y2="${ny}" stroke="#aeb6c3" stroke-width="1"/>` : ''}
       <text x="${b.cx}" y="${b.yy}" text-anchor="middle" font-size="18" font-weight="700" stroke="#fff" stroke-width="5" paint-order="stroke">${o.txt ? `<tspan fill="#6a7488">${o.txt}</tspan><tspan fill="${o.c}" dx="4">${o.val}</tspan>` : `<tspan fill="${o.c}">${o.val}</tspan>`}</text>${tip(o.e, ev.indexOf(o.e))}</g>`; }).join('');
-  // 3M and 6M as one two-line block over each green band, sitting just above the line inside that band
-  const blk = use.filter(e => e.after.some(Boolean)).map(e => {
-    const j6 = (e.after[1] || e.after[0]).j, rows = e.after.map((a, k) => ({t: RB_H[k] + 'M', v: a ? pct(a.r) : '—', c: rc(a && a.r)}));
-    const w = Math.max(...rows.map(q => (q.t.length + q.v.length + 1) * 10.4)) + 8, h = rows.length * 22;
-    let cx = (x(e.t) + x(j6)) / 2; cx = Math.min(Math.max(cx, padL + 2 + w / 2), W - padR - 2 - w / 2);
-    let top = Infinity, bot = -Infinity; for (let i = 0; i < n; i++){ const X = x(i); if (X < cx - w / 2 - 4 || X > cx + w / 2 + 4) continue; const Y = y1(cum[i]); top = Math.min(top, Y); bot = Math.max(bot, Y); }
-    const box = y0 => ({x0: cx - w / 2, x1: cx + w / 2, y0, y1: y0 + h});
-    let b = null;
-    for (let k = 0; k < 8 && !b; k++){ const q = box(top - 10 - h - k * 22); if (q.y0 >= padT && !hit(q)) b = q; }
-    for (let k = 0; k < 8 && !b; k++){ const q = box(bot + 12 + k * 22); if (q.y1 <= H1 - padB - 2 && !hit(q)) b = q; }
-    if (!b) b = box(Math.max(padT, top - 10 - h));
-    P1.push(b);
-    return `<g class="rb-dot" data-rb="${key(e)}"><text x="${b.x0 + 4}" y="${b.y0 + 17}" font-size="18" font-weight="700" stroke="#fff" stroke-width="5" paint-order="stroke">${rows.map((q, k) => `<tspan x="${b.x0 + 4}" dy="${k ? 22 : 0}" fill="#6a7488">${q.t}</tspan><tspan fill="${q.c}" dx="6">${q.v}</tspan>`).join('')}</text>${tip(e, ev.indexOf(e))}</g>`; }).join('');
   const top1 = Math.min(0, ...P1.map(b => b.y0 - 2)), bot1 = Math.max(H1, ...P1.map(b => b.y1 + padB));
   const medY = y2(med);
   // light bands for every chosen episode: peak -> trough (red), trough -> 6M (green)
-  const bandsAll = (H, green = true) => use.map(e => { const e6 = e.after[1] ? e.after[1].j : n - 1;
-    return `<rect x="${x(e.pk)}" y="${padT}" width="${Math.max(1, x(e.t)-x(e.pk))}" height="${H-padT-padB}" fill="rgba(227,25,27,.11)"/>
-      ${green ? `<rect x="${x(e.t)}" y="${padT}" width="${Math.max(1, x(e6)-x(e.t))}" height="${H-padT-padB}" fill="rgba(22,163,74,.13)"/>` : ''}`; }).join('');
+  const bandsAll = (H, green = true) => use.map(e => { const a = green ? A(e) : e.t, e6 = e[F][1] ? e[F][1].j : n - 1;
+    return `<rect x="${x(e.pk)}" y="${padT}" width="${Math.max(1, x(a)-x(e.pk))}" height="${H-padT-padB}" fill="rgba(227,25,27,.11)"/>
+      ${green ? `<rect x="${x(a)}" y="${padT}" width="${Math.max(1, x(e6)-x(a))}" height="${H-padT-padB}" fill="rgba(22,163,74,.13)"/>` : ''}`; }).join('');
   const svg1 = `<svg viewBox="0 ${top1} ${W} ${bot1 - top1}" role="img" aria-label="ผลตอบแทนสะสม" id="rbS1">${bandsAll(H1)}${grid(H1, y1, tk(lo, hi, st), st)}
-    <path d="${path(cum, y1)}" fill="none" stroke="var(--navy)" stroke-width="2.4" stroke-linejoin="round"/>${all1}${lbl1}${blk}</svg>`;
+    <path d="${path(cum, y1)}" fill="none" stroke="var(--navy)" stroke-width="2.4" stroke-linejoin="round"/>${all1}${dias}${lbl1}${blk}</svg>`;
   const svg2 = `<svg viewBox="0 0 ${W} ${H2b}" role="img" aria-label="Drawdown" id="rbS2">${bandsAll(H2b, false)}${grid(H2b, y2, tk(ddLo, 0, st2), st2)}
     <path d="${path(dd, y2)}L${x(n-1)},${y2(0)}L${x(0)},${y2(0)}Z" fill="rgba(227,25,27,.16)"/>
     <path d="${path(dd, y2)}" fill="none" stroke="var(--neg)" stroke-width="1.3"/>
     <line x1="${padL}" x2="${W-padR}" y1="${medY}" y2="${medY}" stroke="var(--navy)" stroke-width="1.6" stroke-dasharray="7 4"/>
-    
-    ${dots2}</svg>`;
+    ${dots2}<rect x="${padL - 62}" y="${medY - 11}" width="58" height="22" rx="4" fill="var(--navy)"/><text x="${padL - 33}" y="${medY + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pct(med)}</text></svg>`;
 
   // averages of the chosen episodes
   const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
-  const col = q => use.map(e => e.after[q]).filter(Boolean).map(a => a.r);
+  const col = (q, f = F) => use.map(e => e[f][q]).filter(Boolean).map(a => a.r);
   const posTxt = q => { const c = col(q); return c.length ? `บวก ${c.filter(v => v > 0).length} จาก ${c.length} รอบ` : 'ข้อมูลยังไม่ครบ'; };
   const recs = use.filter(e => e.k != null).map(e => WP.daysBetween(key(e), pf.dates[e.k]));
   const kpi = `<div class="rb-kpi">
       <div><span>รอบที่เลือก</span><b>${use.length} <small style="display:inline;font-size:14px">จาก ${ev.length} รอบ</small></b><small>ลงลึกกว่า Median ${pct(med)}</small></div>
       <div><span>Drawdown เฉลี่ย</span><b class="neg">${pct(avg(use.map(e => e.dd)))}</b><small>ลึกสุด ${use.length ? pct(Math.min(...use.map(e => e.dd))) : '—'}</small></div>
-      ${RB_H.map((h, q) => { const a = avg(col(q)); return `<div><span>${h} เดือนหลังจุดต่ำสุด เฉลี่ย</span><b class="${cls(a)}">${pct(a)}</b><small>${posTxt(q)}</small></div>`; }).join('')}
+      ${RB_H.map((h, q) => { const a = avg(col(q)); return `<div><span>${h === 12 ? '1 ปี' : h + ' เดือน'}หลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'} เฉลี่ย</span><b class="${cls(a)}">${pct(a)}</b><small>${posTxt(q)}</small></div>`; }).join('')}
       <div><span>กลับถึงจุดสูงสุดเดิม เฉลี่ย</span><b>${recs.length ? recShort(avg(recs)) : '—'}</b><small>${recs.length ? `นับจากจุดต่ำสุด ฟื้นแล้ว ${recs.length} รอบ` : 'ยังไม่มีรอบที่ฟื้น'}</small></div>
     </div>`;
   const cell = a => a ? `<td class="${cls(a.r)}">${pct(a.r)}</td>` : `<td style="color:var(--muted)">—</td>`;
-  const pos = q => { const c = col(q); return c.length ? Math.round(c.filter(v => v > 0).length / c.length * 100) + '%' : '—'; };
+  const pos = (q, f) => { const c = col(q, f); return c.length ? Math.round(c.filter(v => v > 0).length / c.length * 100) + '%' : '—'; };
   const tbl = ev.length ? `<div class="eq-sub rb-tools" style="margin-top:16px"><span>ทุกช่วงที่ลงลึกกว่า Median (${ev.length} ช่วง)</span>
       <span class="dl-all"><button type="button" data-rball="1">เลือกทั้งหมด</button><button type="button" data-rball="0">ไม่เลือกเลย</button></span></div>
-    <div class="hp-tbl rb-tbl"><table><thead><tr><th></th><th>#</th><th>จุดสูงสุดก่อนลง</th><th>จุดต่ำสุด</th><th>Drawdown</th><th>3 เดือนหลังจุดต่ำสุด</th><th>6 เดือนหลังจุดต่ำสุด</th><th>กลับถึงจุดสูงสุดเดิม</th></tr></thead><tbody>
+    <div class="hp-tbl rb-tbl"><table><thead><tr><th></th><th>#</th><th>จุดสูงสุดก่อนลง</th><th>จุดต่ำสุด</th><th>Drawdown</th><th>ลงถึง Median</th>${RB_H.map(h => `<th>${hLab(h)}</th>`).join('')}<th>กลับถึงจุดสูงสุดเดิม</th></tr></thead><tbody>
     ${ev.map((e, q) => `<tr class="${inc(e) ? '' : 'off'}" data-rb="${key(e)}"><td><input type="checkbox" ${inc(e) ? 'checked' : ''} aria-label="รวมช่วงที่ ${q + 1}"></td><td>${q + 1}</td><td>${thDate(pf.dates[e.pk])}</td><td>${thDate(key(e))}</td>
-      <td class="neg">${pct(e.dd)}</td>${cell(e.after[0])}${cell(e.after[1])}<td>${e.k != null ? recShort(WP.daysBetween(key(e), pf.dates[e.k])) : 'ยังไม่กลับ'}</td></tr>`).join('')}
-    </tbody><tfoot><tr><td colspan="4">เฉลี่ยรอบที่เลือก</td><td class="neg">${pct(avg(use.map(e => e.dd)))}</td><td class="${cls(avg(col(0)))}">${pct(avg(col(0)))}</td><td class="${cls(avg(col(1)))}">${pct(avg(col(1)))}</td><td>${recs.length ? recShort(avg(recs)) : '—'}</td></tr>
-      <tr><td colspan="5">โอกาสเป็นบวก</td><td>${pos(0)}</td><td>${pos(1)}</td><td></td></tr></tfoot></table></div>` : '';
+      <td class="neg">${pct(e.dd)}</td><td>${thDate(pf.dates[e.m])}</td>${e[F].map(cell).join('')}<td>${e.k != null ? recShort(WP.daysBetween(key(e), pf.dates[e.k])) : 'ยังไม่กลับ'}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="4">เฉลี่ยรอบที่เลือก</td><td class="neg">${pct(avg(use.map(e => e.dd)))}</td><td></td>${RB_H.map((h, q) => { const a = avg(col(q)); return `<td class="${cls(a)}">${pct(a)}</td>`; }).join('')}<td>${recs.length ? recShort(avg(recs)) : '—'}</td></tr>
+      <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>` : '';
 
   box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3><div class="eq-ctl"><span>${thDate(r.start)} – ${thDate(r.end)}</span></div></div>
-    <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown (<b>${pct(med)}</b>) แล้วดูผลตอบแทนเมื่อผ่านไป 3 และ 6 เดือนนับจากจุดต่ำสุดของช่วงนั้น ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
+    <div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}">นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}">นับจาก Max Drawdown</button></div>
+    <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown (<b>${pct(med)}</b>) แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
     ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า Median ในช่วงเวลานี้</div>`}
     <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
     <div id="rbFig" class="rb-fig rb-big">
     <div class="eq-sub">ผลตอบแทนสะสม${R.title ? ' ' + esc(R.title) : ''}</div>
-    <div class="eq-legend"><span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึงจุดต่ำสุด</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลังจุดต่ำสุด (เฉพาะกราฟบน)</span><span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>จุดต่ำสุด ไป 3M ไป 6M</span></div>${svg1}
+    <div class="eq-legend"><span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span><span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>${isM ? '' : `<span><i class="dot" style="background:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}${isM ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}</div>${svg1}
     <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span></div>${svg2}
     </div>
     ${tbl}`;
@@ -1817,6 +1851,7 @@ function reboundInto(box, R){
   box.querySelectorAll('[data-rb]').forEach(el => {
     el.addEventListener('click', ev2 => { if (ev2.target.tagName === 'INPUT') ev2.preventDefault(); toggle(el.dataset.rb); });
   });
+  box.querySelectorAll('[data-rbbase]').forEach(b => b.onclick = () => { EQ.rbBase = b.dataset.rbbase; reboundInto(box, R); });
   box.querySelector('#rbCopy').onclick = () => copyImg('rbFig', box.querySelector('#rbCopy'));
   box.querySelectorAll('[data-rball]').forEach(b => b.onclick = () => { if (b.dataset.rball === '1') off.clear(); else ev.forEach(e => off.add(key(e))); reboundInto(box, R); });
 }
