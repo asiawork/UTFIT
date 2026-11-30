@@ -108,7 +108,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .rb-kpi>div{border:1px solid var(--line);border-radius:8px;padding:9px 12px}
 .rb-kpi span{display:block;font-size:12px;color:var(--muted)}
 .rb-kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin-top:2px}
-.rb-kpi small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.rb-kpi small{display:block;font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-tbl tbody tr{cursor:pointer}
 .rb-tbl tbody tr:hover{background:#f6f8fb}
 .rb-tbl tbody tr.on{background:#eef3fb}
@@ -1835,7 +1835,7 @@ function reboundInto(box, R){
       <div><span>รอบที่เลือก</span><b>${use.length} <small style="display:inline;font-size:14px">จาก ${ev.length} รอบ</small></b><small>ลงลึกกว่า Median ${pct(med)}</small></div>
       <div><span>Drawdown เฉลี่ย</span><b class="neg">${pct(avg(use.map(e => e.dd)))}</b><small>ลึกสุด ${use.length ? pct(Math.min(...use.map(e => e.dd))) : '—'}</small></div>
       ${RB_H.map((h, q) => { const a = avg(col(q)); return `<div><span>${hLab(h)} เฉลี่ย</span><b class="${cls(a)}">${pct(a)}</b><small>${posTxt(q)}</small></div>`; }).join('')}
-      <div><span>กลับถึงจุดสูงสุดเดิม เฉลี่ย</span><b>${recs.length ? recShort(avg(recs)) : '—'}</b><small>${recs.length ? `นับจากจุดต่ำสุด ฟื้นแล้ว ${recs.length} รอบ` : 'ยังไม่มีรอบที่ฟื้น'}</small></div>
+      <div><span>กลับถึงจุดสูงสุดเดิม เฉลี่ย</span><b>${recs.length ? recShort(avg(recs)) : '—'}</b><small>${recs.length ? `ฟื้นแล้ว ${recs.length} รอบ` : 'ยังไม่มีรอบที่ฟื้น'}</small></div>
     </div>`;
   const cell = a => a ? `<td class="${cls(a.r)}">${pct(a.r)}</td>` : `<td style="color:var(--muted)">—</td>`;
   const pos = (q, f) => { const c = col(q, f); return c.length ? Math.round(c.filter(v => v > 0).length / c.length * 100) + '%' : '—'; };
