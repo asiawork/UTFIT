@@ -1827,7 +1827,7 @@ function reboundInto(box, R){
   const kpi = `<div class="rb-kpi">
       <div><span>รอบที่เลือก</span><b>${use.length} <small style="display:inline;font-size:14px">จาก ${ev.length} รอบ</small></b><small>ลงลึกกว่า Median ${pct(med)}</small></div>
       <div><span>Drawdown เฉลี่ย</span><b class="neg">${pct(avg(use.map(e => e.dd)))}</b><small>ลึกสุด ${use.length ? pct(Math.min(...use.map(e => e.dd))) : '—'}</small></div>
-      ${RB_H.map((h, q) => { const a = avg(col(q)); return `<div><span>${h === 12 ? '1 ปี' : h + ' เดือน'}หลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'} เฉลี่ย</span><b class="${cls(a)}">${pct(a)}</b><small>${posTxt(q)}</small></div>`; }).join('')}
+      ${RB_H.map((h, q) => { const a = avg(col(q)); return `<div><span>${hLab(h)} เฉลี่ย</span><b class="${cls(a)}">${pct(a)}</b><small>${posTxt(q)}</small></div>`; }).join('')}
       <div><span>กลับถึงจุดสูงสุดเดิม เฉลี่ย</span><b>${recs.length ? recShort(avg(recs)) : '—'}</b><small>${recs.length ? `นับจากจุดต่ำสุด ฟื้นแล้ว ${recs.length} รอบ` : 'ยังไม่มีรอบที่ฟื้น'}</small></div>
     </div>`;
   const cell = a => a ? `<td class="${cls(a.r)}">${pct(a.r)}</td>` : `<td style="color:var(--muted)">—</td>`;
