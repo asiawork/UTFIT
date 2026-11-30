@@ -1750,7 +1750,8 @@ function reboundInto(box, R){
   const lbl = (X, Y, t, c, anchor = 'middle') => `<text x="${X}" y="${Y}" text-anchor="${anchor}" font-size="12.5" font-weight="600" fill="${c}" stroke="#fff" stroke-width="4" paint-order="stroke">${t}</text>`;
   const rc = v => v == null ? '#8b93a3' : v >= 0 ? 'var(--pos)' : 'var(--neg)';
   const tip = (e, q) => `<title>#${q + 1} จุดต่ำสุด ${thDate(key(e))}: ${pct(e.dd)}\nนับจาก${fromTxt} ${thDate(pf.dates[A(e)])}:${e[F].map((a, k) => a ? ` ${hLab(RB_H[k])} ${pct(a.r)}` : '').join('') || ' —'}</title>`;
-  const MC = '#e8a317', MT = '#b7790f';   // Median: diamond and box heading
+  const MC = '#e8a317', MT = '#b7790f';
+  const dmk = (cx, cy, c) => `<rect x="${cx - 5.5}" y="${cy - 5.5}" width="11" height="11" transform="rotate(45 ${cx} ${cy})" fill="#fff" stroke="${c}" stroke-width="2.4"/>`;   // open diamond: where a count starts (orange Median, red trough)   // Median: diamond and box heading
 
   // Median diamond; when it would sit on the trough dot it becomes a larger open outline around that dot so both show
   const dia = e => { const mx = x(e.m), my = y1(cum[e.m]), near = Math.hypot(mx - x(e.t), my - y1(cum[e.t])) < 12, cx = near ? x(e.t) : mx, cy = near ? y1(cum[e.t]) : my, h = near ? 9 : 5;
@@ -1761,9 +1762,9 @@ function reboundInto(box, R){
     return `<g class="rb-dot" data-rb="${key(e)}">${on ? `<polyline points="${pts}" fill="none" stroke="#8b93a3" stroke-width="1.2" stroke-dasharray="3 2"/>
       ${e[F].map(a => a ? `<circle cx="${x(a.j)}" cy="${y1(cum[a.j])}" r="4" fill="${rc(a.r)}"/>` : '').join('')}` : ''}
       ${isM ? (() => { const cx = x(e.m), cy = y1(cum[e.m]); return `<rect x="${cx - 5.5}" y="${cy - 5.5}" width="11" height="11" transform="rotate(45 ${cx} ${cy})" fill="#fff" stroke="${on ? MC : '#c3c9d4'}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="10" fill="transparent"/>`; })()
-        : `<circle cx="${x(e.t)}" cy="${ty}" r="5" fill="${on ? 'var(--neg)' : '#fff'}" stroke="${on ? 'var(--neg)' : '#c3c9d4'}" stroke-width="1.6"/><circle cx="${x(e.t)}" cy="${ty}" r="10" fill="transparent"/>`}${tip(e, q)}</g>`; }).join('');   // Median tab marks only the Median day
+        : `${dmk(x(e.t), ty, on ? 'var(--neg)' : '#c3c9d4')}<circle cx="${x(e.t)}" cy="${ty}" r="10" fill="transparent"/>`}${tip(e, q)}</g>`; }).join('');   // Median tab marks only the Median day
   const H2b = H2;
-  const dots2 = ev.map((e, q) => { const on = inc(e), cx = x(e.t), cy = y2(e.dd); return `<g class="rb-dot" data-rb="${key(e)}"><circle cx="${cx}" cy="${cy}" r="5" fill="${on ? 'var(--neg)' : '#fff'}" stroke="${on ? 'var(--neg)' : '#c3c9d4'}" stroke-width="2"/>
+  const dots2 = ev.map((e, q) => { const on = inc(e), cx = x(e.t), cy = y2(e.dd); return `<g class="rb-dot" data-rb="${key(e)}">${dmk(cx, cy, on ? 'var(--neg)' : '#c3c9d4')}
       <circle cx="${cx}" cy="${cy}" r="11" fill="transparent"/>${tip(e, q)}</g>`; }).join('');
   // "-x%" under each chosen trough on the equity curve; it moves further away from its point until it no longer
   // overlaps the line, a dot, another label or a box
@@ -1791,7 +1792,7 @@ function reboundInto(box, R){
     return `<g class="rb-dot" data-rb="${key(e)}">${L > 14 ? `<line x1="${ax}" y1="${ay}" x2="${hx}" y2="${hy}" stroke="#8b93a3" stroke-width="1.4"/><path d="M${tx},${ty}L${hx - uy * 4.5},${hy + ux * 4.5}L${hx + uy * 4.5},${hy - ux * 4.5}Z" fill="#8b93a3"/>` : ''}
       <rect x="${X}" y="${Y}" width="${BW}" height="${BH}" rx="6" fill="#fff" stroke="#c9ced8" stroke-width="1.2"/>
       <text x="${X + 10}" y="${Y + 18}" font-size="14" font-weight="700" fill="var(--navy,#0f1a3c)">${isM ? thDate(pf.dates[e.m]) : thDate(key(e)).replace(/^\d+ /, '')}</text>${isM ? `<text x="${c2}" y="${Y + 18}" font-size="13" font-weight="700" text-anchor="end" fill="#6a7488">(${pct(e.ddM)})</text>` : ''}
-      ${isM ? `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="${MC}" stroke-width="1.8"/>` : `<circle cx="${X + 14}" cy="${Y + 35}" r="4" fill="var(--neg)"/>`}
+      ${isM ? `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="${MC}" stroke-width="1.8"/>` : `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="var(--neg)" stroke-width="1.8"/>`}
       <text x="${X + 24}" y="${Y + 39.5}" font-size="12.5" fill="#6a7488">${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุด'}</text>${isM ? '' : `<text x="${c2}" y="${Y + 39.5}" font-size="12.5" font-weight="700" text-anchor="end" fill="#3d4659">${pct(e.dd)}</text>`}
       <line x1="${X + 8}" x2="${X + BW - 8}" y1="${Y + 48}" y2="${Y + 48}" stroke="#eceef2"/>
       ${RB_H.map((h, k) => `<text y="${Y + 65 + k * 16}" font-size="15" font-weight="700"><tspan x="${X + 10}" fill="#6a7488">${hLab(h)}</tspan><tspan x="${c2}" text-anchor="end">${v(e[F][k])}</tspan></text>`).join('')}${tip(e, ev.indexOf(e))}</g>`; }).join('');
@@ -1848,13 +1849,13 @@ function reboundInto(box, R){
       <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>` : '';
 
   box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3><div class="eq-ctl"><span>${thDate(r.start)} – ${thDate(r.end)}</span></div></div>
-    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dot"></i>นับจาก Max Drawdown</button></div></div>
+    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div></div>
     <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown (<b>${pct(med)}</b>) แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
     ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า Median ในช่วงเวลานี้</div>`}
     <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
     <div id="rbFig" class="rb-fig rb-big">
     <div class="eq-sub">ผลตอบแทนสะสม${R.title ? ' ' + esc(R.title) : ''}</div>
-    <div class="eq-legend">${isM ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}${isM ? '' : `<span><i class="dot" style="background:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span><span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span></div>${svg1}
+    <div class="eq-legend">${isM ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}${isM ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span><span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span></div>${svg1}
     <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span></div>${svg2}
     </div>
     ${tbl}`;
