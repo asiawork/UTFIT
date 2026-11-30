@@ -121,7 +121,8 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .rbp-row>span{width:52px;font-weight:600;color:var(--navy);font-size:14px}
 @media print{.rb-sec{display:none !important}}
 body.capturing #rbFig{padding:14px 18px 16px}
-.rb-figbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 2px}
+.rb-figbar{display:flex;justify-content:flex-end;margin:8px 0 -4px}
+.rb-tabbar{margin:8px 0 10px}
 .rb-fig{background:#fff;padding:4px 2px}
 .rb-ddh{display:flex;align-items:center;gap:18px}
 .rb-med{display:inline-flex;align-items:center;gap:8px;color:var(--navy);font-weight:700}
@@ -1265,12 +1266,12 @@ function setPeriod(id){
   state.period = id; const p = PERIODS.find(x => x.id === id);
   if (p && p.range){ [state.start, state.end] = p.range(); if (state.start < firstDate()) state.start = firstDate(); }
 }
-function periodHTML(compact, bar){
+function periodHTML(compact, bar, skip = []){
   const yrs = WP.daysBetween(state.start, state.end) / 365.25, cur = state.period || 'all';
   return `<div class="period${compact ? ' compact' : ''}${bar ? ' bar' : ''}">
     <div class="period-h"><span>ช่วงผลตอบแทน</span><b>${thDate(state.start)} – ${thDate(state.end)}</b><em>${yrs >= 1 ? yrs.toFixed(1) + ' ปี' : Math.round(yrs * 12) + ' เดือน'}</em></div>
     <div class="period-row"><div class="period-opts" role="radiogroup" aria-label="ช่วงผลตอบแทน">
-      ${PERIODS.filter(p => !(compact && p.resultOnly)).map(p => `<button role="radio" aria-checked="${p.id === cur}" data-period="${p.id}">${p.label}${p.sub ? `<small>${p.sub}</small>` : ''}</button>`).join('')}
+      ${PERIODS.filter(p => !(compact && p.resultOnly) && !skip.includes(p.id)).map(p => `<button role="radio" aria-checked="${p.id === cur}" data-period="${p.id}">${p.label}${p.sub ? `<small>${p.sub}</small>` : ''}</button>`).join('')}
     </div>
     <div class="period-custom" ${cur === 'custom' && !compact ? '' : 'hidden'}>
       <label>ตั้งแต่ <input type="date" class="pStart" value="${state.start}" min="${firstDate()}" max="${lastDate()}"></label>
@@ -1840,9 +1841,10 @@ function reboundInto(box, R){
       <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>` : '';
 
   box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3><div class="eq-ctl"><span>${thDate(r.start)} – ${thDate(r.end)}</span></div></div>
+    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dot"></i>นับจาก Max Drawdown</button></div></div>
     <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown (<b>${pct(med)}</b>) แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
     ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า Median ในช่วงเวลานี้</div>`}
-    <div class="rb-figbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dot"></i>นับจาก Max Drawdown</button></div><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
+    <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
     <div id="rbFig" class="rb-fig rb-big">
     <div class="eq-sub">ผลตอบแทนสะสม${R.title ? ' ' + esc(R.title) : ''}</div>
     <div class="eq-legend">${isM ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}${isM ? '' : `<span><i class="dot" style="background:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span><span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span></div>${svg1}
@@ -1883,7 +1885,7 @@ function reboundPage(root){
         <div id="rbpPeriod"></div></div>
       <section class="eq rb-sec" id="rb">${R ? '' : '<div class="hint">ข้อมูลในช่วงนี้ไม่พอ</div>'}</section>`;
     root.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { RBP.sel = b.dataset.sel; draw(); });
-    const pb = root.querySelector('#rbpPeriod'); pb.innerHTML = periodHTML(false, true); bindPeriod(pb, draw);
+    const pb = root.querySelector('#rbpPeriod'); pb.innerHTML = periodHTML(false, true, ['slide']);   // the slide period is for the reports only bindPeriod(pb, draw);
     if (R) reboundInto(root.querySelector('#rb'), R);
   };
   draw();
