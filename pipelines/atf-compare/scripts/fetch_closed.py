@@ -115,7 +115,12 @@ def main():
                  "closed": True, **packed}, ensure_ascii=False, separators=(",", ":")))
             print(f"  {name}: {days[0]} – {days[-1]} ({len(days)} วัน)")
 
-    # index ของกองที่ปิดแล้ว (หน้าเว็บรวมกับ data/index.json)
+    write_index()
+
+
+def write_index():
+    """index ของโฟลเดอร์ closed (หน้าเว็บรวมกับ data/index.json)"""
+    OUT.mkdir(parents=True, exist_ok=True)
     rows, groups = [], {}
     for p in sorted(OUT.glob("*.json")):
         if p.name == "index.json":

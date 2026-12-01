@@ -4,7 +4,7 @@ name: ATF compare closed funds
 on:
   push:
     branches: [main]
-    paths: ["pipelines/atf-compare/closed_funds.csv"]
+    paths: ["pipelines/atf-compare/closed_funds.csv", "pipelines/atf-compare/alt_nav_funds.csv"]
   workflow_dispatch:
     inputs:
       debug:
@@ -36,6 +36,9 @@ jobs:
         run: |
           if [ -n "$DEBUG_FUND" ]; then python pipelines/atf-compare/scripts/fetch_closed.py --debug "$DEBUG_FUND"; exit 0; fi
           python pipelines/atf-compare/scripts/fetch_closed.py
+      - name: NAV from backup source (funds SEC has no NAV for)
+        if: github.event.inputs.debug == ''
+        run: python pipelines/atf-compare/scripts/fetch_alt_nav.py
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
