@@ -91,9 +91,18 @@ def main():
         raise SystemExit(f"! {code}: ไม่ได้ NAV จาก SCBAM")
     info = base.get("info") or {"name": code}
     sec = base.get("sec") or {}
+    x = dict(base.get("x") or {})
+    if fn.API_KEY and info.get("proj_id"):   # ข้อมูลในตาราง (อายุตราสาร ค่าธรรมเนียม รับเงินขายคืน หนังสือชี้ชวน) จาก SEC
+        ex = ff.load_extras(fetch_urls=True)
+        pid = info["proj_id"]
+        print("   SEC keys", [k for k in ex if k.startswith(pid + "|")])
+        mine = ex.get(ff.ckey(pid, info.get("fund_class_name"))) or ex.get(ff.ckey(pid, code)) or {}
+        proj = ex.get(ff.ckey(pid, ""), {})
+        x = {**({"fs": proj["fs"]} if proj.get("fs") else {}), **x, **mine}
+        print("   x", json.dumps(x, ensure_ascii=False)[:600])
     fc.OUT.mkdir(parents=True, exist_ok=True)
     (fc.OUT / f"{fn.slug(code)}.json").write_text(json.dumps(
-        {"name": code, "group": group, "risk": base.get("risk"), "info": info, "sec": sec, "x": base.get("x") or {},
+        {"name": code, "group": group, "risk": base.get("risk"), "info": info, "sec": sec, "x": x,
          "warning": None, "src": "scbam", **packed}, ensure_ascii=False, separators=(",", ":")))
     print(f"  {code}: {days[0]} – {days[-1]} ({len(days)} วัน) ล่าสุด {series[days[-1]]}")
     fc.write_index()
