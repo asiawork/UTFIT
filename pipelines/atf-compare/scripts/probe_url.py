@@ -24,6 +24,16 @@ for s in srcs[:40]:
         print("JSERR", s, e)
         continue
     print("JSFILE", s, len(js))
+    for imp in re.findall(r"""(?:import|from)\s*[(]?\s*["']([^"']+\.js)["']""", js):
+        u = urljoin(s, imp)
+        try:
+            sub = S.get(u, timeout=60).text
+        except Exception as e:  # noqa: BLE001
+            print("IMPERR", u, e)
+            continue
+        print("IMPORT", u, len(sub))
+        for m in re.findall(r".{0,300}(?:fetchNavHistory|NavHistory|navHistory|nav_history|/nav|fetchFundList|fetchDataFile|CONFIG\s*=|apiBase|API_BASE|baseUrl|dataUrl).{0,400}", sub)[:14]:
+            print("IMPCTX", m)
     urls = sorted(set(re.findall(r"https?://[A-Za-z0-9.\-]+[A-Za-z0-9_\-/.]*", js)))
     print("JSURLS", urls[:80])
     for m in sorted(set(re.findall(r"[\"'`](/?[A-Za-z0-9_\-]*(?:api|Api|API)[A-Za-z0-9_\-/.]*)[\"'`]", js)))[:80]:
