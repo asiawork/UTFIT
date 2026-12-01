@@ -6543,6 +6543,10 @@ null
 "2026-12-01",
 "API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
 ],
+"SCBSFFPLUS-A": [
+"2026-12-01",
+null
+],
 "SCBSMART2": [
 "2026-12-01",
 null
