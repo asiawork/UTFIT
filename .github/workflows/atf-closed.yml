@@ -15,6 +15,10 @@ on:
         description: "URL หน้าเว็บที่จะตรวจ (ไม่บันทึกข้อมูล)"
         required: false
         default: ""
+      scbam:
+        description: "รหัสกอง SCBAM ที่จะดึง NAV จากเว็บ บลจ. (เช่น SCBSFFPLUS-A)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -38,8 +42,10 @@ jobs:
           SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
           DEBUG_FUND: ${{ github.event.inputs.debug }}
           PROBE_URL: ${{ github.event.inputs.probe }}
+          SCBAM_FUND: ${{ github.event.inputs.scbam }}
         run: |
           if [ -n "$PROBE_URL" ]; then python pipelines/atf-compare/scripts/probe_url.py "$PROBE_URL"; exit 0; fi
+          if [ -n "$SCBAM_FUND" ]; then python pipelines/atf-compare/scripts/fetch_scbam_nav.py "$SCBAM_FUND"; exit 0; fi
           if [ -n "$DEBUG_FUND" ]; then python pipelines/atf-compare/scripts/fetch_closed.py --debug "$DEBUG_FUND"; exit 0; fi
           python pipelines/atf-compare/scripts/fetch_closed.py
       - name: Commit
