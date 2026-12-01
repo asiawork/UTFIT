@@ -68,6 +68,12 @@ def debug(key):
         for c in ("SCBSFFPLUS-A", "SCBSFFPLUS(A)"):
             for prm in ("class_abbr_name", "fund_class_name"):
                 tryit(f"{pid} {prm}={c}", fn.NAV_URL, {"proj_id": pid, prm: c, "start_nav_date": d0, "end_nav_date": d1})
+        tryit(f"{pid} no-date", fn.NAV_URL, {"proj_id": pid})
+        tryit(f"{pid} nav_date", fn.NAV_URL, {"proj_id": pid, "nav_date": (end - timedelta(days=3)).strftime("%Y-%m-%d")})
+        tryit(f"{pid} start-only", fn.NAV_URL, {"proj_id": pid, "start_nav_date": "2025-11-01"})
+        tryit(f"{pid} abbr", fn.NAV_URL, {"proj_abbr_name": "SCBSFFPLUS", "start_nav_date": d0, "end_nav_date": d1})
+        tryit("control no-date", fn.NAV_URL, {"proj_id": "M0003_2539"})
+        tryit(f"{pid} class 400 body", fn.NAV_URL, {"proj_id": pid, "class_abbr_name": "SCBSFFPLUS-A"})
         tryit(f"{pid} path", f"{fn.NAV_URL}/{pid}", {"start_nav_date": d0, "end_nav_date": d1})
         tryit(f"{pid} v1 dailynav", f"https://api.sec.or.th/FundDailyInfo/{pid}/dailynav/{(end - timedelta(days=3)).strftime('%Y-%m-%d')}", {})
         tryit(f"{pid} v2 nav-history?", f"{fn.BASE}/daily-info/nav-history", {"proj_id": pid, "start_nav_date": d0, "end_nav_date": d1})
