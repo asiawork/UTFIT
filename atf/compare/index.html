@@ -450,6 +450,17 @@
         <div class="chart"><canvas id="cv2" width="1200" height="560"></canvas></div>
       </div>
 
+      <div class="card barcard" id="ddCard">
+        <div class="head">
+          <div><h3 class="cardtitle">Max Drawdown</h3></div>
+          <div class="actions">
+            <button class="btn primary" id="copyDD">Copy รูป</button>
+            <button class="btn ghost" id="dlDD">ดาวน์โหลด PNG</button>
+          </div>
+        </div>
+        <div class="chart"><canvas id="cv3" width="1200" height="560"></canvas></div>
+      </div>
+
       <div class="fxonly" hidden>
       <p class="t1note" id="t1Note" hidden></p>
       <h3>เทียบกับ FIXEDSP <span class="actions"><span class="pastehint">วางใน PowerPoint แล้วเลือก <b>Keep Source Formatting</b></span><button class="btn sm" id="dlManual" title="ไฟล์กลางของทีมสำหรับ Average Credit Rating และระยะเวลาที่ควรถือลงทุน">Excel ข้อมูลกอง</button><button class="btn primary sm" id="copyT1" title="วางแล้วแก้ข้อความในตารางได้">Copy ตาราง</button></span></h3>
@@ -1057,14 +1068,22 @@ function drawLine(ctx, opts = {}) {
   const si = startInfo();
   const ser = selected.map(n => byName(n)).filter(Boolean).map(f => {
     const pts = slice(f); const b = pts[0]?.[1];
+    if (opts.dd) {   // Drawdown: % ต่ำกว่าจุดสูงสุดก่อนหน้า (นับเฉพาะในช่วงที่เลือก)
+      // ช่วง Max Drawdown: จุดสูงสุดก่อนหน้า (pk) → ต่ำสุด (at) → กลับถึงจุดสูงสุดเดิม (rec, null = ยังไม่กลับ)
+      let peak = -Infinity, pkD = null, mdd = 0, at = null, pk = null;
+      const dd = pts.map(([d, v]) => { if (v >= peak) { peak = v; pkD = dnum(d); } const x = (v / peak - 1) * 100; if (x < mdd) { mdd = x; at = dnum(d); pk = pkD; } return [dnum(d), x]; });
+      const rec = at == null ? null : (dd.find(([d, x]) => d > at && x >= -1e-9) || [null])[0];
+      return { name: f.name, color: colorOf(f.name), hi: isHero(f) || !!f.custom, pts: dd, mdd, at, pk, rec };
+    }
     return { name: f.name, color: colorOf(f.name), hi: isHero(f) || !!f.custom, pts: pts.map(([d, v]) => [dnum(d), (v / b - 1) * 100]) };
   }).filter(s => s.pts.length >= 2);
+  const tagVal = (s) => opts.dd ? s.mdd : s.pts.at(-1)[1];
   const INK = "#1f2937", MUTE = "#6b7280", GRID = "#e9ecf1";
 
   ctx.save();
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
   // หัวกราฟ: ชื่อ + ช่วงเดือน (ซ่อนได้)
-  const showTitle = $("showTitle").checked;
+  const showTitle = $("showTitle").checked && !opts.dd;   // กราฟ Drawdown ไม่มีหัวข้อ (ใช้หัวข้อในสไลด์)
   if (showTitle && si.s && si.e) {
     // ภาษาอังกฤษใช้ปีเต็มในหัวกราฟ ("Jan 26" อ่านเป็นวันที่ 26 ได้)
     const ml = (iso) => LANG === "en" ? `${EN_MON[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}` : monLabel(iso);
@@ -1073,22 +1092,23 @@ function drawLine(ctx, opts = {}) {
     ctx.font = `700 26px ${FONT_B}`; ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     ctx.fillText(title, 24, 42);
   }
-  if (!ser.length) { ctx.restore(); layout = null; return; }
+  if (!ser.length) { ctx.restore(); if (!opts.dd) layout = null; return; }
 
   // ท้ายเส้น = % อย่างเดียว · เผื่อที่ทางขวาให้พอดี
   ctx.font = `700 17px ${FONT_B}`;
-  const R = Math.max(...ser.map(s => ctx.measureText(pct(s.pts.at(-1)[1], 2)).width)) + 26;
+  const R = opts.dd ? 24 : Math.max(...ser.map(s => ctx.measureText(pct(tagVal(s), 2)).width)) + 26;
   const L = 74, T = showTitle ? 76 : 28, B = 40, pw = W - L - R, ph = H - T - B;
 
   const x0 = dnum(si.s), x1 = Math.max(dnum(si.e), x0 + 1);
   let y0 = Math.min(0, ...ser.flatMap(s => s.pts.map(p => p[1]))), y1 = Math.max(0, ...ser.flatMap(s => s.pts.map(p => p[1])));
   if (y1 - y0 < 0.05) { y1 += 0.05; }
-  const pad = (y1 - y0) * 0.06; y1 += pad; if (y0 < 0) y0 -= pad;
+  const pad = (y1 - y0) * (opts.dd ? 0.04 : 0.06); y1 += pad; if (y0 < 0) y0 -= pad;
+  if (opts.dd) { const r = 10 + ser.filter(s => s.mdd < -0.005).length * DD_LANE; y0 -= (y1 - y0) * r / Math.max(80, ph - r); }   // แถวลูกศร+ป้าย ใต้จุดต่ำสุด (กองละแถว ไม่ทับกัน)
   const step = niceStep(y1 - y0, 6);
-  y1 = Math.ceil(y1 / step - 1e-9) * step; if (y0 < 0 && y0 > -step * 0.6) y0 = y0 - step * 0.15; else y0 = Math.floor(y0 / step + 1e-9) * step;
+  y1 = opts.dd ? 0 : Math.ceil(y1 / step - 1e-9) * step; if (y0 < 0 && y0 > -step * 0.6) y0 = y0 - step * 0.15; else y0 = Math.floor(y0 / step + 1e-9) * step;
   const X = (d) => L + (d - x0) / (x1 - x0) * pw;
   const Y = (v) => T + (y1 - v) / (y1 - y0) * ph;
-  layout = { X, Y, x0, x1, L, T, pw, ph, ser };
+  if (!opts.dd) layout = { X, Y, x0, x1, L, T, pw, ph, ser }; else DD_SER = ser;
 
   // แกน Y: เส้นกริดแนวนอนจาง ๆ · เส้น 0% สีเข้ม
   const dp = (String(+step.toFixed(6)).split(".")[1] || "").length;
@@ -1122,16 +1142,29 @@ function drawLine(ctx, opts = {}) {
   ctx.save(); ctx.beginPath(); ctx.rect(L, T - 6, pw + 2, ph + 12); ctx.clip();
   ctx.lineJoin = "round"; ctx.lineCap = "round";
   const hasHero = ser.some(s => s.hi);
+  if (opts.dd) {   // พื้นที่ใต้ 0% สีอ่อนตามสีกอง · กองเดียว: แถบช่วง Max Drawdown (จุดสูงสุด → กลับถึงจุดเดิม)
+    if (ser.length === 1 && ser[0].pk != null && ser[0].mdd < -0.005) {
+      const s = ser[0]; ctx.fillStyle = "rgba(15,26,60,.06)"; ctx.fillRect(X(s.pk), T, X(s.rec ?? x1) - X(s.pk), ph);
+    }
+    // มี Auto Top Funds: ระบายสีใต้เส้นเฉพาะ Auto Top Funds กองอื่นเป็นเส้นบางจาง ๆ
+    for (const s of ser) {
+      ctx.fillStyle = s.color; ctx.globalAlpha = ser.length === 1 ? 0.16 : s.hi ? 0.14 : 0.08;
+      ctx.beginPath(); ctx.moveTo(X(s.pts[0][0]), Y(0)); s.pts.forEach(([d, v]) => ctx.lineTo(X(d), Y(v))); ctx.lineTo(X(s.pts.at(-1)[0]), Y(0)); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
   for (const s of [...ser].sort((a, b) => (a.hi - b.hi) || (ser.indexOf(b) - ser.indexOf(a)))) {
     ctx.strokeStyle = s.color; ctx.lineWidth = s.hi ? 4.5 : hasHero ? 2.4 : 3;
     ctx.beginPath(); s.pts.forEach(([d, v], i) => i ? ctx.lineTo(X(d), Y(v)) : ctx.moveTo(X(d), Y(v))); ctx.stroke();
+    ctx.globalAlpha = 1;
   }
   ctx.restore();
+  if (opts.dd) drawDDMarks(ctx, ser, { X, Y, L, T, pw, ph, x1 });
 
-  // ชื่อกองมุมบนซ้ายในกราฟ (ตัวหนาสีเดียวกับเส้น)
+  // ชื่อกองมุมบนซ้ายในกราฟ (ตัวหนาสีเดียวกับเส้น) · Drawdown: ใต้กราฟ (เส้นอยู่ชิดด้านบน)
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  const leg = [...ser].sort((a, b) => b.pts.at(-1)[1] - a.pts.at(-1)[1]);   // เรียงตามผลตอบแทนท้ายเส้น (สูง → ต่ำ)
-  leg.forEach((s, i) => {
+  const leg = [...ser].sort((a, b) => tagVal(b) - tagVal(a));   // เรียงตามตัวเลขท้ายเส้น (สูง → ต่ำ)
+  if (!opts.dd) leg.forEach((s, i) => {
     const y = T + 14 + i * 26;
     ctx.strokeStyle = s.color; ctx.lineWidth = s.hi ? 4.5 : 3; ctx.lineCap = "round";        // เส้นหน้าชื่อกอง (หนาเท่าเส้นจริง)
     ctx.beginPath(); ctx.moveTo(L + 18, y); ctx.lineTo(L + 44, y); ctx.stroke();
@@ -1139,25 +1172,96 @@ function drawLine(ctx, opts = {}) {
   });
 
   // % ท้ายเส้น (สีเดียวกับเส้น กันซ้อนกัน)
-  const tags = ser.map(s => ({ s, y: Y(s.pts.at(-1)[1]), x: X(s.pts.at(-1)[0]) })).sort((a, b) => a.y - b.y);
+  const tags = ser.map(s => ({ s, y: Y(tagVal(s)), x: X(s.pts.at(-1)[0]) })).sort((a, b) => a.y - b.y);
   const gap = 22;
   for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < gap) tags[i].y = tags[i - 1].y + gap;
   const over = tags.length ? tags.at(-1).y - base : 0;
   if (over > 0) { tags.forEach(t => t.y -= over); for (let i = tags.length - 2; i >= 0; i--) if (tags[i + 1].y - tags[i].y < gap) tags[i].y = tags[i + 1].y - gap; }
-  for (const t of tags) {
+  if (!opts.dd) for (const t of tags) {
     ctx.font = `700 17px ${FONT_B}`; ctx.fillStyle = t.s.color; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    ctx.fillText(pct(t.s.pts.at(-1)[1], 2), L + pw + 10, t.y);
+    ctx.fillText(pct(Math.abs(tagVal(t.s)) < 0.005 ? 0 : tagVal(t.s), 2), L + pw + 10, t.y);
   }
   ctx.restore();
+}
+let DD_SER = [];
+// ตารางตัวเลขในกราฟ (มุมขวาล่าง): กองทุน | Max Drawdown | Recovery · ติดไปกับ Copy รูป
+const DD_ROW = 26, DD_LANE = 42;   // DD_LANE: แถวลูกศร Max Drawdown (ป้ายอยู่เหนือลูกศร)
+const ddTableH = (ser) => (ser.length + 1) * DD_ROW + 12;
+function drawDDTable(ctx, ser, g) {
+  const rows = [...ser].sort((a, b) => (b.hi - a.hi) || (a.mdd - b.mdd)).map(s => {
+    const deep = s.mdd <= -0.005;
+    return { s, max: deep ? s.mdd.toFixed(2) + "%" : "0.00%", rec: !deep ? "–" : s.rec != null ? `${((s.rec - s.pk) / 30.44).toFixed(1)} เดือน` : "ยังไม่กลับถึงจุดเดิม" };
+  });
+  const head = ["กองทุน", "Max Drawdown", "Recovery"], pad = 14, gapC = 26;
+  const wOf = (i, f) => { ctx.font = f; return Math.max(...[head[i], ...rows.map(r => [r.s.name, r.max, r.rec][i])].map(t => ctx.measureText(t).width)); };
+  const fN = `700 16px ${FONT_B}`, fV = `700 16px ${FONT_B}`;
+  const cw = [wOf(0, fN) + 22, wOf(1, fV), wOf(2, fV)];
+  const tw = pad * 2 + cw[0] + cw[1] + cw[2] + gapC * 2, th = ddTableH(ser);
+  const x = g.L + g.pw - tw - 8, y = g.T + g.ph - th - 8;
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.strokeStyle = "#dfe3ea"; ctx.lineWidth = 1;
+  roundRect(ctx, x + .5, y + .5, tw, th, 8); ctx.fill(); ctx.stroke();
+  const cx = [x + pad, x + pad + cw[0] + gapC + cw[1], x + tw - pad];   // ชื่อชิดซ้าย ตัวเลขชิดขวา
+  ctx.textBaseline = "middle";
+  let yy = y + 6 + DD_ROW / 2;
+  ctx.font = `600 13px ${FONT}`; ctx.fillStyle = "#6b7280";
+  ctx.textAlign = "left"; ctx.fillText(head[0], cx[0], yy);
+  ctx.textAlign = "right"; ctx.fillText(head[1], cx[1], yy); ctx.fillText(head[2], cx[2], yy);
+  for (const r of rows) {
+    yy += DD_ROW;
+    if (r.s.hi && rows.some(o => !o.s.hi)) { ctx.fillStyle = "rgba(15,26,60,.06)"; ctx.fillRect(x + 4, yy - DD_ROW / 2, tw - 7, DD_ROW); }
+    ctx.strokeStyle = r.s.color; ctx.lineWidth = r.s.hi ? 4.5 : 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx[0], yy); ctx.lineTo(cx[0] + 14, yy); ctx.stroke();
+    ctx.font = fN; ctx.fillStyle = r.s.color; ctx.textAlign = "left"; ctx.fillText(r.s.name, cx[0] + 22, yy);
+    ctx.font = fV; ctx.fillStyle = "#0f1a3c"; ctx.textAlign = "right"; ctx.fillText(r.max, cx[1], yy);
+    ctx.font = r.rec.startsWith("ยัง") ? `600 14px ${FONT}` : fV; ctx.fillText(r.rec, cx[2], yy);
+  }
+  ctx.restore();
+}
+const ddText = (s) => s.mdd > -0.005 ? "Max 0.00%" : `Max ${s.mdd.toFixed(2)}%   ${s.rec != null ? `Recovery ${((s.rec - s.pk) / 30.44).toFixed(1)} เดือน` : "ยังไม่กลับถึงจุดเดิม"}`;
+// Drawdown: จุดต่ำสุด + ลูกศรช่วง Recovery (จุดสูงสุดก่อนหน้า → กลับถึงจุดเดิม) + ป้าย Max/Recovery ของทุกกอง
+function drawDDMarks(ctx, ser, g) {
+  const { X, Y, L, T, pw, ph, x1 } = g, placed = [];
+  const months = (a, b) => ((b - a) / 30.44).toFixed(1);
+  // หลายกอง: ลูกศรเฉพาะกองที่ลงลึกพอให้เห็น (ตัวเลขทุกกองอยู่ใต้กราฟ) · กองเดียว: ป้ายข้างลูกศรแบบ wealth plan
+  const one = true;   // ทุกกองมีลูกศร + ป้ายตัวเลข (เลื่อนลงไม่ให้ทับกัน)
+  const list = ser.filter(s => s.at != null && s.mdd < -0.005).sort((a, b) => (b.hi - a.hi) || (a.mdd - b.mdd));   // Auto Top Funds วางก่อน (ได้ตำแหน่งดีสุด)
+  for (const s of list) {
+    const xa = X(s.pk), xb = X(s.rec ?? x1), xt = X(s.at), yt = Y(s.mdd);
+    let ya = T + ph - 10 - (list.length - 1 - list.indexOf(s)) * DD_LANE;   // กองละแถว ด้านล่างของกราฟ
+    ctx.font = `700 15px ${FONT_B}`;
+    const txt = one ? `${s.name}  ${ddText(s)}` : "", tw = ctx.measureText(txt).width;
+    // ป้ายวางขวาของลูกศร ถ้าล้นวางซ้าย ถ้ายังล้นวางใต้ลูกศร · เลื่อนลงถ้าชนป้ายของกองอื่น
+    // ป้ายอยู่เหนือลูกศร เริ่มตรงจุดสูงสุด (ถ้าล้นขวาเลื่อนเข้ามา)
+    let tx = Math.max(L + 2, Math.min(xa, L + pw - tw - 2)), al = "left";
+    const box = () => { const x0 = al === "left" ? tx : al === "right" ? tx - tw : tx - tw / 2; return [Math.min(x0, xa), ya - 10, Math.max(x0 + tw, xb), ya + 10 + (al === "center" ? 18 : 0)]; };
+    if (false) for (let k = 0; k < 8 && placed.some(p => { const b = box(); return b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3]; }); k++) ya = Math.min(T + ph - 4, ya + 22);
+    placed.push(box());
+    ctx.strokeStyle = s.color; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(xa, Y(0)); ctx.lineTo(xa, ya); if (s.rec != null) { ctx.moveTo(xb, Y(0)); ctx.lineTo(xb, ya); } ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, ya); ctx.stroke();
+    ctx.fillStyle = s.color;
+    for (const [x, dir] of [[xa, 1], ...(s.rec != null ? [[xb, -1]] : [])]) { ctx.beginPath(); ctx.moveTo(x, ya); ctx.lineTo(x + 8 * dir, ya - 4.5); ctx.lineTo(x + 8 * dir, ya + 4.5); ctx.closePath(); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(xt, yt, 5, 0, Math.PI * 2); ctx.fill();
+    // ป้าย: พื้นขาวโปร่งเล็กน้อยให้อ่านออกเมื่ออยู่บนเส้นอื่น · สีเดียวกับเส้น
+    const ty = ya - 15, bx0 = tx;
+    ctx.fillStyle = "rgba(255,255,255,.88)"; roundRect(ctx, bx0 - 5, ty - 11, tw + 10, 22, 5); ctx.fill();
+    ctx.fillStyle = s.color; ctx.textAlign = al === "mid" ? "center" : al; ctx.textBaseline = "middle";
+    ctx.fillText(txt, tx, ty);
+  }
 }
 function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
 function renderChart() {
   const dpr = Math.max(2, window.devicePixelRatio || 1);
-  for (const [id, fn] of [["cv", drawLine], ["cv2", drawBars]]) {
+  for (const [id, fn] of [["cv", drawLine], ["cv2", drawBars], ["cv3", (c) => drawLine(c, { dd: true })]]) {
     const cv = $(id); cv.width = W * dpr; cv.height = H * dpr;
     const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); fn(ctx);
   }
+}
+function exportDD(scale = 2) {
+  const c = document.createElement("canvas"); c.width = W * scale; c.height = H * scale;
+  const ctx = c.getContext("2d"); ctx.scale(scale, scale); drawLine(ctx, { dd: true }); return c;
 }
 function exportBars(scale = 2) {
   const c = document.createElement("canvas"); c.width = W * scale; c.height = H * scale;
@@ -2004,6 +2108,14 @@ $("copyBar").onclick = async () => {
 };
 $("dlBar").onclick = async () => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(await toBlob(exportBars(2))); a.download = fileName("png").replace(/\.png$/, "_รายปี.png"); a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$("copyDD").onclick = async () => {
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": toBlob(exportDD(2)) })]); toast("Copy กราฟ Drawdown แล้ว ไปวางใน PowerPoint ได้เลย"); }
+  catch (e) { toast("เบราว์เซอร์นี้ copy รูปไม่ได้ ใช้ดาวน์โหลด PNG แทน"); }
+};
+$("dlDD").onclick = async () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(await toBlob(exportDD(2))); a.download = fileName("png").replace(/\.png$/, "_drawdown.png"); a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
 const onPeer = () => { $("peerIn").setAttribute("aria-disabled", !$("showPeer").checked); renderChart(); saveHash(); };
