@@ -9,7 +9,7 @@ import csv
 import json
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -151,7 +151,8 @@ def write_index():
         rows.append([f["name"], gi, f.get("risk"), p.stem, sec.get("proj_name_th") or info.get("proj_name_th") or "",
                      sec.get("comp_name_th") or info.get("comp_name_th") or "", info.get("proj_abbr_name") or "", 0])
     (OUT / "index.json").write_text(json.dumps(
-        {"groups": sorted(groups, key=lambda g: groups[g]),
+        {"updated": datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"),   # ให้เบราว์เซอร์โหลดไฟล์กองใหม่เมื่อข้อมูลเปลี่ยน
+         "groups": sorted(groups, key=lambda g: groups[g]),
          "cols": ["name", "group", "risk", "file", "proj_name_th", "comp_name_th", "abbr", "ipo"], "funds": rows},
         ensure_ascii=False, separators=(",", ":")))
     print(f"กองที่ปิดแล้วในหน้าเว็บ {len(rows)} กอง")
