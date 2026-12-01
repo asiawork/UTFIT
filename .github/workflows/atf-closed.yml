@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths: ["pipelines/atf-compare/closed_funds.csv"]
   workflow_dispatch:
+    inputs:
+      debug:
+        description: "ชื่อกองที่จะตรวจ (ไม่บันทึกข้อมูล)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -27,7 +32,10 @@ jobs:
       - name: Fetch closed funds
         env:
           SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
-        run: python pipelines/atf-compare/scripts/fetch_closed.py
+          DEBUG_FUND: ${{ github.event.inputs.debug }}
+        run: |
+          if [ -n "$DEBUG_FUND" ]; then python pipelines/atf-compare/scripts/fetch_closed.py --debug "$DEBUG_FUND"; exit 0; fi
+          python pipelines/atf-compare/scripts/fetch_closed.py
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"

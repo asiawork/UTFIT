@@ -46,7 +46,22 @@ def day(v):
         return None
 
 
+def debug(key):
+    """--debug NAME: แสดงทุกโครงการที่ชื่อมี NAME และ NAV ดิบ 10 วันล่าสุดของแต่ละโครงการ"""
+    k = fn.norm(key)
+    hits = [p for p in all_profiles() if k in fn.norm(p.get("proj_abbr_name")) or k in fn.norm(p.get("fund_class_name"))]
+    end = date.today()
+    for pid in dict.fromkeys(p.get("proj_id") for p in hits):
+        for p in [p for p in hits if p.get("proj_id") == pid]:
+            print("PROFILE", {x: p.get(x) for x in ("proj_id", "proj_abbr_name", "fund_class_name", "fund_status", "regis_date", "cancel_date")})
+        for fmt in fn.DATE_FORMATS:
+            r = fn.get(fn.NAV_URL, {"proj_id": pid, "start_nav_date": (end - timedelta(days=14)).strftime(fmt), "end_nav_date": end.strftime(fmt)})
+            print("NAV", pid, fmt, r.status_code, r.text[:600].replace("\n", " "))
+
+
 def main():
+    if "--debug" in sys.argv:
+        return debug(sys.argv[sys.argv.index("--debug") + 1])
     force = "--force" in sys.argv
     if not fn.API_KEY:
         raise SystemExit("ไม่พบ SEC_API_KEY")
