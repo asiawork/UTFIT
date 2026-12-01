@@ -23,9 +23,13 @@ for s in srcs[:40]:
     except Exception as e:  # noqa: BLE001
         print("JSERR", s, e)
         continue
-    hits = {m for m in pat.findall(js) if re.search(r"api|nav", m, re.I)}
-    if hits:
-        print("JS", s, sorted(hits)[:40])
+    print("JSFILE", s, len(js))
+    urls = sorted(set(re.findall(r"https?://[A-Za-z0-9.\-]+[A-Za-z0-9_\-/.]*", js)))
+    print("JSURLS", urls[:80])
+    for m in sorted(set(re.findall(r"[\"'`](/?[A-Za-z0-9_\-]*(?:api|Api|API)[A-Za-z0-9_\-/.]*)[\"'`]", js)))[:80]:
+        print("JSAPI", m)
+    for m in re.findall(r".{0,160}(?:[Nn]av[Hh]istory|getNav|/nav|navs|NavHistory|nav_history).{0,160}", js)[:12]:
+        print("JSCTX", m)
 for m in sorted(found):
     if re.search(r"api|nav", m, re.I):
         print("HTML", m)
