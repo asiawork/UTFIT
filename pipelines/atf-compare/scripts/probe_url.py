@@ -32,6 +32,12 @@ for s in srcs[:40]:
             print("IMPERR", u, e)
             continue
         print("IMPORT", u, len(sub))
+        i = sub.find("export const CONFIG")
+        if i >= 0:
+            for ln in sub[i:i + 3000].splitlines():
+                print("CFG", ln[:300])
+        for m in re.findall(r".{0,200}(?:function fetchFundFile|const fetchFundFile|function fetchList|const fetchList).{0,500}", sub):
+            print("FN", m)
         for m in re.findall(r".{0,300}(?:fetchNavHistory|NavHistory|navHistory|nav_history|/nav|fetchFundList|fetchDataFile|CONFIG\s*=|apiBase|API_BASE|baseUrl|dataUrl).{0,400}", sub)[:14]:
             print("IMPCTX", m)
     urls = sorted(set(re.findall(r"https?://[A-Za-z0-9.\-]+[A-Za-z0-9_\-/.]*", js)))
