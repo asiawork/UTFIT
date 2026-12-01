@@ -15,7 +15,32 @@ import fetch_nav as fn  # noqa: E402
 import fetch_funds as ff  # noqa: E402
 
 
+def deep():
+    """ดู response ดิบของบางโครงการ: จำนวนแถว class วันที่ และลองยิงทีละวัน"""
+    names = {f["name"]: f for f in json.loads((ff.DATA / "universe.json").read_text())["funds"]}
+    pids = {"SCBDPLUSD": None, "SCBFSTD": None, "SCBSFFPLUS-A": None, "KT-ARB-D": None, "SCBTB(A)": None}
+    for n in pids:
+        pid = (names.get(n) or {}).get("info", {}).get("proj_id")
+        print("==", n, pid)
+        if not pid:
+            continue
+        end = date.today() - timedelta(days=1)
+        for a, b in ((end - timedelta(days=20), end), (end - timedelta(days=3), end - timedelta(days=3)), (date(2025, 6, 2), date(2025, 6, 6))):
+            r = fn.get(fn.NAV_URL, {"proj_id": pid, "start_nav_date": a.isoformat(), "end_nav_date": b.isoformat()})
+            hdr = {k: v for k, v in r.headers.items() if k.lower().startswith(("x-", "retry", "ratelimit"))}
+            if r.status_code != 200:
+                print("  ", a, b, r.status_code, hdr, r.text[:150])
+                continue
+            js = r.json()
+            rows, cur = fn.extract_list(js)
+            cls = collections.Counter(str(x.get("fund_class_name")) for x in rows)
+            print("  ", a, b, 200, type(js).__name__, list(js)[:8] if isinstance(js, dict) else "", "rows", len(rows), "cursor", bool(cur), dict(cls), hdr)
+            time.sleep(1)
+
+
 def main():
+    if "--deep" in sys.argv:
+        return deep()
     uni = json.loads((ff.DATA / "universe.json").read_text())["funds"]
     idx = json.loads((ff.OUT / "index.json").read_text())
     have = {r[idx["cols"].index("name")] for r in idx["funds"]}
@@ -32,11 +57,12 @@ def main():
             rows = fn.call_nav(pid, start, end)
         except Exception as e:  # noqa: BLE001
             rows, err = None, str(e)[:120]
-        time.sleep(0.15)
+        time.sleep(float(__import__("os").getenv("DIAG_SLEEP", "1")))
         if rows is None:
             kind, got = "error " + err, ""
         elif not rows:
             kind, got = "204 ไม่มี NAV", ""
+            print("   204 at", pid)
         else:
             ck = fn.first_key(rows[0], fn.CLASS_KEYS)
             got = sorted({str(r.get(ck)) for r in rows}) if ck else ["(ไม่มี field class)"]
