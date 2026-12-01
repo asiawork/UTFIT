@@ -47,16 +47,30 @@ def day(v):
 
 
 def debug(key):
-    """--debug NAME: แสดงทุกโครงการที่ชื่อมี NAME และ NAV ดิบ 10 วันล่าสุดของแต่ละโครงการ"""
+    """--debug NAME: แสดงทุกโครงการที่ชื่อมี NAME และลองเรียก NAV หลายแบบ เทียบกับ SCBSFF"""
     k = fn.norm(key)
     hits = [p for p in all_profiles() if k in fn.norm(p.get("proj_abbr_name")) or k in fn.norm(p.get("fund_class_name"))]
+    for p in hits[:3]:
+        print("RAW", json.dumps(p, ensure_ascii=False)[:1500])
     end = date.today()
+    d1, d0 = end.strftime("%Y-%m-%d"), (end - timedelta(days=14)).strftime("%Y-%m-%d")
+    def tryit(label, url, params):
+        try:
+            r = fn.get(url, params)
+            print("TRY", label, r.status_code, r.text[:400].replace("\n", " "))
+        except Exception as e:  # noqa: BLE001
+            print("TRY", label, "ERR", e)
+    tryit("control SCBSFF", fn.NAV_URL, {"proj_id": "M0003_2539", "start_nav_date": d0, "end_nav_date": d1})
     for pid in dict.fromkeys(p.get("proj_id") for p in hits):
-        for p in [p for p in hits if p.get("proj_id") == pid]:
-            print("PROFILE", {x: p.get(x) for x in ("proj_id", "proj_abbr_name", "fund_class_name", "fund_status", "regis_date", "cancel_date")})
-        for fmt in fn.DATE_FORMATS:
-            r = fn.get(fn.NAV_URL, {"proj_id": pid, "start_nav_date": (end - timedelta(days=14)).strftime(fmt), "end_nav_date": end.strftime(fmt)})
-            print("NAV", pid, fmt, r.status_code, r.text[:600].replace("\n", " "))
+        tryit(f"{pid} 14d", fn.NAV_URL, {"proj_id": pid, "start_nav_date": d0, "end_nav_date": d1})
+        tryit(f"{pid} 2025-01", fn.NAV_URL, {"proj_id": pid, "start_nav_date": "2025-01-01", "end_nav_date": "2025-01-31"})
+        tryit(f"{pid} 2022-01", fn.NAV_URL, {"proj_id": pid, "start_nav_date": "2022-01-01", "end_nav_date": "2022-01-31"})
+        for c in ("SCBSFFPLUS-A", "SCBSFFPLUS(A)"):
+            for prm in ("class_abbr_name", "fund_class_name"):
+                tryit(f"{pid} {prm}={c}", fn.NAV_URL, {"proj_id": pid, prm: c, "start_nav_date": d0, "end_nav_date": d1})
+        tryit(f"{pid} path", f"{fn.NAV_URL}/{pid}", {"start_nav_date": d0, "end_nav_date": d1})
+        tryit(f"{pid} v1 dailynav", f"https://api.sec.or.th/FundDailyInfo/{pid}/dailynav/{(end - timedelta(days=3)).strftime('%Y-%m-%d')}", {})
+        tryit(f"{pid} v2 nav-history?", f"{fn.BASE}/daily-info/nav-history", {"proj_id": pid, "start_nav_date": d0, "end_nav_date": d1})
 
 
 def main():
