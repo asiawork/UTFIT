@@ -58,6 +58,9 @@ def main():
         print("ไม่มีกองใหม่ให้ดึง")
     else:
         profiles = all_profiles()
+        # ชื่อซ้ำกับโครงการเก่าที่เลิกไปแล้วได้: หาในกองที่ยังเปิดก่อน แล้วค่อยหาในทุกกอง
+        active = [p for p in profiles if not str(p.get("cancel_date") or "").strip()]
+        by_class_a, by_abbr_a = fn.build_lookup(active)
         by_class, by_abbr = fn.build_lookup(profiles)
         raw = {}
         for p in profiles:
@@ -68,7 +71,8 @@ def main():
             print(f"  ! ดึงระดับความเสี่ยงไม่ได้: {e}")
             risk = {}
         for name, group in todo:
-            res = fn.resolve(name, by_class, by_abbr)
+            res = fn.resolve(name, by_class_a, by_abbr_a) or fn.resolve(name, by_class, by_abbr)
+            print(f"  {name}: proj_id {res and res.get('proj_id')} class {res and res.get('fund_class_name')!r}")
             if res is None or "ambiguous" in res:
                 print(f"  ! {name}: {'ไม่พบใน SEC' if res is None else 'มีหลาย class: ' + ', '.join(res['ambiguous'])}")
                 continue
