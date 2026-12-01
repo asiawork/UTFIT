@@ -26,7 +26,7 @@ def to_day(v):
     s = str(v or "").strip()
     m = re.match(r"/Date\((-?\d+)", s)
     if m:
-        return datetime.fromtimestamp(int(m.group(1)) / 1000, timezone.utc).date()
+        return datetime.fromtimestamp(int(m.group(1)) / 1000 + 7 * 3600, timezone.utc).date()   # เวลาไทย
     for fmt, n in (("%Y-%m-%d", 10), ("%d/%m/%Y", 10), ("%Y%m%d", 8)):
         try:
             d = datetime.strptime(s[:n], fmt).date()
