@@ -18,7 +18,7 @@ import fetch_funds as ff  # noqa: E402
 def deep():
     """ดู response ดิบของบางโครงการ: จำนวนแถว class วันที่ และลองยิงทีละวัน"""
     names = {f["name"]: f for f in json.loads((ff.DATA / "universe.json").read_text())["funds"]}
-    pids = {"SCBDPLUSD": None, "SCBFSTD": None, "SCBSFFPLUS-A": None, "KT-ARB-D": None, "SCBTB(A)": None}
+    pids = {"SCBSFF": None, "SCBSET": None, "K-CASH-I": None, "SCBSFFPLUS-A": None, "SCBFST": None}
     for n in pids:
         pid = (names.get(n) or {}).get("info", {}).get("proj_id")
         print("==", n, pid)
@@ -34,6 +34,8 @@ def deep():
             js = r.json()
             rows, cur = fn.extract_list(js)
             cls = collections.Counter(str(x.get("fund_class_name")) for x in rows)
+            ds = sorted(str(x.get("nav_date"))[:10] for x in rows)
+            print("   dates", ds[:1], "...", ds[-3:])
             print("  ", a, b, 200, type(js).__name__, list(js)[:8] if isinstance(js, dict) else "", "rows", len(rows), "cursor", bool(cur), dict(cls), hdr)
             time.sleep(1)
 
