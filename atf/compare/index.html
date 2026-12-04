@@ -1451,7 +1451,7 @@ const FIXEDSP_INFO = {
   "ระยะเวลาที่ควรถือลงทุน": "แนะนำประมาณ 1 เดือนขึ้นไป",
   "ค่าธรรมเนียมขาย (Front-End Fee)": "ปัจจุบันไม่เรียกเก็บ",
   "ค่าธรรมเนียมการจัดการ + อื่น ๆ": "0.32%",   // แก้ที่นี่ที่เดียว ใช้ทั้งตารางบนเว็บ ทุกไฟล์ดาวน์โหลด และสไลด์รายละเอียดพอร์ต FIXEDSP
-  "ระยะเวลารับเงินค่าขายคืน": "T+2**",
+  "ระยะเวลารับเงินค่าขายคืน": "T+2",
   "ทีมผู้เชี่ยวชาญดูแล": "ปรับพอร์ตให้ตามสถานการณ์ มีคนดูแล",
 };
 const FIXEDSP_MAP = Object.fromEntries(Object.entries(FIXEDSP_INFO).map(([k, v]) => [keyOf(k), v]));
@@ -2135,8 +2135,7 @@ $("showTitle").onchange = () => { renderChart(); saveHash(); };
    สร้างเป็น PowerPoint 1 สไลด์ (pptxgenjs) แล้ววาดไฟล์นั้นเป็น PDF/PNG ด้วย pptx2pdf.js ให้หน้าตาตรงกันทุกแบบ */
 const OP = { W: 842, H: 595, M: 30, maxFunds: 5 };   // หน่วย pt
 const OP_LOGO = '<svg width="148.32" height="200" viewBox="0 0 148.32 200" xmlns="http://www.w3.org/2000/svg"><g fill="#C10230"><path d="M85.22 128.7C107.4 109.93 140.68 114.02 148.32 115.27 145.38 98.31 136.4 84.62 133.06 79.35 132.94 79.16 132.78 78.92 132.64 78.71 80.6 84.84 60.09 117.09 57.28 121.49 38.78 155.05 67.81 191.11 75.23 199.48 53.78 153.32 81.52 131.82 85.22 128.7Z"/><path d="M88.45 149.08C72.41 167.74 75.82 193.54 76.99 200 84.9 194.58 108.82 183.5 113.93 180.62 136.63 166.16 145.92 149.85 148.3 134.53 116.57 129.69 98.52 137.36 88.45 149.08Z"/><path d="M74.35 0.04C72.86 2.02 23.37 67.94 16.19 79.27 12.28 85.44 0.66 103.1 0 124.07-0.13 129.93 1.37 142.52 9.96 156.25 25.66 178.1 39.34 181.45 71.26 197.95 24.08 159.04 35.32 127.01 40.53 113.6 57.72 76.27 108.24 58.03 115.83 55.47 98.79 32.21 75.42 1.38 74.41 0.04L74.38 0 74.35 0.04Z"/></g></svg>';
-const OP_NOTES = ["อัตราผลตอบแทนคาดหวังเป็นเพียงแค่ประมาณการเท่านั้น ไม่ใช่การการันตีผลตอบแทน สามารถเปลี่ยนแปลงได้ในแต่ละปี ตามสถานการณ์การลงทุน ผู้ลงทุนควรศึกษาข้อมูลก่อนการตัดสินใจลงทุน",
-  "รับเงินเข้าบัญชีหลักประกันหุ้น (T+2) หากรับเงินเข้าบัญชีธนาคาร T+3"];
+const OP_NOTES = ["อัตราผลตอบแทนคาดหวังเป็นเพียงแค่ประมาณการเท่านั้น ไม่ใช่การการันตีผลตอบแทน สามารถเปลี่ยนแปลงได้ในแต่ละปี ตามสถานการณ์การลงทุน ผู้ลงทุนควรศึกษาข้อมูลก่อนการตัดสินใจลงทุน"];
 const hex6 = (c) => String(c).replace("#", "").toUpperCase();
 async function svgPng(svg, h) {
   const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -2215,7 +2214,7 @@ async function buildOnePage(tableNames) {
     { x: I(M + 46), y: I(44), w: I(TW - 46), h: I(15), fontFace: TX, fontSize: 11, color: MUT, margin: 0, valign: "middle" });
   // ล่าง: หมายเหตุ แล้วที่มา
   const footY = OP.H - 24, noteY = footY - 30;
-  s.addText([{ text: "* หมายเหตุ: ", options: { fontFace: TB } }, { text: OP_NOTES[0], options: { breakLine: true } }, { text: "** " + OP_NOTES[1] }],
+  s.addText([{ text: "* หมายเหตุ: ", options: { fontFace: TB } }, { text: OP_NOTES[0] }],
     { x: I(M), y: I(noteY), w: I(TW), h: I(26), fontFace: TX, fontSize: 7.5, color: MUT, margin: 0, valign: "top" });
   s.addShape(pptx.ShapeType.line, { x: I(M), y: I(footY - 3), w: I(TW), h: 0, line: { color: "E3E7EE", width: 0.75 } });
   s.addText(`ที่มา: BLS Top Funds ข้อมูล ณ ${thDate(si.e)}`, { x: I(M), y: I(footY), w: I(TW / 2), h: I(12), fontFace: TX, fontSize: 7.5, color: MUT, margin: 0, valign: "middle" });
