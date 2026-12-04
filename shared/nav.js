@@ -73,6 +73,37 @@
     ic.href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0f1a3c"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15 16 7.5l9 7.5"/><path d="M9.5 13.5V25h5v-6.5h3V25h5V13.5"/></g></svg>');
     document.head.appendChild(ic);
   }
-  const put = () => document.body.prepend(bar);
+  const put = () => { document.body.prepend(bar); showUpdates(); };
   document.body ? put() : document.addEventListener("DOMContentLoaded", put);
+
+  // แถบ "อัปเดตล่าสุด" ใต้หัวข้อหน้า: ข้อความอยู่ใน shared/updates.json (แก้บน GitHub ได้) โชว์ตามวันที่แล้วหายเอง
+  function showUpdates() {
+    if (window.top !== window) return;   // หน้าที่ถูกเปิดใน iframe ของหน้าอื่น ไม่ต้องโชว์ซ้ำ
+    const page = location.pathname.slice(new URL(root).pathname.length).replace(/index\.html$/, "").replace(/\/+$/, "") || "home";
+    fetch(root + "shared/updates.json?v=" + Date.now()).then(r => r.ok ? r.json() : null).then(cfg => {
+      const now = Date.now(), TH = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+      const list = (cfg?.updates || []).filter(u => {
+        const t0 = new Date(u.date + "T00:00:00+07:00").getTime();
+        const pages = [].concat(u.pages || "all").map(p => String(p).replace(/^\/+|\/+$/g, ""));
+        return u.text && t0 <= now && now < t0 + (+u.days || 7) * 864e5 && (pages.includes("all") || pages.includes(page));
+      }).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      if (!list.length) return;
+      const css = document.createElement("style");
+      css.textContent = `.utfit-upd{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px;max-width:100%}
+      .utfit-upd p{display:inline-flex;align-items:baseline;gap:10px;align-self:flex-start;margin:0;padding:8px 14px;border-radius:8px;background:#fbf4e2;border-left:3px solid #b8892b;color:#2b2414;opacity:1;font:400 14px/1.5 "BLS Text","Anuphan","IBM Plex Sans Thai",system-ui,sans-serif}
+      .utfit-upd b{color:#8a6414;font-weight:700;white-space:nowrap}
+      .utfit-upd span{color:#8c7d5a;white-space:nowrap;margin-left:auto}
+      @media print{.utfit-upd{display:none}}`;
+      document.head.appendChild(css);
+      const box = document.createElement("div"); box.className = "utfit-upd";
+      box.innerHTML = list.map(u => { const [y, m, d] = u.date.split("-"); return `<p><b>อัปเดตล่าสุด</b>${esc(u.text)}<span>${+d} ${TH[+m - 1]} ${(+y + 543) % 100}</span></p>`; }).join("");
+      // วางใต้หัวข้อหน้า (h1 และบรรทัดข้อมูลใต้หัวข้อ) ถ้าหัวข้ออยู่ในแถวเดียวกับของอื่น วางต่อท้ายแถวนั้น
+      const h1 = document.querySelector("h1");
+      if (!h1) { bar.after(box); return; }
+      let at = h1; while (at.nextElementSibling && /asof|sub|lead|desc/i.test(at.nextElementSibling.className) && at.nextElementSibling.tagName !== "DIV") at = at.nextElementSibling;
+      if (h1.nextElementSibling?.id === "asof") at = h1.nextElementSibling;
+      const par = at.parentElement;
+      if (par && getComputedStyle(par).display.includes("flex") && getComputedStyle(par).flexDirection !== "column") par.after(box); else at.after(box);
+    }).catch(() => {});
+  }
 })();
