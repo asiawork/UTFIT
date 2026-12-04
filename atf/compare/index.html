@@ -233,6 +233,9 @@
   details .raw dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
   details .raw dt { color: var(--muted); } details .raw dd { margin: 0; word-break: break-word; }
 
+  html[data-tool] header p.upd { opacity: 1; display: inline-flex; align-items: baseline; gap: 8px; margin: 10px 0 0; padding: 7px 12px; border-radius: 8px; background: #eef2f9; border-left: 3px solid #0f1a3c; color: #0f1a3c; font-size: 13.5px; }
+  html header p.upd b { color: #0f1a3c; font-weight: 700; white-space: nowrap; }
+  html header p.upd span { color: #6b7280; margin-left: auto; white-space: nowrap; }
   .notice { margin-top: 16px; border-radius: 10px; padding: 10px 12px; font-size: 13px; background: #fff7e6; color: #7a4b00; border: 1px solid #f3d9a4; }
   .notice ul { margin: 4px 0 0; padding-left: 18px; }
   footer { color: var(--muted); font-size: 12px; padding: 28px 0 40px; }
@@ -345,6 +348,7 @@
     <div>
       <h1>Auto Top Funds vs รายกอง</h1>
       <p class="asof" id="asof">กำลังโหลด…</p>
+      <p class="upd" id="upd" hidden></p>
     </div>
     <div class="hdr-right">
       <div class="fx-wrap">
@@ -2482,6 +2486,15 @@ function setLang(l) {
   try { localStorage.setItem("compare-lang", LANG); } catch (e) {}
 }
 $("lang").onclick = (e) => { const l = e.target.dataset.l; if (l) { setLang(l); update(); } };
+
+/* ---------- แถบ "อัปเดตล่าสุด" ใต้หัวหน้า: แก้ข้อความกับวันที่ตรงนี้ โชว์ DAYS วันนับจาก from แล้วหายเอง */
+const UPDATE_NOTE = { from: "2026-12-04", days: 7, text: "ข้อมูลในสไลด์ FIXEDSP ปรับเป็น T+2 ทั้งหลักประกันและ ATS" };
+(() => {
+  const n = UPDATE_NOTE, el = $("upd"); if (!el || !n.text) return;
+  const end = new Date(n.from + "T00:00:00+07:00").getTime() + n.days * 864e5;
+  if (Date.now() >= end) return;
+  el.innerHTML = `<b>อัปเดตล่าสุด</b>${esc(n.text)}<span>${thDate(n.from)}</span>`; el.hidden = false;
+})();
 
 /* ---------- state ใน URL */
 function saveHash() {
