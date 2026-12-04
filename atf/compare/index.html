@@ -194,6 +194,8 @@
   .peerin input[type=number] { width: 84px !important; }
   .peerin input[type=date] { width: auto; }
   .peerin[aria-disabled=true] { opacity: .45; }
+  .peerlink { display: inline-block; margin-top: 4px; color: #2f5bd3; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
+  .peerlink[hidden] { display: none; }
   .cardtitle { margin: 0 0 6px !important; font-size: 17px; }
   .src { color: var(--muted); font-size: 12px; text-align: right; margin-top: 6px; }
   .dt tbody td { min-width: 150px; }
@@ -441,7 +443,8 @@
               <span class="peerlbl">ค่าเฉลี่ยกลุ่ม Short Term General Bond</span><input type="checkbox" id="showPeer" checked hidden>
               <span class="peerin" id="peerIn">YTD <span id="peerYear">2569</span>
                 <input type="number" id="peerYtd" step="0.01" placeholder="เช่น 0.73" aria-label="ค่าเฉลี่ยกลุ่ม YTD (%)"> %</span>
-            </div></div>
+            </div>
+            <a class="peerlink fxonly" hidden href="https://tableau.sawasdee.brk1/#/views/FundResearch/BScore?:iid=3" target="_blank" rel="noopener">ดูข้อมูลค่าเฉลี่ยกลุ่มได้ที่ Tableau</a></div>
           <div class="actions">
             <button class="btn primary" id="copyBar">Copy รูป</button>
             <button class="btn ghost" id="dlBar">ดาวน์โหลด PNG</button>
