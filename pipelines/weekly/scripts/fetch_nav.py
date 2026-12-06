@@ -170,9 +170,6 @@ def call_nav(proj_id, start: date, end: date):
                 "proj_id": proj_id,
                 "start_nav_date": start.strftime(fmt),
                 "end_nav_date": end.strftime(fmt),
-                # ชื่อพารามิเตอร์ตามเอกสาร SEC ปัจจุบัน (ชื่อเดิมด้านบนส่งไว้ด้วยเผื่อยังใช้ได้)
-                "nav_date_start": start.strftime(fmt),
-                "nav_date_end": end.strftime(fmt),
             }
             if cursor:
                 params["next_cursor"] = cursor
@@ -319,8 +316,6 @@ def main():
                 params.update(
                     start_nav_date=(today - timedelta(days=14)).strftime(fmt),
                     end_nav_date=today.strftime(fmt),
-                    nav_date_start=(today - timedelta(days=14)).strftime(fmt),
-                    nav_date_end=today.strftime(fmt),
                 )
                 r = get(NAV_URL, params)
                 print(f"\nรูปแบบวันที่ {fmt} -> HTTP {r.status_code}")
