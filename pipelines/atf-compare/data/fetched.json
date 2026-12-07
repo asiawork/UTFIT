@@ -555,6 +555,10 @@ null
 "2026-12-07",
 null
 ],
+"B-GAR": [
+"2026-12-07",
+null
+],
 "B-GDI": [
 "2026-12-07",
 null
@@ -1859,6 +1863,10 @@ null
 "2026-12-07",
 null
 ],
+"I-GOLD-UH": [
+"2026-12-07",
+null
+],
 "I-OIL": [
 "2026-12-07",
 null
@@ -1924,6 +1932,10 @@ null
 null
 ],
 "K-ATECH": [
+"2026-12-07",
+null
+],
+"K-ATECHUH": [
 "2026-12-07",
 null
 ],
@@ -2007,6 +2019,10 @@ null
 "2026-12-07",
 null
 ],
+"K-EUROPEUH": [
+"2026-12-07",
+null
+],
 "K-EUSMALL": [
 "2026-12-07",
 null
@@ -2063,6 +2079,10 @@ null
 "2026-12-07",
 null
 ],
+"K-GEARUH": [
+"2026-12-07",
+null
+],
 "K-GEMO": [
 "2026-12-07",
 null
@@ -2084,6 +2104,14 @@ null
 null
 ],
 "K-GLOBE": [
+"2026-12-07",
+null
+],
+"K-GLOBOND": [
+"2026-12-07",
+null
+],
+"K-GLOBONDUH": [
 "2026-12-07",
 null
 ],
@@ -3258,6 +3286,10 @@ null
 "KT-ASIANBOND-D": [
 "2026-12-07",
 "API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
+],
+"KT-ASIAV": [
+"2026-12-07",
+null
 ],
 "KT-Ashares-A": [
 "2026-12-07",
@@ -4511,6 +4543,10 @@ null
 "2026-12-07",
 null
 ],
+"LHTITANS-A": [
+"2026-12-07",
+null
+],
 "LHTOPPICK-A": [
 "2026-12-07",
 null
@@ -5326,6 +5362,14 @@ null
 "PRINCIPAL GFIXED-D": [
 "2026-12-07",
 null
+],
+"PRINCIPAL GGE-A": [
+"2026-12-07",
+"API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
+],
+"PRINCIPAL GGE-D": [
+"2026-12-07",
+"API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
 ],
 "PRINCIPAL GHEALTH-A": [
 "2026-12-07",
@@ -6687,6 +6731,10 @@ null
 "2026-12-07",
 null
 ],
+"SCBUSDTBILL": [
+"2026-12-07",
+null
+],
 "SCBUSDUSFOCUS": [
 "2026-12-07",
 null
@@ -7331,6 +7379,10 @@ null
 "2026-12-07",
 null
 ],
+"TLWORLDHEALTH-X": [
+"2026-12-07",
+null
+],
 "TLWORLDINCOME-X": [
 "2026-12-07",
 null
@@ -7356,6 +7408,10 @@ null
 null
 ],
 "TNP": [
+"2026-12-07",
+null
+],
+"TOP11BANK": [
 "2026-12-07",
 null
 ],
