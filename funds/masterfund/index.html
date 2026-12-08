@@ -270,7 +270,8 @@ const passFilters = f => (!S.asset || f.asset === S.asset) && (!S.mgmt || f.mgmt
 let opts = [], act = -1;
 function suggest(q) {
   const n = q.trim().toLowerCase(); if (!n) return [];
-  const has = s => String(s || "").toLowerCase().includes(n);
+  const nq = squash(n);   // ไม่ต้องพิมพ์ขีด ช่องว่าง จุด หรือวงเล็บ (kus500 = K-US500)
+  const has = s => { s = String(s || "").toLowerCase(); return s.includes(n) || (nq && squash(s).includes(nq)); };
   const groups = [];
   const idx = new Map(), ctry = new Map(), thm = new Map();
   for (const m of MASTERS.values()) {
@@ -287,7 +288,17 @@ function suggest(q) {
   add("Master fund", [...MASTERS.values()].filter(m => has(m.name)).sort((a, b) => b.funds.length - a.funds.length).slice(0, 6).map(m => ({kind: "master", v: m.name, c: m.funds.length})));
   return groups;
 }
-function hl(s, q) { const i = s.toLowerCase().indexOf(q.toLowerCase()); return i < 0 || !q ? esc(s) : esc(s.slice(0, i)) + "<mark>" + esc(s.slice(i, i + q.length)) + "</mark>" + esc(s.slice(i + q.length)); }
+const squash = s => String(s || "").toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
+function hl(s, q) {
+  let i = s.toLowerCase().indexOf(q.toLowerCase()), j = i + q.length;
+  if (i < 0 && squash(q)) {          // ตรงแบบไม่สนขีด/ช่องว่าง: หาช่วงในชื่อเดิมที่ตรงกัน
+    const pos = []; let t = "";
+    [...s].forEach((c, k) => { const x = squash(c); if (x) { t += x; pos.push(k); } });
+    const m = t.indexOf(squash(q));
+    if (m >= 0) { i = pos[m]; j = pos[m + squash(q).length - 1] + 1; }
+  }
+  return i < 0 || !q ? esc(s) : esc(s.slice(0, i)) + "<mark>" + esc(s.slice(i, j)) + "</mark>" + esc(s.slice(j));
+}
 function renderDD() {
   const q = $("q").value, groups = suggest(q), dd = $("dd");
   opts = []; act = -1;
