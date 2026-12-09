@@ -49,7 +49,7 @@
   .left{display:inline-block;white-space:nowrap;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--p-50);color:var(--ink-2)}
   .left.soon{background:#fbf1d6;color:#7a5a12}
   .left.done{background:#f1f2f6;color:var(--mute);font-weight:500}
-  .pros{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#2f56ff;border:1px solid #d5ddff;border-radius:10px;padding:5px 11px;text-decoration:none;font-size:13px;font-weight:600}
+  .pros{display:inline-grid;place-items:center;width:34px;height:34px;color:#2f56ff;border:1px solid #d5ddff;border-radius:10px;text-decoration:none}
   .pros:hover{background:#eef3ff}
   .empty{color:var(--mute);padding:12px 0 16px}
   .tag{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:600;color:var(--ink-2);background:var(--p-50);border-radius:6px;padding:1px 7px;vertical-align:2px}
@@ -69,6 +69,8 @@
 const TH_M = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const d = s => new Date(s + "T00:00:00");
 const fmt = s => { const x = d(s); return `${x.getDate()} ${TH_M[x.getMonth()]} ${String(x.getFullYear() + 543).slice(2)}`; };
+const THIS_Y = new Date().getFullYear();
+const fmtS = s => { const x = d(s); return `${x.getDate()} ${TH_M[x.getMonth()]}` + (x.getFullYear() === THIS_Y ? "" : ` ${String(x.getFullYear() + 543).slice(2)}`); };
 const GROUPS = [
   { k: "open", t: "กำลังเปิดขาย" },
   { k: "soon", t: "กำลังจะเปิด" },
@@ -95,9 +97,9 @@ function leftTag(f, st, today) {
   if (st === "soon") return `<span class="left">เปิดในอีก ${days} วัน</span>`;
   return `<span class="left done">ปิดแล้ว</span>`;
 }
-const PROS = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>`;
+const PROS = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>`.replace(/14" height="14/, '16" height="16');
 const fee = v => v == null ? "—" : v ? v.toFixed(2) : "ไม่เก็บ";
-const period = f => f.start && f.end ? `${fmt(f.start)} – ${fmt(f.end)}` : f.end ? `ถึง ${fmt(f.end)}` : f.start ? `เริ่ม ${fmt(f.start)}` : "ยังไม่ประกาศ";
+const period = f => f.start && f.end ? `${fmtS(f.start)} – ${fmtS(f.end)}` : f.end ? `ถึง ${fmtS(f.end)}` : f.start ? `เริ่ม ${fmtS(f.start)}` : "ยังไม่ประกาศ";
 function row(f, st, today) {
   const mid = f.term
     ? `<td class="ms">${esc(f.tenor) || "—"}</td><td class="ms"><div class="one" title="${esc(f.target)}">${esc(f.target) || "—"}</div>${f.fx ? `<small>${esc(f.fx)}</small>` : ""}</td>`
@@ -108,7 +110,7 @@ function row(f, st, today) {
     <td class="dt">${period(f)}<div class="lw">${leftTag(f, st, today)}</div></td>
     ${mid}
     <td class="n">${fee(f.fe)}</td><td class="n">${fee(f.mg)}</td><td class="n">${fee(f.ter)}</td>
-    <td class="c">${f.pros ? `<a class="pros" href="${esc(f.pros)}" target="_blank" rel="noopener">${PROS}หนังสือชี้ชวน</a>` : ""}</td>
+    <td class="c">${f.pros ? `<a class="pros" href="${esc(f.pros)}" target="_blank" rel="noopener" title="หนังสือชี้ชวน" aria-label="หนังสือชี้ชวน">${PROS}</a>` : ""}</td>
   </tr>`;
 }
 function table(rows, term, today, title) {
@@ -116,7 +118,7 @@ function table(rows, term, today, title) {
   return `<section class="sec"><h2>${title} <small>${rows.length} กอง</small></h2>
     ${rows.length ? `<div class="tw"><table><thead>
       <tr class="grp"><th rowspan="2">กองทุน</th><th rowspan="2" class="c">ความเสี่ยง</th><th rowspan="2">ช่วงเสนอขาย</th>${mid}
-        <th colspan="3" class="gh">ค่าธรรมเนียม (%)</th><th rowspan="2"></th></tr>
+        <th colspan="3" class="gh">ค่าธรรมเนียม (%)</th><th rowspan="2" class="c">หนังสือชี้ชวน</th></tr>
       <tr><th class="n">Front-end</th><th class="n">Man fee</th><th class="n">TER</th></tr></thead>
       <tbody>${rows.map(x => row(x.f, x.st, today)).join("")}</tbody></table></div>` : `<div class="empty">ไม่มีกองในช่วงนี้</div>`}</section>`;
 }
