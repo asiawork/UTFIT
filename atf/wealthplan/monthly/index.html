@@ -133,8 +133,9 @@ function build(api){
     });
   });
   // หน้ารายละเอียดแผน (เฉพาะไฟล์พื้นขาว 10 ล้านบาท)
-  const dp = plans.find(p => p.no === DETAIL_PLAN);
-  if (dp) DETAIL.forEach(v => {
+  // เรียง P Plan 1–5 (ไทย) แล้ว ENP Plan 1–5 (อังกฤษ) แผนละ 3 หน้า
+  DETAIL.forEach(lv => plans.forEach(dp => {
+    const v = {...lv, label: lv.label + ' Plan ' + dp.no, desc: 'รายละเอียดแผน ' + dp.no + ' ' + lv.desc};
     root.insertAdjacentHTML('beforeend', `<h3>${v.label}<span>${v.desc}</span></h3><div class="grid"></div>`);
     const grid = root.lastElementChild;
     st.plan = dp.id; st.weights[dp.id] = {...dp.w};
@@ -146,7 +147,7 @@ function build(api){
       cell.appendChild(el); grid.appendChild(cell);
       ITEMS.push({el, r, p: dp, v, detail: true});
     });
-  });
+  }));
   // stretchTable วัดที่ขนาดจริง ก่อนย่อ
   ITEMS.forEach(it => { it.el.style.transform = 'none'; if (it.detail) api.fitDetailHead(it.el); else api.stretchTable(it.el); });
   scale();
@@ -156,11 +157,11 @@ function build(api){
 
 /* แบบ 10 ล้าน: เฉพาะพื้นขาว (P และ ENP) ใส่ Portfolio Value 10 ล้านบาท และจำนวนเงินของแต่ละโมเดลตามสัดส่วน */
 const AMOUNT = 10;
-/* หน้ารายละเอียดแผน 3 หน้า (ผลตอบแทน Drawdown ระยะเวลาถือครอง) ต่อท้ายไฟล์พื้นขาว 10 ล้านบาท เปลี่ยนแผนได้ที่ DETAIL_PLAN */
-const DETAIL_PLAN = 4;
+/* หน้ารายละเอียดแผน 3 หน้า (ผลตอบแทน Drawdown ระยะเวลาถือครอง) ของทุกแผน ต่อท้ายไฟล์พื้นขาว 10 ล้านบาท
+   section ชื่อ "P Plan N" (ไทย) และ "ENP Plan N" (อังกฤษ) */
 const DETAIL = [
-  {lang: 'th', theme: 'white', label: 'P Plan ' + DETAIL_PLAN,   desc: 'รายละเอียดแผน ' + DETAIL_PLAN + ' ไทย (เฉพาะไฟล์พื้นขาว 10 ล้านบาท)'},
-  {lang: 'en', theme: 'white', label: 'ENP Plan ' + DETAIL_PLAN, desc: 'รายละเอียดแผน ' + DETAIL_PLAN + ' อังกฤษ (เฉพาะไฟล์พื้นขาว 10 ล้านบาท)'},
+  {lang: 'th', theme: 'white', label: 'P',   desc: 'ไทย (เฉพาะไฟล์พื้นขาว 10 ล้านบาท)'},
+  {lang: 'en', theme: 'white', label: 'ENP', desc: 'อังกฤษ (เฉพาะไฟล์พื้นขาว 10 ล้านบาท)'},
 ];
 async function download(withAmount){
   const api = W.WPAPI, btn = $(withAmount ? 'go10' : 'go');
@@ -177,7 +178,7 @@ async function download(withAmount){
     }
     // ต่อท้ายด้วยหน้ารายละเอียดแผน (section ใหม่ ไม่กระทบสไลด์พอร์ตด้านบน)
     if (withAmount){
-      DETAIL.forEach(v => pptx.addSection({title: v.label}));
+      [...new Set(ITEMS.filter(it => it.detail).map(it => it.v.label))].forEach(t => pptx.addSection({title: t}));
       for (const it of ITEMS.filter(it => it.detail)) await api.addDetailSlide(pptx, it.el, {section: it.v.label}, lotus.white);
     }
     const end = ITEMS[0].r.end;
