@@ -40,7 +40,38 @@ def deep():
             time.sleep(1)
 
 
+def variants():
+    """ลองชื่อพารามิเตอร์วันที่หลายแบบกับ SCBSET ดูว่าแบบไหนได้ข้อมูลหลัง 26 พ.ย."""
+    pid = "M0026_2539"
+    tries = {
+        "ไม่ใส่วันที่": {},
+        "start/end_nav_date 2026-12-01..08": {"start_nav_date": "2026-12-01", "end_nav_date": "2026-12-08"},
+        "nav_date_start/end 2026-12-01..08": {"nav_date_start": "2026-12-01", "nav_date_end": "2026-12-08"},
+        "nav_date_start/end 2026-11-20..12-08": {"nav_date_start": "2026-11-20", "nav_date_end": "2026-12-08"},
+        "nav_date 2026-12-08": {"nav_date": "2026-12-08"},
+        "start_nav_date only 2026-12-01": {"start_nav_date": "2026-12-01"},
+    }
+    for label, extra in tries.items():
+        for pg in range(5):
+            params = {"proj_id": pid, **extra}
+            if pg:
+                params["next_cursor"] = cur
+            r = fn.get(fn.NAV_URL, params)
+            if r.status_code != 200:
+                print(f"{label} page{pg}: HTTP {r.status_code} {r.text[:120]}")
+                break
+            rows, cur = fn.extract_list(r.json())
+            ds = sorted({str(x.get("nav_date"))[:10] for x in rows})
+            upd = sorted({str(x.get("last_upd_date"))[:10] for x in rows})
+            print(f"{label} page{pg}: rows {len(rows)} dates {ds[:2]}..{ds[-3:]} upd_max {upd[-1:] } cursor {bool(cur)}")
+            time.sleep(1)
+            if not cur:
+                break
+
+
 def main():
+    if "--variants" in sys.argv:
+        return variants()
     if "--deep" in sys.argv:
         return deep()
     uni = json.loads((ff.DATA / "universe.json").read_text())["funds"]

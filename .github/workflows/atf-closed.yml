@@ -50,7 +50,7 @@ jobs:
           DIAG: ${{ github.event.inputs.diag }}
         run: |
           if [ -n "$PROBE_URL" ]; then python pipelines/atf-compare/scripts/probe_url.py "$PROBE_URL"; exit 0; fi
-          if [ -n "$DIAG" ]; then if [ "$DIAG" = deep ]; then python pipelines/atf-compare/scripts/diag_missing.py --deep; else python pipelines/atf-compare/scripts/diag_missing.py; fi; exit 0; fi
+          if [ -n "$DIAG" ]; then if [ "$DIAG" = variants ]; then python pipelines/atf-compare/scripts/diag_missing.py --variants; elif [ "$DIAG" = deep ]; then python pipelines/atf-compare/scripts/diag_missing.py --deep; else python pipelines/atf-compare/scripts/diag_missing.py; fi; exit 0; fi
           if [ -n "$SCBAM_FUND" ]; then python pipelines/atf-compare/scripts/fetch_scbam_nav.py "$SCBAM_FUND"; exit 0; fi
           if [ -n "$DEBUG_FUND" ]; then python pipelines/atf-compare/scripts/fetch_closed.py --debug "$DEBUG_FUND"; exit 0; fi
           python pipelines/atf-compare/scripts/fetch_closed.py
