@@ -2340,22 +2340,22 @@ const DT = {
   th: {perf: 'ผลตอบแทน', dd: 'Drawdown', hold: 'ระยะเวลาถือครอง', cum: 'ผลตอบแทนสะสม', port: 'พอร์ต', cal: 'ผลตอบแทนรายปี',
        partial: (a, b) => `* ไม่เต็มปี: ${a.y} ตั้งแต่ ${a.d}${b ? ` และ ${b.y} ถึง ${b.d}` : ''}`,
        mdd: 'Max Drawdown', med: 'Median Drawdown', mon: 'เดือน', yr: 'ปี', notRec: 'ยังไม่กลับถึงจุดสูงสุดเดิม',
-       mddNote: (dd, a, b, rec, t) => `ลดลงมากที่สุด ${dd} จากจุดสูงสุด ${a} ถึงจุดต่ำสุด ${b} ` + (rec ? `และกลับถึงจุดสูงสุดเดิม ${rec} ใช้เวลา ${t}` : 'ยังไม่กลับถึงจุดสูงสุดเดิม'),
-       medNote: (thr, n, med) => `แต่ละแท่งคือวันที่เข้าลงทุนแล้วพอร์ตลดลงเกิน ${thr}% ภายใน 84 วันทำการ (ประมาณ 4 เดือน) ความสูงแท่งคือจุดต่ำสุดเทียบกับมูลค่าวันที่เข้า นับได้ ${n} ครั้ง ค่ากลาง (Median) ${med}`,
-       noCyc: thr => `ไม่มีช่วงที่พอร์ตลดลงเกิน ${thr}% ภายใน 84 วันทำการ`,
+       mddNote: (dd, a, b, rec, t) => `ลดลงมากที่สุด ${dd} (${a} – ${b}) ` + (rec ? `กลับถึงจุดสูงสุดเดิม ${rec} ใช้เวลา ${t}` : 'ยังไม่กลับถึงจุดสูงสุดเดิม'),
+       medNote: (thr, n, med) => `Median Drawdown ${med} คือระดับการลดลงตามปกติของพอร์ตในอดีต`,
+       noCyc: thr => 'ไม่มีช่วงที่พอร์ตลดลงจนนับเป็น Drawdown',
        holdOf: h => `ผลตอบแทนเมื่อถือครบ ${h}`, holdAll: 'สรุปทุกระยะเวลาถือครอง',
-       cols: ['ถือครอง', 'โอกาสกำไร', 'โอกาสขาดทุน', 'เฉลี่ย', 'แย่ที่สุด', 'ดีที่สุด'], stat: ['โอกาสกำไร', 'โอกาสขาดทุน', 'ผลตอบแทนเฉลี่ย', 'แย่ที่สุด'],
+       cols: ['ถือครอง', 'โอกาสกำไร', 'โอกาสขาดทุน', 'เฉลี่ย', 'แย่ที่สุด', 'ดีที่สุด'], stat: ['โอกาสกำไร', 'โอกาสขาดทุน', 'เฉลี่ยเมื่อถือ 1 ปี', 'แย่ที่สุดใน 1 ปี'],
        h: m => m < 12 ? m + ' เดือน' : m / 12 + ' ปี',
        holdNote: (a, b) => `คิดจากมูลค่าพอร์ต ณ สิ้นเดือน ทุกเดือนที่เป็นไปได้ในช่วง ${a} – ${b} จึงไม่รวมความผันผวนระหว่างเดือน`,
        noData: 'ข้อมูลไม่พอ', date: thDate},
   en: {perf: 'Performance', dd: 'Drawdown', hold: 'Holding Period', cum: 'Cumulative Return', port: 'Portfolio', cal: 'Calendar Year Returns',
        partial: (a, b) => `* Partial year: ${a.y} from ${a.d}${b ? ` and ${b.y} to ${b.d}` : ''}`,
        mdd: 'Max Drawdown', med: 'Median Drawdown', mon: 'months', yr: 'years', notRec: 'Not yet recovered',
-       mddNote: (dd, a, b, rec, t) => `Largest decline of ${dd} from the peak on ${a} to the trough on ${b}` + (rec ? `, back to the previous peak on ${rec} after ${t}` : ', not yet back to the previous peak'),
-       medNote: (thr, n, med) => `Each bar is an entry date after which the portfolio fell more than ${thr}% within 84 trading days (about 4 months). Bar height is the lowest value against the entry value. ${n} cycles counted, median ${med}`,
-       noCyc: thr => `The portfolio never fell more than ${thr}% within 84 trading days`,
+       mddNote: (dd, a, b, rec, t) => `Largest decline ${dd} (${a} – ${b}), ` + (rec ? `back to the previous peak on ${rec} after ${t}` : 'not yet back to the previous peak'),
+       medNote: (thr, n, med) => `Median Drawdown ${med} is the portfolio's typical decline in the past`,
+       noCyc: thr => 'No drawdown periods to count',
        holdOf: h => `Return after holding ${h}`, holdAll: 'All Holding Periods',
-       cols: ['Holding', 'Chance of Gain', 'Chance of Loss', 'Average', 'Worst', 'Best'], stat: ['Chance of Gain', 'Chance of Loss', 'Average Return', 'Worst'],
+       cols: ['Holding', 'Chance of Gain', 'Chance of Loss', 'Average', 'Worst', 'Best'], stat: ['Chance of Gain', 'Chance of Loss', 'Avg. 1Y Return', 'Worst 1Y Return'],
        h: m => m < 12 ? m + ' months' : m === 12 ? '1 year' : m / 12 + ' years',
        holdNote: (a, b) => `Based on month-end portfolio values for every possible start month from ${a} to ${b}, so moves within a month are not included`,
        noData: 'Not enough data', date: enDate},
@@ -2548,11 +2548,11 @@ async function addDetailSlide(pptx, slideEl, opt = {}, lotusPNG){
       s.addTable(rows, {x: tb.x, y: tb.y, w: tb.w, colW: [...trs[0].cells].map(c => box(c).w), rowH: trs.map(tr => box(tr).h), margin: [0, 0.06, 0, 0.14], autoPage: false});
     }
     for (const nEl of p.querySelectorAll('.dp-note')){ const nb = box(nEl), cs = getComputedStyle(nEl), pl = IN(parseFloat(cs.paddingLeft));
-      s.addText(nEl.textContent.trim(), {x: nb.x + pl, y: nb.y, w: nb.w - 2 * pl, h: nb.h, margin: 0, fontFace: BF, fontSize: pt(nEl), color: NOTE, valign: 'middle'}); }
+      s.addText(nEl.textContent.trim(), {x: nb.x + pl - 0.05, y: nb.y, w: nb.w - 2 * pl + 0.1, h: nb.h, margin: [0, 0, 0, 3], fontFace: BF, fontSize: pt(nEl), color: NOTE, valign: 'middle'}); }
     bar(pb, 4);
   }
   for (const nEl of slideEl.querySelectorAll('.dp-free')){ const nb = box(nEl), pl = IN(16);
-    s.addText(nEl.textContent.trim(), {x: nb.x + pl, y: nb.y, w: nb.w - 2 * pl, h: nb.h, margin: 0, fontFace: BF, fontSize: pt(nEl), color: NOTE, valign: 'top'}); }
+    s.addText(nEl.textContent.trim(), {x: nb.x + pl - 0.05, y: nb.y, w: nb.w - 2 * pl + 0.1, h: nb.h, margin: [0, 0, 0, 3], fontFace: BF, fontSize: pt(nEl), color: NOTE, valign: 'top'}); }
   const ft = slideEl.querySelector('.foot'), fb = box(ft), lines = ft.innerText.split('\n');
   s.addText(lines.map((l, i) => ({text: l, options: {breakLine: i < lines.length - 1}})),
     {x: fb.x - 0.2, y: fb.y, w: fb.w + 0.2, h: fb.h, margin: 0, fontFace: BF, fontSize: 8, color: navy ? 'FFFFFF' : '333333', align: 'right', valign: 'middle'});
