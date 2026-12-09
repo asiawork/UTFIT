@@ -135,7 +135,7 @@ function build(api){
   // หน้ารายละเอียดแผน (เฉพาะไฟล์พื้นขาว 10 ล้านบาท)
   // เรียงทีละแผน (section "Plan N") ในแต่ละแผน TH EN P ENP แบบละ 3 หน้า
   plans.forEach(dp => VERSIONS.forEach(lv => {
-    const v = {...lv, section: 'Plan ' + dp.no, label: 'Plan ' + dp.no + ' ' + lv.label, desc: 'รายละเอียดแผน ' + dp.no + ' ' + lv.desc + ' (เฉพาะไฟล์ 10 ล้านบาท)'};
+    const v = {...lv, base: lv.label, section: 'Plan ' + dp.no, label: 'Plan ' + dp.no + ' ' + lv.label, desc: 'รายละเอียดแผน ' + dp.no + ' ' + lv.desc};
     root.insertAdjacentHTML('beforeend', `<h3>${v.label}<span>${v.desc}</span></h3><div class="grid"></div>`);
     const grid = root.lastElementChild;
     st.plan = dp.id; st.weights[dp.id] = {...dp.w};
@@ -157,8 +157,10 @@ function build(api){
 
 /* แบบ 10 ล้าน: เฉพาะพื้นขาว (P และ ENP) ใส่ Portfolio Value 10 ล้านบาท และจำนวนเงินของแต่ละโมเดลตามสัดส่วน */
 const AMOUNT = 10;
-/* หน้ารายละเอียดแผน 3 หน้า (ผลตอบแทน Drawdown ระยะเวลาถือครอง) ของทุกแผน ต่อท้ายไฟล์ 10 ล้านบาท
-   section ละแผน "Plan 1"–"Plan 5" ในแต่ละแผนเรียง TH EN P ENP (กรมท่าไทย กรมท่าอังกฤษ ขาวไทย ขาวอังกฤษ) */
+/* หน้ารายละเอียดแผน 3 หน้า (ผลตอบแทน Drawdown ระยะเวลาถือครอง)
+   ไฟล์หลัก: ทุกแผน ต่อท้ายสไลด์พอร์ต 20 หน้า section ละแผน "Plan 1"–"Plan 5" ในแต่ละแผนเรียง TH EN P ENP
+   ไฟล์ 10 ล้านบาท: เฉพาะแผน 4 พื้นขาว section "P Plan 4" และ "ENP Plan 4" */
+const DETAIL_10M = 4;
 async function download(withAmount){
   const api = W.WPAPI, btn = $(withAmount ? 'go10' : 'go');
   if (!W.PptxGenJS){ $('msg').textContent = 'โหลดตัวช่วยสร้าง PowerPoint ไม่สำเร็จ ลองรีเฟรชหน้า'; return; }
@@ -173,10 +175,10 @@ async function download(withAmount){
       await api.addPlanSlide(pptx, it.el, it.r, it.p, {...it.v, report: true, section: it.v.label, amount: withAmount ? AMOUNT : 0}, lotus[it.v.theme]);
     }
     // ต่อท้ายด้วยหน้ารายละเอียดแผน (section ใหม่ ไม่กระทบสไลด์พอร์ตด้านบน)
-    if (withAmount){
-      [...new Set(ITEMS.filter(it => it.detail).map(it => it.v.section))].forEach(t => pptx.addSection({title: t}));
-      for (const it of ITEMS.filter(it => it.detail)) await api.addDetailSlide(pptx, it.el, {section: it.v.section, theme: it.v.theme}, lotus[it.v.theme]);
-    }
+    const det = ITEMS.filter(it => it.detail && (!withAmount || (it.p.no === DETAIL_10M && it.v.theme === 'white')))
+      .map(it => ({it, sec: withAmount ? it.v.base + ' Plan ' + it.p.no : it.v.section}));
+    [...new Set(det.map(d => d.sec))].forEach(t => pptx.addSection({title: t}));
+    for (const {it, sec} of det) await api.addDetailSlide(pptx, it.el, {section: sec, theme: it.v.theme}, lotus[it.v.theme]);
     const end = ITEMS[0].r.end;
     const blob = await api.goldTextGradient(await pptx.write({outputType: 'arraybuffer'}), pptx._goldHL, pptx._repChart);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
