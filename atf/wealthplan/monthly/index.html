@@ -38,7 +38,8 @@
       <label class="pick" hidden id="pickWrap">ข้อมูลถึง <select id="endSel"></select></label>
     </div>
     <div>
-      <div class="gos"><button class="go" id="go" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>ดาวน์โหลด PowerPoint</button>
+      <div class="gos"><button class="go" id="go" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>หน้าพอร์ต PowerPoint</button>
+      <button class="go" id="goD" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>รายละเอียดแผน PowerPoint</button>
       <button class="go alt" id="go10" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>พื้นขาว 10 ล้านบาท</button></div>
       <div class="msg" id="msg"></div>
     </div>
@@ -152,7 +153,7 @@ function build(api){
   ITEMS.forEach(it => { it.el.style.transform = 'none'; if (it.detail) api.fitDetailHead(it.el); else api.stretchTable(it.el); });
   scale();
   $('sub').innerHTML = `ข้อมูล <b>${thDate(r0.start)} – ${thDate(r0.end)}</b>  ไทยและอังกฤษ พื้นขาวและกรมท่า รวม ${ITEMS.filter(it => !it.detail).length} สไลด์`;
-  $('go').disabled = false; $('go10').disabled = false;
+  $('go').disabled = false; $('goD').disabled = false; $('go10').disabled = false;
 }
 
 /* แบบ 10 ล้าน: เฉพาะพื้นขาว (P และ ENP) ใส่ Portfolio Value 10 ล้านบาท และจำนวนเงินของแต่ละโมเดลตามสัดส่วน */
@@ -161,28 +162,29 @@ const AMOUNT = 10;
    ไฟล์หลัก: ทุกแผน ต่อท้ายสไลด์พอร์ต 20 หน้า section ละแผน "Plan 1"–"Plan 5" ในแต่ละแผนเรียง TH EN P ENP
    ไฟล์ 10 ล้านบาท: เฉพาะแผน 4 พื้นขาว section "P Plan 4" และ "ENP Plan 4" */
 const DETAIL_10M = 4;
-async function download(withAmount){
-  const api = W.WPAPI, btn = $(withAmount ? 'go10' : 'go');
+/* 3 ไฟล์: 'pie' สไลด์พอร์ต 20 หน้า  'detail' รายละเอียดทุกแผน  '10m' พื้นขาว 10 ล้านบาท + รายละเอียดแผน 4 */
+async function download(kind){
+  const api = W.WPAPI, withAmount = kind === '10m', btn = $({pie: 'go', detail: 'goD', '10m': 'go10'}[kind]);
   if (!W.PptxGenJS){ $('msg').textContent = 'โหลดตัวช่วยสร้าง PowerPoint ไม่สำเร็จ ลองรีเฟรชหน้า'; return; }
   btn.disabled = true; $('msg').textContent = 'กำลังสร้างไฟล์…';
   try{
     const pptx = new W.PptxGenJS(); pptx.layout = 'LAYOUT_WIDE';
     const lotus = {white: await api.svgToPNG(api.BRAND.lotus, 148, 200),
                    navy: await api.svgToPNG(api.BRAND.lotus.replace(/#C10230/g, '#ffffff'), 148, 200)};
-    const vers = withAmount ? VERSIONS.filter(v => v.theme === 'white') : VERSIONS;
+    const vers = kind === 'detail' ? [] : withAmount ? VERSIONS.filter(v => v.theme === 'white') : VERSIONS;
     vers.forEach(v => pptx.addSection({title: v.label}));
     for (const it of ITEMS.filter(it => vers.includes(it.v))){
       await api.addPlanSlide(pptx, it.el, it.r, it.p, {...it.v, report: true, section: it.v.label, amount: withAmount ? AMOUNT : 0}, lotus[it.v.theme]);
     }
     // ต่อท้ายด้วยหน้ารายละเอียดแผน (section ใหม่ ไม่กระทบสไลด์พอร์ตด้านบน)
-    const det = ITEMS.filter(it => it.detail && (!withAmount || (it.p.no === DETAIL_10M && it.v.theme === 'white')))
+    const det = kind === 'pie' ? [] : ITEMS.filter(it => it.detail && (!withAmount || (it.p.no === DETAIL_10M && it.v.theme === 'white')))
       .map(it => ({it, sec: withAmount ? it.v.base + ' Plan ' + it.p.no : it.v.section}));
     [...new Set(det.map(d => d.sec))].forEach(t => pptx.addSection({title: t}));
     for (const {it, sec} of det) await api.addDetailSlide(pptx, it.el, {section: sec, theme: it.v.theme}, lotus[it.v.theme]);
     const end = ITEMS[0].r.end;
     const blob = await api.goldTextGradient(await pptx.write({outputType: 'arraybuffer'}), pptx._goldHL, pptx._repChart);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `Wealth Solution Plan${withAmount ? ' พื้นขาว 10 ล้านบาท' : ''} ข้อมูลถึง ${thDate(end)}.pptx`; document.body.appendChild(a); a.click(); a.remove();
+    a.download = `Wealth Solution Plan${{pie: '', detail: ' รายละเอียดแผน', '10m': ' พื้นขาว 10 ล้านบาท'}[kind]} ข้อมูลถึง ${thDate(end)}.pptx`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     $('msg').textContent = '';
   }catch(e){ console.error(e); $('msg').textContent = 'สร้างไฟล์ไม่สำเร็จ: ' + (e.message || e); }
@@ -196,8 +198,9 @@ frame.addEventListener('load', async () => {
 });
 // โหลดหน้า Wealth Solution Plan ใหม่ทุกครั้ง ไม่ใช้ของที่เบราว์เซอร์เก็บไว้ ไม่งั้นโค้ดสร้างสไลด์อาจเป็นรุ่นเก่ากว่าหน้านี้
 frame.src = '../?v=' + Date.now();
-$('go').onclick = () => download(false);
-$('go10').onclick = () => download(true);
+$('go').onclick = () => download('pie');
+$('goD').onclick = () => download('detail');
+$('go10').onclick = () => download('10m');
 </script>
 </body>
 </html>
