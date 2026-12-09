@@ -549,6 +549,15 @@ body.capturing .print-head.printonly{display:flex;padding:4px 2px 6px;background
 .slide.navy .pos{color:#22c55e} .slide.navy .neg{color:#ff2d2d}
 .slide.navy .dv{color:#dfe5ef}
 .slide.navy .foot{color:#fff}
+.slide.navy .dp-panel,.slide.navy .dp-stat{border-bottom-color:var(--gold)}
+.slide.navy .dp-panel h4,.slide.navy .dp-stat h4{background:linear-gradient(90deg,var(--goldl),var(--gold));color:#0b1d42}
+.slide.navy .dp-panel h4 em{color:#0b1d42}
+.slide.navy .dp-chart{background:#0b1d42}
+.slide.navy .dp-note{color:#dfe5ef}
+.slide.navy .dp-tbl th{background:#1c2f57;color:#fff}
+.slide.navy .dp-tbl td{border-bottom-color:#33466e}
+.slide.navy .dp-tbl td:first-child{color:#fff}
+.slide.navy .dp-tbl tbody tr:nth-child(even) td{background:#12264d}
 .s-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--muted);text-align:center;padding:40px}
 </style>
 <style>
@@ -2365,10 +2374,10 @@ function dpYears(pf, xf){
   pf.dates.forEach((d, i) => { const y = d.slice(0, 4); if (y !== last){ out.push({x: xf(i), t: y, line: true}); last = y; } });
   return out;
 }
-function detailSlideHTML(plan, r, page, lang = 'th'){
-  const T = DT[lang] || DT.th, D = T.date, meta = planMeta(plan), pf = r.pf, n = pf.dates.length;
+function detailSlideHTML(plan, r, page, lang = 'th', theme = 'white'){
+  const navy = theme === 'navy', T = DT[lang] || DT.th, D = T.date, meta = planMeta(plan), pf = r.pf, n = pf.dates.length;
   const L = 44, PW = 1192, range = `${D(r.start)} – ${D(r.end)}`;
-  const head = `<div class="s-head dp"><span class="s-lotus">${BRAND.lotus.replace('<svg ', '<svg style="height:62px;width:auto;display:block" ')}</span><span class="s-h1">${T[page]}: ${plan.no ? 'Wealth Plan ' + plan.no : esc(meta.name)}</span></div>`;
+  const head = `<div class="s-head dp"><span class="s-lotus">${(navy ? BRAND.lotus.replace(/#C10230/g, '#ffffff') : BRAND.lotus).replace('<svg ', '<svg style="height:62px;width:auto;display:block" ')}</span><span class="s-h1">${T[page]}: <span class="hl">${plan.no ? 'Wealth Plan ' + plan.no : esc(meta.name)}</span></span></div>`;
   const recTxt = d => { const q = recLong(d); return q.v + ' ' + (q.u === 'months' ? T.mon : T.yr); };
   const svg = (W, H, body) => `<div class="dp-chart" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg></div>`;
   let body = '';
@@ -2474,6 +2483,10 @@ function detailSlideHTML(plan, r, page, lang = 'th'){
   const foot = lang === 'en'
     ? `<b>Historical performance</b> calculated based on data from ${enMonYear(r.start)} – ${enMonYear(r.end)}<br>Disclaimer: Past performance is not indicative of future results. Investors should understand the product characteristics, return conditions, and associated risks before making an investment decision.`
     : `<b>ผลการดำเนินงานย้อนหลัง</b> คำนวณจากข้อมูล ${thMonYear(r.start)} – ${thMonYear(r.end)}<br>หมายเหตุ : ${DISCLAIMER}`;
+  // พื้นกรมท่า: สลับสีในกราฟ (เส้นและป้ายเป็นสีขาว ขอบตัวหนังสือเป็นสีพื้น เขียว/แดงสว่างขึ้น)
+  if (navy){ const M = {'#16233a': '#ffffff', '#fff': '#0b1d42', '#5d6678': '#b8c1d4', '#e6e9ef': '#24375f', '#eef0f4': '#1c2f57', '#8b93a3': '#8592ad',
+      '#16a34a': '#22c55e', '#e3191b': '#ff2d2d', '#15803d': '#22c55e', '#c81e1e': '#ff5a5a', 'rgba(227,25,27,.2)': 'rgba(255,45,45,.28)', 'rgba(227,25,27,.09)': 'rgba(255,45,45,.14)', 'rgba(227,25,27,.55)': 'rgba(255,45,45,.7)'};
+    body = body.replace(/<svg[\s\S]*?<\/svg>/g, sv => sv.replace(/(fill|stroke)="([^"]+)"/g, (m, a, c) => M[c] ? `${a}="${M[c]}"` : m)); }
   return head + body + `<div class="foot">${foot}</div>`;
 }
 /* หน้ารายละเอียดของแผนที่เลือกอยู่ ใช้ในไฟล์ดาวน์โหลดของหน้านี้ (แบบเดียวกับรายงานประจำเดือน) */
@@ -2497,44 +2510,52 @@ async function addDetailSlide(pptx, slideEl, opt = {}, lotusPNG){
   const k = slideEl.getBoundingClientRect().width / 1280, IN = px => px / 96;
   const box = el => { const a = slideEl.getBoundingClientRect(), b = el.getBoundingClientRect();
     return {x: IN((b.left - a.left) / k), y: IN((b.top - a.top) / k), w: IN(b.width / k), h: IN(b.height / k)}; };
-  const HF = 'BLS Bold', XB = 'BLS ExtraBold', BF = 'BLS Text', NAVY = '16233A', POS = '16A34A', NEG = 'E3191B';
+  const navy = opt.theme === 'navy', HF = 'BLS Bold', XB = 'BLS ExtraBold', BF = 'BLS Text', NAVY = '16233A';
+  const POS = navy ? '22C55E' : '16A34A', NEG = navy ? 'FF2D2D' : 'E3191B', INK = navy ? 'FFFFFF' : NAVY, BG = navy ? '0B1D42' : 'FFFFFF';
+  const HEAD = navy ? '0B1D42' : 'FFFFFF', SUBH = navy ? '0B1D42' : 'DFE5EF', NOTE = navy ? 'DFE5EF' : '333333', GOLD = 'C9B282';
   const pt = el => +getComputedStyle(el).fontSize.replace('px', '') * 0.75;
-  const colOf = el => el.classList.contains('pos') ? POS : el.classList.contains('neg') ? NEG : NAVY;
-  const s = pptx.addSlide(opt.section ? {sectionTitle: opt.section} : undefined); s.background = {color: 'FFFFFF'};
+  const colOf = el => el.classList.contains('pos') ? POS : el.classList.contains('neg') ? NEG : INK;
+  const s = pptx.addSlide(opt.section ? {sectionTitle: opt.section} : undefined); s.background = {color: BG};
   const bl = box(slideEl.querySelector('.s-lotus svg')), h1 = slideEl.querySelector('.s-h1'), bt = box(h1);
   s.addImage({data: lotusPNG, x: bl.x, y: bl.y, w: bl.w, h: bl.h});
-  s.addText(h1.textContent, {x: bt.x, y: bt.y - 0.05, w: 13.333 - 0.35 - bt.x, h: bt.h + 0.1, margin: 0, fontFace: XB, fontSize: pt(h1), bold: false, color: NAVY, valign: 'middle'});
-  const bar = (b, h) => s.addShape(pptx.ShapeType.rect, {x: b.x, y: b.y + b.h - IN(h), w: b.w, h: IN(h), fill: {color: NAVY}, line: {type: 'none'}});
+  const hl = h1.querySelector('.hl'), TW = 13.333 - 0.35 - bt.x;
+  // พื้นกรมท่า: ชื่อแผนไล่สีขาวไปทอง (goldTextGradient แก้ XML ทีหลัง) พื้นขาวสีกรมท่าทั้งบรรทัด
+  const parts = hl && navy ? [{text: h1.textContent.slice(0, h1.textContent.length - hl.textContent.length), options: {color: INK}}, {text: hl.textContent, options: {color: HL_GOLD}}] : h1.textContent;
+  if (hl && navy){ const hb = box(hl); (pptx._goldHL = pptx._goldHL || {})[s._slideNum] = [(hb.x - bt.x) / TW, (hb.x + hb.w - bt.x) / TW].map(v => Math.round(Math.min(1, Math.max(0, v)) * 100000)); }
+  s.addText(parts, {x: bt.x, y: bt.y - 0.05, w: TW, h: bt.h + 0.1, margin: 0, fontFace: XB, fontSize: pt(h1), bold: false, color: INK, valign: 'middle'});
+  const bar = (b, h) => s.addShape(pptx.ShapeType.rect, {x: b.x, y: b.y + b.h - IN(h), w: b.w, h: IN(h), fill: {color: navy ? GOLD : NAVY}, line: {type: 'none'}});
+  const gradH = navy ? gradPNG('h') : null;
   for (const p of slideEl.querySelectorAll('.dp-panel, .dp-stat')){
     const pb = box(p), h4 = p.querySelector('h4'), hb = box(h4), sp = h4.querySelector('span'), em = h4.querySelector('em');
-    s.addShape(pptx.ShapeType.rect, {x: hb.x, y: hb.y, w: hb.w, h: hb.h, fill: {color: NAVY}, line: {type: 'none'}});
-    if (sp){ s.addText(sp.textContent, {x: hb.x + IN(16), y: hb.y, w: hb.w - IN(32), h: hb.h, margin: 0, fontFace: HF, fontSize: pt(h4), color: 'FFFFFF', valign: 'middle'});
-      if (em) s.addText(em.textContent, {x: hb.x + IN(16), y: hb.y, w: hb.w - IN(32), h: hb.h, margin: 0, fontFace: BF, fontSize: pt(em), color: 'DFE5EF', align: 'right', valign: 'middle'}); }
-    else s.addText(h4.textContent, {x: hb.x, y: hb.y, w: hb.w, h: hb.h, margin: 0, fontFace: HF, fontSize: pt(h4), color: 'FFFFFF', align: 'center', valign: 'middle'});
+    if (gradH) s.addImage({data: gradH, x: hb.x, y: hb.y, w: hb.w, h: hb.h});
+    else s.addShape(pptx.ShapeType.rect, {x: hb.x, y: hb.y, w: hb.w, h: hb.h, fill: {color: NAVY}, line: {type: 'none'}});
+    if (sp){ s.addText(sp.textContent, {x: hb.x + IN(16), y: hb.y, w: hb.w - IN(32), h: hb.h, margin: 0, fontFace: HF, fontSize: pt(h4), color: HEAD, valign: 'middle'});
+      if (em) s.addText(em.textContent, {x: hb.x + IN(16), y: hb.y, w: hb.w - IN(32), h: hb.h, margin: 0, fontFace: BF, fontSize: pt(em), color: SUBH, align: 'right', valign: 'middle'}); }
+    else s.addText(h4.textContent, {x: hb.x, y: hb.y, w: hb.w, h: hb.h, margin: 0, fontFace: HF, fontSize: pt(h4), color: HEAD, align: 'center', valign: 'middle'});
     const v = p.querySelector(':scope > .v');
     if (v){ const vb = box(v); s.addText(v.textContent, {x: vb.x, y: vb.y, w: vb.w, h: vb.h, margin: 0, fontFace: HF, fontSize: pt(v), color: colOf(v), align: 'center', valign: 'middle'}); }
     for (const c of p.querySelectorAll('.dp-chart')){
-      const cb = box(c), url = await htmlToImage.toPng(c, {pixelRatio: 3, backgroundColor: '#ffffff'});
+      const cb = box(c), url = await htmlToImage.toPng(c, {pixelRatio: 3, backgroundColor: '#' + BG});
       s.addImage({data: url, x: cb.x, y: cb.y, w: cb.w, h: cb.h});
     }
     const t = p.querySelector('table');
     if (t){
-      const tb = box(t), none = {type: 'none'}, thin = {type: 'solid', pt: 0.75, color: 'D5D9E1'}, trs = [...t.rows];
+      const tb = box(t), none = {type: 'none'}, thin = {type: 'solid', pt: 0.75, color: navy ? '33466E' : 'D5D9E1'}, trs = [...t.rows];
       const rows = trs.map((tr, ri) => [...tr.cells].map((c, ci) => ({text: c.textContent.trim(), options: ri === 0
-        ? {fill: {color: 'E8EBF1'}, color: NAVY, fontFace: HF, fontSize: pt(c), align: ci === 0 ? 'left' : 'center', valign: 'middle', border: none}
-        : {color: ci === 0 ? NAVY : colOf(c), fontFace: HF, fontSize: pt(c), align: ci === 0 ? 'left' : 'center', valign: 'middle', border: [none, none, ri < trs.length - 1 ? thin : none, none],
-           fill: ri % 2 === 0 ? {color: 'F5F6F9'} : undefined}})));
+        ? {fill: {color: navy ? '1C2F57' : 'E8EBF1'}, color: INK, fontFace: HF, fontSize: pt(c), align: ci === 0 ? 'left' : 'center', valign: 'middle', border: none}
+        : {color: ci === 0 ? INK : colOf(c), fontFace: HF, fontSize: pt(c), align: ci === 0 ? 'left' : 'center', valign: 'middle', border: [none, none, ri < trs.length - 1 ? thin : none, none],
+           fill: ri % 2 === 0 ? {color: navy ? '12264D' : 'F5F6F9'} : undefined}})));
       s.addTable(rows, {x: tb.x, y: tb.y, w: tb.w, colW: [...trs[0].cells].map(c => box(c).w), rowH: trs.map(tr => box(tr).h), margin: [0, 0.06, 0, 0.14], autoPage: false});
     }
     for (const nEl of p.querySelectorAll('.dp-note')){ const nb = box(nEl), cs = getComputedStyle(nEl), pl = IN(parseFloat(cs.paddingLeft));
-      s.addText(nEl.textContent.trim(), {x: nb.x + pl, y: nb.y, w: nb.w - 2 * pl, h: nb.h, margin: 0, fontFace: BF, fontSize: pt(nEl), color: '333333', valign: 'middle'}); }
+      s.addText(nEl.textContent.trim(), {x: nb.x + pl, y: nb.y, w: nb.w - 2 * pl, h: nb.h, margin: 0, fontFace: BF, fontSize: pt(nEl), color: NOTE, valign: 'middle'}); }
     bar(pb, 4);
   }
   for (const nEl of slideEl.querySelectorAll('.dp-free')){ const nb = box(nEl), pl = IN(16);
-    s.addText(nEl.textContent.trim(), {x: nb.x + pl, y: nb.y, w: nb.w - 2 * pl, h: nb.h, margin: 0, fontFace: BF, fontSize: pt(nEl), color: '333333', valign: 'top'}); }
+    s.addText(nEl.textContent.trim(), {x: nb.x + pl, y: nb.y, w: nb.w - 2 * pl, h: nb.h, margin: 0, fontFace: BF, fontSize: pt(nEl), color: NOTE, valign: 'top'}); }
   const ft = slideEl.querySelector('.foot'), fb = box(ft), lines = ft.innerText.split('\n');
   s.addText(lines.map((l, i) => ({text: l, options: {breakLine: i < lines.length - 1}})),
-    {x: fb.x - 0.2, y: fb.y, w: fb.w + 0.2, h: fb.h, margin: 0, fontFace: BF, fontSize: 8, color: '333333', align: 'right', valign: 'middle'});
+    {x: fb.x - 0.2, y: fb.y, w: fb.w + 0.2, h: fb.h, margin: 0, fontFace: BF, fontSize: 8, color: navy ? 'FFFFFF' : '333333', align: 'right', valign: 'middle'});
 }
 /* one Portfolio Overview slide (editable shapes) from a rendered .slide element; opt.theme 'navy' = กรมท่า-ทอง */
 function gradPNG(dir){
