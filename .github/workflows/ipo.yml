@@ -29,7 +29,9 @@ jobs:
       - name: Fetch IPO funds
         env:
           SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
-        run: python pipelines/ipo/fetch_ipo.py
+        run: |
+          if [ -f pipelines/ipo/probe.py ]; then python pipelines/ipo/probe.py || true; fi
+          python pipelines/ipo/fetch_ipo.py
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
