@@ -2344,7 +2344,7 @@ const DT = {
        medNote: (thr, n, med) => `Median Drawdown ${med} คือระดับการลดลงตามปกติของพอร์ตในอดีต`,
        noCyc: thr => 'ไม่มีช่วงที่พอร์ตลดลงจนนับเป็น Drawdown',
        holdOf: h => `ผลตอบแทนเมื่อถือครบ ${h}`, holdAll: 'สรุปทุกระยะเวลาถือครอง',
-       cols: ['ถือครอง', 'โอกาสกำไร', 'โอกาสขาดทุน', 'เฉลี่ย', 'แย่ที่สุด', 'ดีที่สุด'], stat: ['โอกาสกำไร', 'โอกาสขาดทุน', 'เฉลี่ยเมื่อถือ 1 ปี', 'แย่ที่สุดใน 1 ปี'],
+       cols: ['ถือครอง', 'โอกาสกำไร', 'โอกาสขาดทุน', 'เฉลี่ย', 'แย่ที่สุด', 'ดีที่สุด'], stat: ['โอกาสกำไร', 'เฉลี่ยเมื่อถือ 1 ปี', 'แย่ที่สุดใน 1 ปี', 'ดีที่สุดใน 1 ปี'],
        h: m => m < 12 ? m + ' เดือน' : m / 12 + ' ปี',
        holdNote: (a, b) => `คิดจากมูลค่าพอร์ต ณ สิ้นเดือน ทุกเดือนที่เป็นไปได้ในช่วง ${a} – ${b}`,
        noData: 'ข้อมูลไม่พอ', date: thDate},
@@ -2355,7 +2355,7 @@ const DT = {
        medNote: (thr, n, med) => `Median Drawdown ${med} is the portfolio's typical decline in the past`,
        noCyc: thr => 'No drawdown periods to count',
        holdOf: h => `Return after holding ${h}`, holdAll: 'All Holding Periods',
-       cols: ['Holding', 'Chance of Gain', 'Chance of Loss', 'Average', 'Worst', 'Best'], stat: ['Chance of Gain', 'Chance of Loss', 'Avg. 1Y Return', 'Worst 1Y Return'],
+       cols: ['Holding', 'Chance of Gain', 'Chance of Loss', 'Average', 'Worst', 'Best'], stat: ['Chance of Gain', 'Avg. 1Y Return', 'Worst 1Y Return', 'Best 1Y Return'],
        h: m => m < 12 ? m + ' months' : m === 12 ? '1 year' : m / 12 + ' years',
        holdNote: (a, b) => `Based on month-end portfolio values for every possible start month from ${a} to ${b}`,
        noData: 'Not enough data', date: enDate},
@@ -2470,7 +2470,7 @@ function detailSlideHTML(plan, r, page, lang = 'th', theme = 'white'){
     }
     body += dpPanel(L, 116, CW, cur ? T.holdOf(T.h(cur.m)) : T.hold, '', chart);
     if (cur){
-      const s = cur.st, v = [[Math.round(s.pPos * 100) + '%', 'pos'], [Math.round(s.pNeg * 100) + '%', 'neg'], [pct(s.avg), cls(s.avg)], [pct(s.mn), cls(s.mn)]];
+      const s = cur.st, v = [[Math.round(s.pPos * 100) + '%', 'pos'], [pct(s.avg), cls(s.avg)], [pct(s.mn), cls(s.mn)], [pct(s.mx), cls(s.mx)]];
       body += `<div class="dp-stats" style="left:${L}px;top:${116 + 40 + H + 22}px;width:${CW}px">${T.stat.map((t, i) => `<div class="dp-stat"><h4>${t}</h4><div class="v ${v[i][1]}">${v[i][0]}</div></div>`).join('')}</div>`;
     }
     const TX = L + CW + 24, TW = L + PW - TX;
