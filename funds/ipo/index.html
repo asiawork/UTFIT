@@ -79,6 +79,7 @@ const KINDS = [["gen", "กองทุนทั่วไป"], ["term", "Term F
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 function status(f, today) {
+  if (!f.start && !f.end) return "soon";                 // ยังไม่มี factsheet
   if (f.start && today < d(f.start)) return "soon";
   if (!f.end) return "open";
   const e = d(f.end);

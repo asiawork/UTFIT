@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install
-        run: pip install requests
+        run: pip install requests pypdf
       - name: Fetch IPO funds
         env:
           SEC_API_KEY: ${{ secrets.SEC_API_KEY }}

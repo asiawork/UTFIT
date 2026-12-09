@@ -98,18 +98,43 @@ def parse_period(txt):
             return ds[0], ds[1]
         except ValueError:
             pass
-    toks = re.findall(rf"(\d{{1,2}})(?:\s*({MONTH_RE}))?(?:\s*(?:พ\.ศ\.)?\s*(\d{{4}}|\d{{2}}(?!\d)))?", t)
-    toks = [(int(d), TH_MONTHS.get(m), y or None) for d, m, y in toks if 1 <= int(d) <= 31]
-    if len(toks) < 2 or not toks[-1][1]:
+    D = rf"(\d{{1,2}})\s*({MONTH_RE})?\s*(?:พ\.ศ\.)?\s*(\d{{4}}|\d{{2}}(?![\d.:]))?"
+    m = re.search(D + r"\s*-\s*" + rf"(\d{{1,2}})\s*({MONTH_RE})\s*(?:พ\.ศ\.)?\s*(\d{{4}}|\d{{2}}(?![\d.:]))?", t)
+    if not m:
         return None, None
-    (d1, m1, y1), (d2, m2, y2) = toks[0], toks[1]
-    y2 = be_year(y2, TODAY.year)
-    m1 = m1 or m2
+    d1, m1, y1, d2, m2, y2 = m.groups()
+    d1, d2, m2 = int(d1), int(d2), TH_MONTHS[m2]
+    m1 = TH_MONTHS.get(m1) or m2
+    y2 = be_year(y2 or y1, TODAY.year)
     y1 = be_year(y1, y2 - (1 if m1 > m2 else 0))
     try:
         return date(y1, m1, d1), date(y2, m2, d2)
     except ValueError:
         return None, None
+
+
+def pdf_period(url):
+    """สำรอง: หาช่วงเสนอขายในไฟล์หนังสือชี้ชวน (PDF ของ SEC)"""
+    if not url:
+        return None, None, ""
+    try:
+        from pypdf import PdfReader
+        import io
+        r = requests.get(url, timeout=60)
+        if r.status_code != 200:
+            return None, None, f"HTTP {r.status_code}"
+        text = " ".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(r.content)).pages[:4])
+    except Exception as e:  # noqa: BLE001
+        return None, None, f"ERR {e}"
+    text = re.sub(r"\s+", " ", text)
+    for kw in ["IPO", "เสนอขายครั้งแรก", "ระยะเวลาเสนอขาย", "เสนอขาย"]:
+        for mm in re.finditer(kw, text):
+            seg = text[max(0, mm.start() - 40): mm.end() + 160]
+            s0, e0 = parse_period(seg)
+            if e0:
+                return s0, e0, seg
+    i = text.find("IPO")
+    return None, None, text[max(0, i - 80): i + 200] if i >= 0 else text[:200]
 
 
 def num(v):
@@ -180,6 +205,11 @@ def build(p):
     for r in sorted(by_proj("factsheet/urls", pid), key=lambda r: str(r.get("as_of_date") or "")):
         if mine(r) or not pros:
             pros = r.get("pdf_factsheet") or r.get("amc_url_factsheet") or pros
+    if not end and pros:
+        s0, e0, seg = pdf_period(pros)
+        print(f"    pdf {p.get('proj_abbr_name')}: {s0} → {e0} | {seg[:220]}")
+        if e0:
+            start, end, raw = s0, e0, ""
     name = ck or str(p.get("proj_abbr_name") or "").strip()
     amc = re.sub(r"^บริษัท(หลักทรัพย์จัดการ)?(กองทุนรวม|กองทุน)?\s*|\s*จำกัด.*$", "", str(p.get("comp_name_th") or "")).strip()
     master = re.sub(r"<[^>]+>", " ", str(p.get("feederfund_master_fund") or ""))
@@ -215,6 +245,11 @@ def main():
             f = build(p)
         except Exception as e:  # noqa: BLE001
             print(f"  ! {p.get('proj_abbr_name')}: {e}")
+            continue
+        stale = (f["end"] and f["end"] < (TODAY - timedelta(days=45)).isoformat()) or \
+                (not f["end"] and f["start"] and f["start"] < (TODAY - timedelta(days=45)).isoformat())
+        if stale:                                  # SEC ยังค้างสถานะ IPO ของกองเก่า
+            print(f"  - ข้าม {f['name']} (เสนอขายตั้งแต่ {f['start']})")
             continue
         cur[f["id"]] = f
         print(f"  {f['name']:<16} {f['start']} → {f['end']}  risk {f['risk']}  term {f['term']}  fe {f['fe']} mg {f['mg']} ter {f['ter']}"
