@@ -240,7 +240,7 @@ def main():
             prev = {}
     profs = ipo_profiles()
     print(f"กองสถานะ IPO {len(profs)} class")
-    cur = {}
+    cur, skip = {}, set()
     for p in profs:
         try:
             f = build(p)
@@ -251,6 +251,7 @@ def main():
                 (not f["end"] and f["start"] and f["start"] < (TODAY - timedelta(days=45)).isoformat())
         if stale:                                  # SEC ยังค้างสถานะ IPO ของกองเก่า
             print(f"  - ข้าม {f['name']} (เสนอขายตั้งแต่ {f['start']})")
+            skip.add(f["id"])
             continue
         cur[f["id"]] = f
         print(f"  {f['name']:<16} {f['start']} → {f['end']}  risk {f['risk']}  term {f['term']}  fe {f['fe']} mg {f['mg']} ter {f['ter']}"
@@ -259,7 +260,7 @@ def main():
     last = TODAY.replace(day=1) - timedelta(days=1)          # วันเดียวกันของเดือนก่อน
     month_ago = last.replace(day=min(TODAY.day, last.day))
     for k, f in prev.items():
-        if k in cur:
+        if k in cur or k in skip:
             continue
         end = f.get("end") or f.get("seen")
         if end and date.fromisoformat(end) >= month_ago:
