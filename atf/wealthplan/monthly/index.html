@@ -184,7 +184,10 @@ async function download(kind){
     const end = ITEMS[0].r.end;
     const blob = await api.goldTextGradient(await pptx.write({outputType: 'arraybuffer'}), pptx._goldHL, pptx._repChart);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `Wealth Solution Plan${{pie: '', detail: ' Return & Drawdown', '10m': ' พื้นขาว 10 ล้านบาท'}[kind]} ข้อมูลถึง ${thDate(end)}.pptx`; document.body.appendChild(a); a.click(); a.remove();
+    // ไฟล์พื้นขาว 10 ล้านบาทตั้งชื่อ WealthPlan_WhiteBG_<เดือนของข้อมูล> เช่น WealthPlan_WhiteBG_Nov2026
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    a.download = kind === '10m' ? `WealthPlan_WhiteBG_${MON[+end.slice(5, 7) - 1]}${end.slice(0, 4)}.pptx`
+      : `Wealth Solution Plan${kind === 'detail' ? ' Return & Drawdown' : ''} ข้อมูลถึง ${thDate(end)}.pptx`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     $('msg').textContent = '';
   }catch(e){ console.error(e); $('msg').textContent = 'สร้างไฟล์ไม่สำเร็จ: ' + (e.message || e); }
