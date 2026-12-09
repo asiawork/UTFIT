@@ -43,7 +43,7 @@
   td.dt{white-space:nowrap;font-size:14.5px}
   td.dt .lw{margin-top:6px}
   td.ms{font-size:14px;color:var(--ink-2)}
-  td.ms .one{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  td.ms .one{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   td.ms small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
   .rk{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--p-50);color:var(--ink);font-weight:700;font-size:14px}
   .left{display:inline-block;white-space:nowrap;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--p-50);color:var(--ink-2)}
@@ -97,13 +97,13 @@ function leftTag(f, st, today) {
 }
 const PROS = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>`;
 const fee = v => v == null ? "—" : v ? v.toFixed(2) : "ไม่เก็บ";
-const period = f => f.start && f.end ? `${fmt(f.start)} – ${fmt(f.end)}` : f.end ? `ถึง ${fmt(f.end)}` : esc(f.period_txt) || "—";
+const period = f => f.start && f.end ? `${fmt(f.start)} – ${fmt(f.end)}` : f.end ? `ถึง ${fmt(f.end)}` : f.start ? `เริ่ม ${fmt(f.start)}` : "ยังไม่ประกาศ";
 function row(f, st, today) {
   const mid = f.term
     ? `<td class="ms">${esc(f.tenor) || "—"}</td><td class="ms"><div class="one" title="${esc(f.target)}">${esc(f.target) || "—"}</div>${f.fx ? `<small>${esc(f.fx)}</small>` : ""}</td>`
     : `<td class="ms"><div class="one" title="${esc(f.master)}">${esc(f.master) || "—"}</div>${f.fx ? `<small>${esc(f.fx)}</small>` : ""}</td>`;
   return `<tr>
-    <td title="${esc(f.proj)}"><div class="nm">${esc(f.name)}${f.retail === false ? `<span class="tag">ไม่ขายรายย่อย</span>` : ""}</div><div class="amc">บลจ.${esc(f.amc)}</div></td>
+    <td title="${esc(f.proj)}"><div class="nm">${esc(f.name)}</div><div class="amc">บลจ.${esc(f.amc)}${f.retail === false ? `<span class="tag">ไม่ขายรายย่อย</span>` : ""}</div></td>
     <td class="c">${f.risk ? `<span class="rk">${f.risk}</span>` : "—"}</td>
     <td class="dt">${period(f)}<div class="lw">${leftTag(f, st, today)}</div></td>
     ${mid}

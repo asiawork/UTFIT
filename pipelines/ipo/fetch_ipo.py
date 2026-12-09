@@ -27,7 +27,7 @@ S.headers.update({"Ocp-Apim-Subscription-Key": os.getenv("SEC_API_KEY") or ""})
 TODAY = datetime.now(timezone(timedelta(hours=7))).date()
 
 TH_MONTHS = {m: i + 1 for i, ms in enumerate([
-    ("มกราคม", "ม.ค."), ("กุมภาพันธ์", "ก.พ."), ("มีนาคม", "มี.ค."), ("เมษายน", "เม.ย."), ("พฤษภาคม", "พ.ค."),
+    ("มกราคม", "ม.ค."), ("กุมภาพันธ์", "ก.พ.", "กุมภาพันธ"), ("มีนาคม", "มี.ค."), ("เมษายน", "เม.ย."), ("พฤษภาคม", "พ.ค."),
     ("มิถุนายน", "มิ.ย."), ("กรกฎาคม", "ก.ค."), ("สิงหาคม", "ส.ค."), ("กันยายน", "ก.ย."), ("ตุลาคม", "ต.ค."),
     ("พฤศจิกายน", "พ.ย."), ("ธันวาคม", "ธ.ค.")]) for m in ms}
 MONTH_RE = "|".join(sorted((re.escape(m) for m in TH_MONTHS), key=len, reverse=True))
@@ -90,7 +90,7 @@ def be_year(y, ref):
 
 def parse_period(txt):
     """'25 พฤศจิกายน - 9 ธันวาคม 2569' / '1 - 9 ธ.ค. 69' / '25/11/2569 - 09/12/2569' -> (start, end)"""
-    t = re.sub(r"\s+", " ", str(txt or "")).replace("–", "-").replace("ถึง", "-")
+    t = re.sub(r"\s+", " ", str(txt or "")).replace("–", "-").replace("ถึง", "-").replace("\u0e4d\u0e32", "\u0e33")
     nums = re.findall(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", t)
     if len(nums) >= 2:
         try:
@@ -214,6 +214,7 @@ def build(p):
     amc = re.sub(r"^บริษัท(หลักทรัพย์จัดการ)?(กองทุนรวม|กองทุน)?\s*|\s*จำกัด.*$", "", str(p.get("comp_name_th") or "")).strip()
     master = re.sub(r"<[^>]+>", " ", str(p.get("feederfund_master_fund") or ""))
     master = re.sub(r"^\s*((ชื่อ\s*)?กองทุน\s*(หลัก)?\s*[:：]\s*|master\s*fund\s*[:：]\s*)", "", re.sub(r"\s+", " ", master), flags=re.I).strip()
+    master = re.sub(r"^กองทุน\s*(?=[A-Za-z])", "", master)
     term = str(p.get("proj_term_flag") or "N").strip().upper() == "Y"
     where = " ".join(x for x in [str(p.get("policy_desc") or "").strip(),
                                  str(p.get("feederfund_country") or "").strip() or COUNTRY.get(str(p.get("invest_country_flag") or ""), "")] if x)

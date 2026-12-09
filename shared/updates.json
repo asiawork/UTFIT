@@ -3,7 +3,7 @@
     "ประกาศ 'อัปเดตล่าสุด' ที่โชว์ใต้หัวข้อหน้า ใส่ได้หลายอัน อันใหม่สุดขึ้นก่อน",
     "date = วันที่เริ่มโชว์ (ปี ค.ศ. เช่น 2026-12-04) / days = โชว์กี่วันแล้วหายเอง",
     "pages = หน้าที่จะโชว์ ใส่ [\"all\"] = ทุกหน้า หรือใส่ทีละหน้า เช่น [\"atf/compare\", \"funds/weekly\"]",
-    "ชื่อหน้า: home, atf, atf/compare, atf/wealthplan, atf/wealthplan/rebound, atf/wealthplan/monthly, funds, funds/weekly, funds/masterfund",
+    "ชื่อหน้า: home, atf, atf/compare, atf/wealthplan, atf/wealthplan/rebound, atf/wealthplan/monthly, funds, funds/weekly, funds/masterfund, funds/ipo",
     "ระวังเครื่องหมาย , และ \" ให้ครบ ถ้าไฟล์ผิดรูปแบบ แถบจะไม่ขึ้น (หน้าเว็บอื่นใช้งานได้ปกติ)"
   ],
   "updates": [
