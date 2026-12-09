@@ -1,20 +1,19 @@
-"""ชั่วคราว: ดู involve-parties ของกอง IPO ทุกกอง และกองทั่วไปบางกอง ว่ามีผู้แทนจำหน่าย (D) ไหม"""
-import json, os, requests, collections
+"""ชั่วคราว: นับ entity_type ของ involve-parties ทั้งตลาด และตัวอย่างแถว D"""
+import os, requests, collections
 S = requests.Session(); S.headers.update({"Ocp-Apim-Subscription-Key": os.getenv("SEC_API_KEY") or ""})
-B = "https://api.sec.or.th/v2/fund"
-d = json.load(open("funds/ipo/data.json"))
-pids = sorted({f["id"].split("|")[0] for f in d["funds"]})
-pids += ["M0035_2560", "M0000_2552", "M0016_2536"]   # กองเก่า KFTSTAR HIDIV ONE-MIDSMALL
-cnt = collections.Counter()
-for pid in pids:
-    r = S.get(f"{B}/general-info/involve-parties", params={"proj_id": pid, "page_size": "100"}, timeout=60)
-    rows = (r.json().get("items") or []) if r.status_code == 200 else []
-    types = collections.Counter(x.get("entity_type") for x in rows); cnt.update(types)
-    print(f"{pid} {r.status_code} {dict(types)}")
+B = "https://api.sec.or.th/v2/fund/general-info/involve-parties"
+cnt, ex, cur, n, projD = collections.Counter(), {}, None, 0, set()
+for _ in range(400):
+    p = {"page_size": "100"}
+    if cur: p["next_cursor"] = cur
+    r = S.get(B, params=p, timeout=60)
+    if r.status_code != 200: print("HTTP", r.status_code); break
+    j = r.json(); rows = j.get("items") or []; cur = j.get("next_cursor"); n += len(rows)
     for x in rows:
-        if x.get("entity_type") not in ("R", "T"):
-            print("   ", x.get("entity_type"), x.get("entity_name_th"))
-print("รวม", dict(cnt))
-# ทั้งตลาดแบบไม่ใส่ proj_id
-r = S.get(f"{B}/general-info/involve-parties", params={"page_size": "100"}, timeout=60)
-print("all", r.status_code, r.text[:300])
+        t = x.get("entity_type"); cnt[t] += 1; ex.setdefault(t, []).append((x.get("proj_id"), x.get("entity_name_th")))
+        if t == "D": projD.add(x.get("proj_id"))
+    if not rows or not cur: break
+print("rows", n, dict(cnt), "projects with D:", len(projD))
+for t, xs in ex.items():
+    if t not in ("R", "T"):
+        for x in xs[:8]: print("  ", t, x)
