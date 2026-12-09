@@ -2346,7 +2346,7 @@ const DT = {
        holdOf: h => `ผลตอบแทนเมื่อถือครบ ${h}`, holdAll: 'สรุปทุกระยะเวลาถือครอง',
        cols: ['ถือครอง', 'โอกาสกำไร', 'โอกาสขาดทุน', 'เฉลี่ย', 'แย่ที่สุด', 'ดีที่สุด'], stat: ['โอกาสกำไร', 'โอกาสขาดทุน', 'เฉลี่ยเมื่อถือ 1 ปี', 'แย่ที่สุดใน 1 ปี'],
        h: m => m < 12 ? m + ' เดือน' : m / 12 + ' ปี',
-       holdNote: (a, b) => `คิดจากมูลค่าพอร์ต ณ สิ้นเดือน ทุกเดือนที่เป็นไปได้ในช่วง ${a} – ${b} จึงไม่รวมความผันผวนระหว่างเดือน`,
+       holdNote: (a, b) => `คิดจากมูลค่าพอร์ต ณ สิ้นเดือน ทุกเดือนที่เป็นไปได้ในช่วง ${a} – ${b}`,
        noData: 'ข้อมูลไม่พอ', date: thDate},
   en: {perf: 'Performance', dd: 'Drawdown', hold: 'Holding Period', cum: 'Cumulative Return', port: 'Portfolio', cal: 'Calendar Year Returns',
        partial: (a, b) => `* Partial year: ${a.y} from ${a.d}${b ? ` and ${b.y} to ${b.d}` : ''}`,
@@ -2357,7 +2357,7 @@ const DT = {
        holdOf: h => `Return after holding ${h}`, holdAll: 'All Holding Periods',
        cols: ['Holding', 'Chance of Gain', 'Chance of Loss', 'Average', 'Worst', 'Best'], stat: ['Chance of Gain', 'Chance of Loss', 'Avg. 1Y Return', 'Worst 1Y Return'],
        h: m => m < 12 ? m + ' months' : m === 12 ? '1 year' : m / 12 + ' years',
-       holdNote: (a, b) => `Based on month-end portfolio values for every possible start month from ${a} to ${b}, so moves within a month are not included`,
+       holdNote: (a, b) => `Based on month-end portfolio values for every possible start month from ${a} to ${b}`,
        noData: 'Not enough data', date: enDate},
 };
 function dpAxis(W, H, pad, yf, ticks, fmt, xs){
