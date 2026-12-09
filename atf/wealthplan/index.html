@@ -2344,7 +2344,7 @@ const DT = {
        medNote: (thr, n, med) => `Median Drawdown ${med} คือระดับการลดลงตามปกติของพอร์ตในอดีต`,
        noCyc: thr => 'ไม่มีช่วงที่พอร์ตลดลงจนนับเป็น Drawdown',
        holdOf: h => `ผลตอบแทนเมื่อถือครบ ${h}`, holdAll: 'สรุปทุกระยะเวลาถือครอง',
-       cols: ['ถือครอง', 'โอกาสกำไร', 'โอกาสขาดทุน', 'เฉลี่ย', 'แย่ที่สุด', 'ดีที่สุด'], stat: ['โอกาสกำไร', 'โอกาสขาดทุน', 'เฉลี่ยเมื่อถือ 1 ปี', 'แย่ที่สุดใน 1 ปี', 'ดีที่สุดใน 1 ปี'],
+       cols: ['ถือครอง', 'โอกาสกำไร', 'โอกาสขาดทุน', 'ดีที่สุด', 'เฉลี่ย', 'แย่ที่สุด'], stat: ['โอกาสกำไร', 'โอกาสขาดทุน', 'ดีที่สุดใน 1 ปี', 'เฉลี่ยเมื่อถือ 1 ปี', 'แย่ที่สุดใน 1 ปี'],
        h: m => m < 12 ? m + ' เดือน' : m / 12 + ' ปี',
        holdNote: (a, b) => `คิดจากมูลค่าพอร์ต ณ สิ้นเดือน ทุกเดือนที่เป็นไปได้ในช่วง ${a} – ${b}`,
        noData: 'ข้อมูลไม่พอ', date: thDate},
@@ -2355,7 +2355,7 @@ const DT = {
        medNote: (thr, n, med) => `Median Drawdown ${med} is the portfolio's typical decline in the past`,
        noCyc: thr => 'No drawdown periods to count',
        holdOf: h => `Return after holding ${h}`, holdAll: 'All Holding Periods',
-       cols: ['Holding', 'Chance of Gain', 'Chance of Loss', 'Average', 'Worst', 'Best'], stat: ['Chance of Gain', 'Chance of Loss', 'Avg. 1Y Return', 'Worst 1Y Return', 'Best 1Y Return'],
+       cols: ['Holding', 'Chance of Gain', 'Chance of Loss', 'Best', 'Average', 'Worst'], stat: ['Chance of Gain', 'Chance of Loss', 'Best 1Y Return', 'Avg. 1Y Return', 'Worst 1Y Return'],
        h: m => m < 12 ? m + ' months' : m === 12 ? '1 year' : m / 12 + ' years',
        holdNote: (a, b) => `Based on month-end portfolio values for every possible start month from ${a} to ${b}`,
        noData: 'Not enough data', date: enDate},
@@ -2470,13 +2470,13 @@ function detailSlideHTML(plan, r, page, lang = 'th', theme = 'white'){
     }
     body += dpPanel(L, 116, CW, cur ? T.holdOf(T.h(cur.m)) : T.hold, '', chart);
     if (cur){
-      const s = cur.st, v = [[Math.round(s.pPos * 100) + '%', 'pos'], [Math.round(s.pNeg * 100) + '%', 'neg'], [pct(s.avg), cls(s.avg)], [pct(s.mn), cls(s.mn)], [pct(s.mx), cls(s.mx)]];
+      const s = cur.st, v = [[Math.round(s.pPos * 100) + '%', 'pos'], [Math.round(s.pNeg * 100) + '%', 'neg'], [pct(s.mx), cls(s.mx)], [pct(s.avg), cls(s.avg)], [pct(s.mn), cls(s.mn)]];
       body += `<div class="dp-stats" style="left:${L}px;top:${116 + 40 + H + 22}px;width:${CW}px">${T.stat.map((t, i) => `<div class="dp-stat"><h4>${t}</h4><div class="v ${v[i][1]}">${v[i][0]}</div></div>`).join('')}</div>`;
     }
     const TX = L + CW + 24, TW = L + PW - TX;
     const tbl = `<table class="dp-tbl"><thead><tr>${T.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${all.map(o => `<tr><td>${T.h(o.m)}</td>
       <td class="pos">${Math.round(o.st.pPos * 100)}%</td><td class="neg">${Math.round(o.st.pNeg * 100)}%</td>
-      <td class="${cls(o.st.avg)}">${pct(o.st.avg)}</td><td class="${cls(o.st.mn)}">${pct(o.st.mn)}</td><td class="${cls(o.st.mx)}">${pct(o.st.mx)}</td></tr>`).join('')}</tbody></table>`;
+      <td class="${cls(o.st.mx)}">${pct(o.st.mx)}</td><td class="${cls(o.st.avg)}">${pct(o.st.avg)}</td><td class="${cls(o.st.mn)}">${pct(o.st.mn)}</td></tr>`).join('')}</tbody></table>`;
     body += dpPanel(TX, 116, TW, T.holdAll, '', tbl);
     body += `<div class="dp-note dp-free" style="position:absolute;left:${L - 16}px;top:${116 + 40 + H + 22 + 98 + 8}px;width:${CW + 32}px">${T.holdNote(D(r.start), D(r.end))}</div>`;
   }
@@ -2643,9 +2643,11 @@ async function addPlanSlide(pptx, slideEl, r, plan, opt = {}, lotusPNG){
           const baht = Math.round(opt.amount * 1e6 * +r.raw[m] / tot).toLocaleString('en-US');
           // ชิดขอบนอกของป้าย % (ฝั่งซ้ายชิดขวา ฝั่งขวาชิดซ้าย) ไม่ให้ยื่นเข้าไปทับวง
           // ถ้ายังชนวง (เช่น TCT แผน 3) เลื่อนออกด้านนอกจนห่างวงอย่างน้อย 6 px (ความกว้างตัวเลขประมาณ 6 px ต่อตัวอักษร)
-          const left = lx < cx, tw = (baht.length + 2) * 6.2, gap = (x0) => { const x1 = x0 + tw, px = Math.min(Math.max(cx, x0), x1), py = Math.min(Math.max(cy, ly + 15), ly + 35); return Math.hypot(px - cx, py - cy) - R; };
+          const left = lx < cx, tw = (baht.length + 2) * 7, gap = (x0) => { const x1 = x0 + tw, px = Math.min(Math.max(cx, x0), x1), py = Math.min(Math.max(cy, ly + 15), ly + 35); return Math.hypot(px - cx, py - cy) - R; };
           let tx0 = left ? lx + 24 - tw : lx - 24;
           for (let k = 0; k < 60 && gap(tx0) < 6; k++) tx0 += left ? -2 : 2;
+          // ไม่ให้ตกขอบสไลด์ (เช่น DAA แผน 3 TCT แผน 5 ที่ป้ายอยู่ชิดขอบซ้าย)
+          tx0 = Math.min(Math.max(tx0, 6), 1280 - 6 - tw);
           const ax = left ? tx0 + tw - 140 : tx0;
           s.addText(`(${baht})`, {x: IN(ax), y: IN(ly + 15), w: IN(140), h: IN(20), margin: 0, align: left ? 'right' : 'left', valign: 'middle',
             fontFace: BF, fontSize: 10.5, color: ink});
