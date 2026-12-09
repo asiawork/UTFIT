@@ -39,7 +39,7 @@
     </div>
     <div>
       <div class="gos"><button class="go" id="go" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>หน้าพอร์ต PowerPoint</button>
-      <button class="go" id="goD" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>รายละเอียดแผน PowerPoint</button>
+      <button class="go" id="goD" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Return &amp; Drawdown PowerPoint</button>
       <button class="go alt" id="go10" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>พื้นขาว 10 ล้านบาท</button></div>
       <div class="msg" id="msg"></div>
     </div>
@@ -184,7 +184,7 @@ async function download(kind){
     const end = ITEMS[0].r.end;
     const blob = await api.goldTextGradient(await pptx.write({outputType: 'arraybuffer'}), pptx._goldHL, pptx._repChart);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `Wealth Solution Plan${{pie: '', detail: ' รายละเอียดแผน', '10m': ' พื้นขาว 10 ล้านบาท'}[kind]} ข้อมูลถึง ${thDate(end)}.pptx`; document.body.appendChild(a); a.click(); a.remove();
+    a.download = `Wealth Solution Plan${{pie: '', detail: ' Return & Drawdown', '10m': ' พื้นขาว 10 ล้านบาท'}[kind]} ข้อมูลถึง ${thDate(end)}.pptx`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     $('msg').textContent = '';
   }catch(e){ console.error(e); $('msg').textContent = 'สร้างไฟล์ไม่สำเร็จ: ' + (e.message || e); }
