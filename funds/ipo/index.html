@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>กองทุน IPO | UTFIT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/utfit.css">
+<script src="../../shared/nav.js" data-section="funds" data-title="กองทุน IPO"></script>
+<script src="../../shared/ui.js"></script>
+<style>
+  .wrap,.utfit-nav .in{max-width:1180px}
+  .ip-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:52px 0 0;flex-wrap:wrap}
+  .ip-h h1{font-size:44px;line-height:1.1;letter-spacing:-.03em}
+  .ip-h .asof{font-size:13.5px;color:var(--mute)}
+
+  .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+  .kpi button{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 20px;cursor:pointer;color:var(--ink)}
+  .kpi button[aria-pressed=true]{border-color:var(--p);box-shadow:0 0 0 3px var(--p-50),var(--shadow)}
+  .kpi b{display:block;font-family:var(--head);font-size:32px;line-height:1.1}
+  .kpi span{color:var(--ink-2);font-size:14.5px}
+
+  .filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+  .seg{display:flex;flex-wrap:wrap;background:var(--p-50);border-radius:13px;padding:4px}
+  .seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink-2);padding:6px 13px;border-radius:10px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(15,26,60,.12)}
+
+  .sec{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:24px 28px 10px}
+  .sec h2{font-size:21px;display:flex;align-items:baseline;gap:10px}
+  .sec h2 small{font-family:var(--body);font-size:14px;font-weight:500;color:var(--mute)}
+  .tw{overflow-x:auto;margin-top:8px}
+  table{width:100%;border-collapse:collapse;min-width:880px}
+  th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tr.grp th{border:0;padding-bottom:0}
+  th.gh{text-align:center;color:var(--ink-2);font-weight:600;border-bottom:1px solid var(--line)}
+  td{padding:18px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  th.n,td.n{text-align:right} th.c,td.c{text-align:center}
+  td.n{font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+  td .nm{font-weight:700;font-size:16px;white-space:nowrap}
+  td .amc{font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap}
+  td.dt{white-space:nowrap;font-size:14.5px}
+  td.dt .lw{margin-top:6px}
+  td.ms{font-size:14px;color:var(--ink-2)}
+  td.ms .one{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  td.ms small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+  .rk{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--p-50);color:var(--ink);font-weight:700;font-size:14px}
+  .left{display:inline-block;white-space:nowrap;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--p-50);color:var(--ink-2)}
+  .left.soon{background:#fbf1d6;color:#7a5a12}
+  .left.done{background:#f1f2f6;color:var(--mute);font-weight:500}
+  .pros{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#2f56ff;border:1px solid #d5ddff;border-radius:10px;padding:5px 11px;text-decoration:none;font-size:13px;font-weight:600}
+  .pros:hover{background:#eef3ff}
+  .empty{color:var(--mute);padding:12px 0 16px}
+  .tag{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:600;color:var(--ink-2);background:var(--p-50);border-radius:6px;padding:1px 7px;vertical-align:2px}
+  .foot{color:var(--mute);font-size:13px;margin:28px 0 40px}
+  @media (max-width:720px){.ip-h h1{font-size:34px}.kpi{grid-template-columns:1fr 1fr 1fr;gap:8px}.kpi button{padding:12px}.kpi b{font-size:24px}.kpi span{font-size:12.5px}.sec{padding:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="ip-h"><h1>กองทุน IPO</h1><span class="asof" id="asof"></span></header>
+  <div class="kpi" id="kpi"></div>
+  <div class="filters"><div class="seg" id="kind"></div></div>
+  <div id="out"></div>
+  <footer class="foot">ข้อมูลกองทุนจาก SEC Open API</footer>
+</main>
+<script>
+const TH_M = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const d = s => new Date(s + "T00:00:00");
+const fmt = s => { const x = d(s); return `${x.getDate()} ${TH_M[x.getMonth()]} ${String(x.getFullYear() + 543).slice(2)}`; };
+const GROUPS = [
+  { k: "open", t: "กำลังเปิดขาย" },
+  { k: "soon", t: "กำลังจะเปิด" },
+  { k: "closed", t: "เปิดขายในช่วง 1 เดือนที่ผ่านมา" },
+];
+let DATA, view = "open", kind = "gen";
+const KINDS = [["gen", "กองทุนทั่วไป"], ["term", "Term Fund"]];
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function status(f, today) {
+  if (f.start && today < d(f.start)) return "soon";
+  if (!f.end) return "open";
+  const e = d(f.end);
+  if (today <= e) return "open";
+  const m = new Date(today); m.setMonth(m.getMonth() - 1);
+  return e >= m ? "closed" : null;
+}
+function leftTag(f, st, today) {
+  if (!(st === "soon" ? f.start : f.end)) return "";
+  const days = Math.round((d(st === "soon" ? f.start : f.end) - today) / 864e5);
+  if (st === "open") return days === 0 ? `<span class="left soon">ปิดวันนี้</span>`
+    : days <= 3 ? `<span class="left soon">ปิดในอีก ${days} วัน</span>` : `<span class="left">เหลือ ${days} วัน</span>`;
+  if (st === "soon") return `<span class="left">เปิดในอีก ${days} วัน</span>`;
+  return `<span class="left done">ปิดแล้ว</span>`;
+}
+const PROS = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>`;
+const fee = v => v == null ? "—" : v ? v.toFixed(2) : "ไม่เก็บ";
+const period = f => f.start && f.end ? `${fmt(f.start)} – ${fmt(f.end)}` : f.end ? `ถึง ${fmt(f.end)}` : esc(f.period_txt) || "—";
+function row(f, st, today) {
+  const mid = f.term
+    ? `<td class="ms">${esc(f.tenor) || "—"}</td><td class="ms"><div class="one" title="${esc(f.target)}">${esc(f.target) || "—"}</div>${f.fx ? `<small>${esc(f.fx)}</small>` : ""}</td>`
+    : `<td class="ms"><div class="one" title="${esc(f.master)}">${esc(f.master) || "—"}</div>${f.fx ? `<small>${esc(f.fx)}</small>` : ""}</td>`;
+  return `<tr>
+    <td title="${esc(f.proj)}"><div class="nm">${esc(f.name)}${f.retail === false ? `<span class="tag">ไม่ขายรายย่อย</span>` : ""}</div><div class="amc">บลจ.${esc(f.amc)}</div></td>
+    <td class="c">${f.risk ? `<span class="rk">${f.risk}</span>` : "—"}</td>
+    <td class="dt">${period(f)}<div class="lw">${leftTag(f, st, today)}</div></td>
+    ${mid}
+    <td class="n">${fee(f.fe)}</td><td class="n">${fee(f.mg)}</td><td class="n">${fee(f.ter)}</td>
+    <td class="c">${f.pros ? `<a class="pros" href="${esc(f.pros)}" target="_blank" rel="noopener">${PROS}หนังสือชี้ชวน</a>` : ""}</td>
+  </tr>`;
+}
+function table(rows, term, today, title) {
+  const mid = term ? `<th rowspan="2">อายุกองทุน</th><th rowspan="2">ลงทุนใน</th>` : `<th rowspan="2">กองทุนหลัก</th>`;
+  return `<section class="sec"><h2>${title} <small>${rows.length} กอง</small></h2>
+    ${rows.length ? `<div class="tw"><table><thead>
+      <tr class="grp"><th rowspan="2">กองทุน</th><th rowspan="2" class="c">ความเสี่ยง</th><th rowspan="2">ช่วงเสนอขาย</th>${mid}
+        <th colspan="3" class="gh">ค่าธรรมเนียม (%)</th><th rowspan="2"></th></tr>
+      <tr><th class="n">Front-end</th><th class="n">Man fee</th><th class="n">TER</th></tr></thead>
+      <tbody>${rows.map(x => row(x.f, x.st, today)).join("")}</tbody></table></div>` : `<div class="empty">ไม่มีกองในช่วงนี้</div>`}</section>`;
+}
+function render() {
+  const today = d(new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10));   // วันนี้ตามเวลาไทย
+  const all = DATA.funds.map(f => ({ f, st: status(f, today) })).filter(x => x.st);
+  const list = all.filter(x => (x.f.term ? "term" : "gen") === kind);
+  document.getElementById("kpi").innerHTML = GROUPS.map(g =>
+    `<button data-k="${g.k}" aria-pressed="${view === g.k}"><b>${list.filter(x => x.st === g.k).length}</b><span>${g.t}</span></button>`).join("");
+  document.querySelectorAll("#kpi button").forEach(b => b.onclick = () => { view = b.dataset.k; render(); });
+  document.getElementById("kind").innerHTML = KINDS
+    .map(([v, t]) => `<button data-v="${v}" aria-pressed="${kind === v}">${t}</button>`).join("");
+  document.querySelectorAll("#kind button").forEach(b => b.onclick = () => { kind = b.dataset.v; render(); });
+  const key = x => (view === "soon" ? x.f.start : x.f.end) || "9999";
+  const rows = list.filter(x => x.st === view).sort((a, b) => view === "closed" ? key(b).localeCompare(key(a)) : key(a).localeCompare(key(b)));
+  document.getElementById("out").innerHTML = table(rows, kind === "term", today, GROUPS.find(g => g.k === view).t);
+}
+fetch("data.json").then(r => r.json()).then(j => {
+  DATA = j;
+  document.getElementById("asof").textContent = `ข้อมูล ณ ${fmt(j.updated)}`;
+  render();
+});
+</script>
+</body>
+</html>
