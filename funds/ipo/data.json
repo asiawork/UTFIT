@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-09",
+"updated": "2026-12-10",
 "funds": [
 {
 "id": "M1110_2569|",
@@ -20,7 +20,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1110_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M1038_2569|",
@@ -125,7 +125,7 @@
 "ter": 0.88,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M0837_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M1132_2569|",
@@ -149,27 +149,6 @@
 "seen": "2026-12-09"
 },
 {
-"id": "M0576_2568|",
-"name": "K-GDP-UI",
-"proj": "กองทุนเปิดเค Global Diversified PE ห้ามขายผู้ลงทุนรายย่อย",
-"amc": "กสิกรไทย",
-"risk": 8,
-"start": "2026-11-25",
-"end": "2026-12-09",
-"period_txt": null,
-"term": false,
-"tenor": null,
-"target": "ทรัพย์สินทางเลือก ลักเซมเบิร์ก",
-"master": "Carlyle AlpInvest Private Markets Sub-Fund – I, Class B1",
-"fx": "ป้องกันตามดุลยพินิจ",
-"fe": 1.5,
-"mg": 1.34,
-"ter": 1.4,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M0576_2568.pdf",
-"retail": false,
-"seen": "2026-12-09"
-},
-{
 "id": "M1093_2569|",
 "name": "K-GEARUH",
 "proj": "กองทุนเปิดเค Global Equity Absolute Return UH",
@@ -188,7 +167,7 @@
 "ter": 1.13,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1093_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M1075_2569|",
@@ -209,7 +188,7 @@
 "ter": 0.947,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1075_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M1123_2569|",
@@ -230,7 +209,7 @@
 "ter": 1.66,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1123_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M1118_2569|",
@@ -251,7 +230,7 @@
 "ter": 1.66,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1118_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M1164_2569|",
@@ -272,7 +251,49 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1164_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
+},
+{
+"id": "M1209_2569|",
+"name": "KTGOV3M21S",
+"proj": "กองทุนเปิดกรุงไทยพันธบัตร 3M21S",
+"amc": "กรุงไทย",
+"risk": 3,
+"start": "2026-12-09",
+"end": "2026-12-14",
+"period_txt": null,
+"term": true,
+"tenor": "3 เดือน",
+"target": "ตราสารหนี้",
+"master": null,
+"fx": "ป้องกันค่าเงินทั้งหมด",
+"fe": null,
+"mg": 0.0,
+"ter": 0.0,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1209_2569.pdf",
+"retail": true,
+"seen": "2026-12-10"
+},
+{
+"id": "M0576_2568|",
+"name": "K-GDP-UI",
+"proj": "กองทุนเปิดเค Global Diversified PE ห้ามขายผู้ลงทุนรายย่อย",
+"amc": "กสิกรไทย",
+"risk": 8,
+"start": "2026-11-25",
+"end": "2026-12-15",
+"period_txt": null,
+"term": false,
+"tenor": null,
+"target": "ทรัพย์สินทางเลือก ลักเซมเบิร์ก",
+"master": "Carlyle AlpInvest Private Markets Sub-Fund – I, Class B1",
+"fx": "ป้องกันตามดุลยพินิจ",
+"fe": 1.5,
+"mg": 1.34,
+"ter": 1.4,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M0576_2568.pdf",
+"retail": false,
+"seen": "2026-12-10"
 },
 {
 "id": "M1154_2569|",
@@ -293,7 +314,28 @@
 "ter": 1.423,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1154_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
+},
+{
+"id": "M1172_2569|",
+"name": "MGFRMF-UH",
+"proj": "กองทุนเปิดเอ็มเอฟซี โกลบอล โฟกัส เพื่อการเลี้ยงชีพ Unhedged",
+"amc": "เอ็มเอฟซี",
+"risk": 6,
+"start": "2026-12-09",
+"end": "2026-12-17",
+"period_txt": null,
+"term": false,
+"tenor": null,
+"target": "ตราสารทุน ลักเซมเบิร์ก",
+"master": "CT (Lux) - Global Focus Fund",
+"fx": "ไม่ป้องกันค่าเงิน",
+"fe": 0.0,
+"mg": 1.605,
+"ter": 1.744,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1172_2569.pdf",
+"retail": true,
+"seen": "2026-12-10"
 },
 {
 "id": "M1070_2569|",
@@ -314,7 +356,7 @@
 "ter": 2.098,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1070_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M1088_2569|",
@@ -335,7 +377,7 @@
 "ter": 2.098,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1088_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M0609_2563|",
@@ -356,7 +398,7 @@
 "ter": null,
 "pros": null,
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M0056_2565|",
@@ -377,7 +419,7 @@
 "ter": null,
 "pros": null,
 "retail": false,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M1214_2569|",
@@ -398,7 +440,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1214_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M1211_2569|",
@@ -419,7 +461,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1211_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 },
 {
 "id": "M1179_2569|",
@@ -440,7 +482,28 @@
 "ter": 0.4,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1179_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
+},
+{
+"id": "M1068_2569|",
+"name": "TLA-GEQRMF",
+"proj": "กองทุนเปิดทาลิส โกลบอล อิควิตี้ แอลโลเคชั่น เพื่อการเลี้ยงชีพ",
+"amc": "ทาลิส",
+"risk": 6,
+"start": "2026-12-09",
+"end": null,
+"period_txt": "ทุกวันทำการ",
+"term": false,
+"tenor": null,
+"target": "ตราสารทุน ต่างประเทศ",
+"master": null,
+"fx": "ไม่ป้องกันค่าเงิน",
+"fe": 0.0,
+"mg": 0.71,
+"ter": 1.91,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1068_2569.pdf",
+"retail": true,
+"seen": "2026-12-10"
 },
 {
 "id": "M0976_2569|",
@@ -461,7 +524,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M0976_2569.pdf",
 "retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-10"
 }
 ]
 }
