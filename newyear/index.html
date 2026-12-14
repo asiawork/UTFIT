@@ -51,13 +51,19 @@ section[data-v]{display:none}section[data-v].show{display:block}
 #reveal{position:fixed;inset:0;background:rgba(5,11,34,.8);display:none;place-items:center;padding:16px;z-index:5}
 #reveal.show{display:grid}
 .rv{background:var(--card);border-radius:28px;max-width:560px;width:100%;overflow:hidden;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.rv .ph{aspect-ratio:16/9;background:var(--line)}
+.rv .ph{aspect-ratio:16/7;background:var(--line)}
 .rv .ph img{width:100%;height:100%;object-fit:cover}
 .rv .bd{padding:20px 24px 24px}
 .rv .no{font:700 16px var(--body);color:var(--acc)}
 .rv .who{font:700 clamp(34px,6vw,54px)/1.15 var(--head);margin:10px 0 4px;min-height:1.1em}
 .rv .id{font-size:20px;color:var(--mute);min-height:1.5em}
 .rv .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.reels{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}
+.reel{width:clamp(54px,12vw,80px);height:clamp(72px,16vw,104px);display:grid;place-items:center;border-radius:14px;background:#0f1a3c;color:#fff;font:700 clamp(40px,9vw,64px)/1 var(--head);transition:transform .2s,background .2s}
+.reel.hot{background:#2f56ff;transform:scale(1.06)}
+.reel.fix{background:#0f1a3c}
+.reels.done .reel{background:#18b886}
+.left{font-size:17px;font-weight:600;color:var(--acc);min-height:1.6em}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:6;width:100%;height:100%}
 /* winners */
 .whead{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
@@ -154,7 +160,7 @@ td.n{text-align:right}
 </div>
 </section>
 </main>
-<div id="reveal"><div class="rv"><div class="ph"><img id="rImg" alt=""></div><div class="bd"><div class="no" id="rNo"></div><div id="rAv"></div><div class="who" id="rWho"></div><div class="id" id="rId"></div>
+<div id="reveal"><div class="rv"><div class="ph"><img id="rImg" alt=""></div><div class="bd"><div class="no" id="rNo"></div><div class="reels" id="rReels" hidden></div><div class="left" id="rLeft" hidden></div><div id="rAv"></div><div class="who" id="rWho"></div><div class="id" id="rId"></div>
 <div class="acts" id="rActs"><button class="gold" id="ok">ยืนยันผู้ได้รางวัล</button><button class="btn" id="again">ไม่อยู่ จับใหม่</button></div></div></div></div>
 <div id="dlg"><div><p id="dMsg"></p><div class="row" style="margin:0"><button class="gold" id="dYes">ยืนยัน</button><button class="btn" id="dNo">ยกเลิก</button></div></div></div>
 <canvas id="fx"></canvas>
@@ -269,9 +275,19 @@ showReveal(np,win);
 }
 async function showReveal(np,win){
 $('rImg').src=np.img||'';$('rNo').textContent='รางวัลที่ '+np.no+'  '+np.name;$('rWho').textContent='';$('rId').textContent='';$('rAv').innerHTML='';$('rActs').style.visibility='hidden';$('reveal').classList.add('show');
-const p=pool();if(!RM){for(let i=0;i<22;i++){const r=p[(Math.random()*p.length)|0];$('rWho').textContent=r.name;$('rId').textContent='รหัส '+r.id;await wait(40+i*i*.6)}}
-$('rWho').textContent=win.name;$('rId').textContent='รหัส '+win.id+(win.team?'  '+win.team:'');$('rAv').innerHTML=av(win.id,120);$('rActs').style.visibility='visible';$('ok').focus();
-$('ok').onclick=()=>{S.wins.push({no:np.no,name:win.name,id:win.id,team:win.team||'',at:Date.now()});save();$('reveal').classList.remove('show');busy=false;out=null;render();confetti();if(!nextPrize())setTimeout(()=>toast('จับครบแล้ว อย่าลืมกด บันทึกผล ในหน้าผู้ได้รางวัล'),1500)};
+const p=pool(),id=String(win.id),L=id.length;
+$('rReels').innerHTML=[...id].map(()=>'<span class="reel">0</span>').join('');$('rLeft').textContent=`ผู้มีสิทธิ์ในถัง ${p.length} คน`;$('rReels').hidden=false;$('rLeft').hidden=false;$('rReels').classList.remove('done');
+const reels=[...$('rReels').children],chars=k=>{const s=new Set(p.map(x=>String(x.id)[k]).filter(Boolean));return s.size?[...s]:['0']};
+if(!RM){for(let k=0;k<L;k++){const last=k===L-1,dur=last?3200:900+k*250,t0=performance.now();let gap=55;
+ reels[k].classList.add('hot');
+ while(performance.now()-t0<dur){for(let j=k;j<L;j++){const c=chars(j);reels[j].textContent=c[(Math.random()*c.length)|0]}await wait(gap);if(last&&performance.now()-t0>dur*.45)gap*=1.12}
+ reels[k].textContent=id[k];reels[k].classList.remove('hot');reels[k].classList.add('fix');
+ const pre=id.slice(0,k+1),m=p.filter(x=>String(x.id).startsWith(pre)).length;
+ $('rLeft').textContent=(last||m<2)?'':`รหัสขึ้นต้นด้วย ${pre} เหลือ ${m} คน`;await wait(last?200:700)}}
+else reels.forEach((r,k)=>{r.textContent=id[k];r.classList.add('fix')});
+$('rReels').classList.add('done');$('rLeft').hidden=true;
+$('rWho').textContent=win.name;$('rId').textContent=win.team||'';$('rAv').innerHTML=av(win.id,120);$('rActs').style.visibility='visible';$('ok').focus();
+$('ok').onclick=()=>{S.wins.push({no:np.no,name:win.name,id:win.id,team:win.team||'',at:Date.now()});save();$('reveal').classList.remove('show');busy=false;out=null;render();confetti();if(!nextPrize())setTimeout(()=>toast('จับครบทุกรางวัลแล้ว'),1500)};
 $('again').onclick=async()=>{if(!await ask(`ข้าม ${win.name} แล้วจับรางวัลที่ ${np.no} ใหม่ใช่ไหม (${win.name} ยังอยู่ในถัง)`))return;$('reveal').classList.remove('show');busy=false;out=null;render();spin()};
 }
 $('spin').onclick=spin;
