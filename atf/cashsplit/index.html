@@ -28,7 +28,7 @@
   .card h2 { margin: 0 0 14px; font-size: 18px; color: var(--navy); }
 
   /* ช่องกรอก */
-  .inputs { display: grid; grid-template-columns: 1fr 1.3fr .8fr .8fr; gap: 22px; align-items: start; }
+  .inputs { display: grid; grid-template-columns: 1fr 1.6fr; gap: 22px; align-items: start; }
   .fld label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 7px; }
   .fld .box { display: flex; align-items: center; border: 1px solid #d6dbe6; border-radius: 12px; padding: 0 14px; background: #fff; height: 48px; }
   .fld .box:focus-within { border-color: var(--navy); }
@@ -90,14 +90,6 @@
         <div class="split-row"><input type="range" id="w" min="0" max="100" step="5" value="70"></div>
         <div class="split-lab"><span class="c" id="wCash"></span><span class="f" id="wFx"></span></div>
       </div>
-      <div class="fld">
-        <label for="rate">ดอกเบี้ย Cash Balance</label>
-        <div class="box"><input type="text" id="rate" inputmode="decimal" value="0.40"><span class="unit">% ต่อปี</span></div>
-      </div>
-      <div class="fld">
-        <label for="fxr">ผลตอบแทนคาดหวัง FIXEDSP</label>
-        <div class="box"><input type="text" id="fxr" inputmode="decimal" value="1.00"><span class="unit">% ต่อปี</span></div>
-      </div>
     </div>
   </section>
 
@@ -112,6 +104,8 @@ const $ = (id) => document.getElementById(id);
 const fmtB = (x) => Math.round(x).toLocaleString("en-US");
 const num = (el) => Math.max(0, +String(el.value).replace(/[^\d.]/g, "") || 0);
 const MONTHS = [1, 3, 6, 12];
+const CASH_RATE = 0.004;   // ดอกเบี้ย Cash Balance ต่อปี
+const FX_RATE = 0.01;      // ผลตอบแทนคาดหวัง FIXEDSP ต่อปี (ตามสไลด์รายละเอียดพอร์ตใน SP Only)
 const monTxt = (m) => m === 12 ? "1 ปี" : m + " เดือน";
 const grow = (a, r, m) => a * (Math.pow(1 + r, m / 12) - 1);       // ผลตอบแทนเป็นบาท ทบต้นรายปี
 
@@ -131,7 +125,7 @@ const FX_INFO = [
 ];
 
 function calc() {
-  const amt = num($("amt")), rate = num($("rate")) / 100, fxr = num($("fxr")) / 100, w = +$("w").value / 100;
+  const amt = num($("amt")), rate = CASH_RATE, fxr = FX_RATE, w = +$("w").value / 100;
   const rows = MONTHS.map(m => {
     const cash = grow(amt, rate, m), mix = grow(amt * w, fxr, m) + grow(amt * (1 - w), rate, m);
     return { m, cash, mix, add: mix - cash };
@@ -177,8 +171,8 @@ function drawPie(cv, w, S = 220) {
 const T = (c) => ({
   title: "เพิ่มโอกาสรับผลตอบแทนจากเงินพักรอซื้อหุ้น ด้วย FIXEDSP",
   sub: `ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน Cash Balance ${100 - c.wp}%`,
-  sumT: `ผลตอบแทนส่วนเพิ่มโดยประมาณ ${monTxt(c.rows[0].m)}`,
-  sumV: `+${fmtB(c.rows[0].add)} บาท`,
+  sumT: `ผลตอบแทนส่วนเพิ่มโดยประมาณ ${monTxt(c.rows.at(-1).m)}`,
+  sumV: `+${fmtB(c.rows.at(-1).add)} บาท`,
   notes: [
     "* FIXEDSP ขายคืนแล้วได้รับเงิน T+2",
     `** ผลตอบแทนคาดหวังของ FIXEDSP ${(c.fxr * 100).toFixed(2)}% ต่อปี เป็นเพียงการประมาณการ ไม่ใช่การรับประกันผลตอบแทน และอาจเปลี่ยนแปลงได้ตามสถานการณ์การลงทุน`,
@@ -246,7 +240,7 @@ $("dlPptx").onclick = async (e) => {
 };
 
 function render() {
-  const c = calc(), r1 = c.rows[0];
+  const c = calc(), r1 = c.rows.at(-1);
   $("wCash").textContent = `Cash Balance ${100 - c.wp}%`; $("wFx").textContent = `FIXEDSP ${c.wp}%`;
   const info = FX_INFO.map(([k, v]) => `<tr><td>${k}</td><td>${v ?? (c.fxr * 100).toFixed(2) + "% (โดยประมาณ)"}</td></tr>`).join("");
   $("op").innerHTML = `
@@ -288,7 +282,7 @@ $("amt").addEventListener("input", (e) => {
   const n = String(e.target.value).replace(/[^\d]/g, "");
   e.target.value = n ? (+n).toLocaleString("en-US") : ""; render();
 });
-["rate", "fxr", "w"].forEach(id => $(id).addEventListener("input", render));
+["w"].forEach(id => $(id).addEventListener("input", render));
 window.addEventListener("resize", render);
 render();
 </script>
