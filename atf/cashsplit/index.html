@@ -61,6 +61,10 @@
   #op table.info td:last-child { color: var(--navy); font-weight: 600; }
   #op .op-foot { position: absolute; left: 40px; right: 40px; bottom: 16px; font-size: 10.5px; color: var(--muted); line-height: 1.6; border-top: 1px solid #eef0f5; padding-top: 8px; }
 
+  .dlbtn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--font-text); padding: 10px 16px; border-radius: 12px;
+           background: var(--navy); color: #fff; border: 0; cursor: pointer; }
+  .dlbtn svg { width: 17px; height: 17px; }
+  .dlbtn[disabled] { opacity: .6; cursor: wait; }
   @media (max-width: 900px) { .inputs { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .inputs { grid-template-columns: 1fr; } }
 </style>
@@ -98,7 +102,7 @@
   </section>
 
   <section class="card">
-    <h2>One Page</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2 style="margin:0">One Page</h2><button class="dlbtn" id="dlPptx"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>ดาวน์โหลด PowerPoint</button></div>
     <div class="op-wrap"><div id="op"></div></div>
   </section>
 </main>
@@ -136,8 +140,8 @@ function calc() {
 }
 
 /* กราฟแท่งคู่: Cash Balance เทียบกับแบ่งลงทุน ป้ายผลตอบแทนส่วนเพิ่มอยู่เหนือแต่ละคู่ */
-function drawBars(cv, c) {
-  const W = 620, H = 300, dpr = 2;
+function drawBars(cv, c, o = {}) {
+  const W = o.w || 620, H = o.h || 300, dpr = o.dpr || 2;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const F = (wt, s) => `${wt} ${s}px "IBM Plex Sans Thai", system-ui, sans-serif`;
@@ -162,13 +166,84 @@ function drawBars(cv, c) {
   g.strokeStyle = "#c9ced8"; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(W - R, Y(0)); g.stroke();
 }
 function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x || 1))); const m = x / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
-function drawPie(cv, w) {
-  const S = 220; cv.width = S; cv.height = S; cv.style.width = "110px"; cv.style.height = "110px";
+function drawPie(cv, w, S = 220) {
+  cv.width = S; cv.height = S; cv.style.width = "110px"; cv.style.height = "110px";
   const g = cv.getContext("2d"), r = S / 2; g.clearRect(0, 0, S, S);
   let a = -Math.PI / 2;
   for (const [f, col] of [[w, "#3478f6"], [1 - w, "#9aa3b2"]]) { if (f <= 0) continue; g.beginPath(); g.moveTo(r, r); g.arc(r, r, r - 2, a, a + f * 2 * Math.PI); g.closePath(); g.fillStyle = col; g.fill(); a += f * 2 * Math.PI; }
   g.beginPath(); g.arc(r, r, r * 0.58, 0, 7); g.fillStyle = "#fff"; g.fill();
 }
+
+const T = (c) => ({
+  title: "เพิ่มโอกาสรับผลตอบแทนจากเงินพักรอซื้อหุ้น ด้วย FIXEDSP",
+  sub: `ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน Cash Balance ${100 - c.wp}%`,
+  sumT: `ผลตอบแทนส่วนเพิ่มโดยประมาณ ${monTxt(c.rows[0].m)}`,
+  sumV: `+${fmtB(c.rows[0].add)} บาท`,
+  notes: [
+    "* FIXEDSP ขายคืนแล้วได้รับเงิน T+2",
+    `** ผลตอบแทนคาดหวังของ FIXEDSP ${(c.fxr * 100).toFixed(2)}% ต่อปี เป็นเพียงการประมาณการ ไม่ใช่การรับประกันผลตอบแทน และอาจเปลี่ยนแปลงได้ตามสถานการณ์การลงทุน`,
+    `Cash Balance คำนวณที่อัตราดอกเบี้ย ${(c.rate * 100).toFixed(2)}% ต่อปี ผู้ลงทุนควรศึกษาข้อมูลก่อนตัดสินใจลงทุน`,
+  ],
+  info: FX_INFO.map(([k, v]) => [k, v ?? (c.fxr * 100).toFixed(2) + "% (โดยประมาณ)"]),
+});
+
+/* ---------- PowerPoint (16:9 ข้อความและตารางแก้ได้ กราฟเป็นรูป) */
+const PPTX_URL = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
+const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("โหลดไลบรารีไม่ได้")); document.head.appendChild(s); });
+async function exportPptx() {
+  if (!window.PptxGenJS) await loadScript(PPTX_URL);
+  const c = calc(), t = T(c);
+  const NAVY = "0F1A3C", MUTE = "6B7280", GREEN = "0F8A4B";
+  const H1 = "BLS ExtraBold", HB = "BLS Bold", TX = "BLS Text", TB = "BLS Text Bold";
+  const pptx = new PptxGenJS(); pptx.layout = "LAYOUT_WIDE";
+  const s = pptx.addSlide(); s.background = { color: "FFFFFF" };
+  s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.333, h: 1.15, fill: { color: NAVY }, line: { color: NAVY } });
+  s.addText(t.title, { x: 0.5, y: 0.14, w: 12.3, h: 0.55, fontFace: H1, fontSize: 24, color: "FFFFFF", margin: 0 });
+  s.addText(t.sub, { x: 0.5, y: 0.68, w: 12.3, h: 0.35, fontFace: TX, fontSize: 13, color: "FFFFFF", margin: 0 });
+  const sec = (txt, x, y, w) => {
+    s.addText(txt, { x, y, w, h: 0.32, fontFace: HB, fontSize: 14, color: NAVY, margin: 0 });
+    s.addShape(pptx.ShapeType.line, { x, y: y + 0.36, w, h: 0, line: { color: NAVY, width: 1.5 } });
+  };
+  // ซ้าย: การจัดสรรเงิน
+  const LX = 0.5, LW = 7.4;
+  sec("การจัดสรรเงิน", LX, 1.4, LW);
+  const pie = document.createElement("canvas"); drawPie(pie, c.w, 400);
+  s.addImage({ data: pie.toDataURL("image/png"), x: LX, y: 1.92, w: 1.15, h: 1.15 });
+  s.addText([
+    { text: `■ `, options: { color: "3478F6", fontFace: TX } }, { text: `FIXEDSP ${c.wp}%*   `, options: { fontFace: TX, color: "1F2937" } },
+    { text: `${fmtB(c.amt * c.w)} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 15, breakLine: true } },
+    { text: `■ `, options: { color: "9AA3B2", fontFace: TX } }, { text: `Cash Balance ${100 - c.wp}%   `, options: { fontFace: TX, color: "1F2937" } },
+    { text: `${fmtB(c.amt * (1 - c.w))} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 15 } },
+  ], { x: LX + 1.3, y: 2.0, w: 3.4, h: 1.0, fontSize: 12, valign: "middle", margin: 0, paraSpaceAfter: 6 });
+  s.addShape(pptx.ShapeType.rect, { x: LX + 4.75, y: 2.0, w: 2.65, h: 1.0, fill: { color: "FFFFFF" }, line: { color: "C9D0DE", width: 1 } });
+  s.addText(t.sumT, { x: LX + 4.85, y: 2.08, w: 2.45, h: 0.3, fontFace: TX, fontSize: 10.5, color: MUTE, align: "right", margin: 0 });
+  s.addText(t.sumV, { x: LX + 4.85, y: 2.4, w: 2.45, h: 0.5, fontFace: HB, fontSize: 24, color: GREEN, align: "right", margin: 0 });
+  // ซ้าย: กราฟผลตอบแทน
+  sec("ผลตอบแทนคาดหวังตามระยะเวลาพักเงิน (บาท)", LX, 3.3, LW);
+  const bar = document.createElement("canvas"); drawBars(bar, c, { w: 740, h: 290, dpr: 3 });
+  s.addImage({ data: bar.toDataURL("image/png"), x: LX + 0.25, y: 3.82, w: 6.9, h: 6.9 * 290 / 740 });
+  s.addText([
+    { text: "■ ", options: { color: "9AA3B2" } }, { text: "Cash Balance      " },
+    { text: "■ ", options: { color: NAVY } }, { text: `Cash Balance ${100 - c.wp}% FIXEDSP ${c.wp}%      ` },
+    { text: "+ ผลตอบแทนส่วนเพิ่ม", options: { color: GREEN, fontFace: TB } },
+  ], { x: LX, y: 6.55, w: LW, h: 0.25, fontFace: TX, fontSize: 10.5, color: "1F2937", align: "center", margin: 0 });
+  // ขวา: ข้อมูลพอร์ต
+  const RX = 8.3, RW = 4.53;
+  sec("ข้อมูลพอร์ต FIXEDSP", RX, 1.4, RW);
+  s.addTable(t.info.map(([k, v]) => [
+    { text: k, options: { fontFace: TX, color: MUTE } },
+    { text: v, options: { fontFace: TB, color: NAVY } },
+  ]), { x: RX, y: 1.92, w: RW, colW: [2.0, 2.53], fontSize: 10, margin: [3, 6, 3, 6], valign: "middle",
+        border: { type: "solid", color: "E3E7EF", pt: 0.75 }, rowH: 0.43 });
+  // หมายเหตุ
+  s.addText(t.notes.map((x, i) => ({ text: x, options: { breakLine: i < t.notes.length - 1 } })),
+    { x: 0.5, y: 6.92, w: 12.3, h: 0.45, fontFace: TX, fontSize: 8, color: MUTE, margin: 0, valign: "top" });
+  await pptx.writeFile({ fileName: `FIXEDSP Cash Balance ${c.wp}-${100 - c.wp}.pptx` });
+}
+$("dlPptx").onclick = async (e) => {
+  const b = e.currentTarget; b.disabled = true;
+  try { await exportPptx(); } catch (err) { console.error(err); b.title = err.message; } finally { b.disabled = false; }
+};
 
 function render() {
   const c = calc(), r1 = c.rows[0];
