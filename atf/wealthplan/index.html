@@ -1834,10 +1834,15 @@ function reboundInto(box, R){
     const c = []; for (let k = 0; k < 16; k++) for (const dx of [0, -BW / 2 - 24, BW / 2 + 24]) c.push(at(px + dx, py + 22 + k * 14), at(px + dx, py - bh - 22 - k * 14));
     for (let k = 0; k < 10; k++) c.push(at(px + BW / 2 + 30 + k * 16, py - bh / 2), at(px - BW / 2 - 30 - k * 16, py - bh / 2));
     const end = q => [Math.min(Math.max(px, q.x0), q.x1), Math.min(Math.max(py, q.y0), q.y1)];
-    const score = q => { const [ax, ay] = end(q); return Math.hypot(px - ax, py - ay) + 400 * segHits(ax, ay, px, py); };
+    let wHit = 400; const score = q => { const [ax, ay] = end(q); return Math.hypot(px - ax, py - ay) + wHit * segHits(ax, ay, px, py); };
     // an arrow must not run through a box already placed, and a new box must not sit on an earlier arrow
     const cross = q => { const [ax, ay] = end(q); return BXR.some(o => { for (let t = 0.05; t < 0.95; t += 0.03){ const X = ax + (px - ax) * t, Y = ay + (py - ay) * t; if (X > o.x0 - 3 && X < o.x1 + 3 && Y > o.y0 - 3 && Y < o.y1 + 3) return true; } return false; }); };
-    let free = c.filter(q => !hit(q)); const clean = free.filter(q => !cross(q)); if (clean.length) free = clean;
+    let free = c.filter(q => !hit(q)), clean = free.filter(q => !cross(q));
+    if (!clean.length){   // nothing near the point: look further out across the whole plot before letting an arrow cross a box
+      const far = []; for (let dx = -720; dx <= 720; dx += 36) for (let yy = padT; yy <= H1 - padB - bh; yy += 18) far.push(at(px + dx, yy));
+      clean = far.filter(q => !hit(q) && !cross(q)); wHit = 25;   // out here a short arrow matters more than one that crosses the line
+    }
+    if (clean.length) free = clean; else if (!e.now) free = [];   // older rounds rather go without a box (the table has them)
     const nHit = q => P1.filter(o => q.x0 < o.x1 && q.x1 > o.x0 && q.y0 < o.y1 && q.y1 > o.y0).length;
     if (!free.length && e.now) free.push(c.reduce((a, q) => nHit(q) < nHit(a) ? q : a));   // the latest round always gets its box
     if (!free.length) return '';
