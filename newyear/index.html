@@ -31,26 +31,33 @@ nav a.on{background:var(--card);box-shadow:var(--shadow)}
 main{max-width:1240px;margin:auto;padding:20px}
 section[data-v]{display:none}section[data-v].show{display:block}
 /* draw */
-.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:stretch}
-.drumbox{background:#0f1a3c;box-shadow:var(--shadow);border-radius:24px;padding:16px;position:relative;min-height:420px;display:flex;flex-direction:column}
-#drum{width:100%;flex:1;aspect-ratio:1/1;max-height:66vh;display:block}
-.drumbox .stat{color:#c3cbe2;display:flex;justify-content:space-between;font-size:14px;padding:0 6px}
-.drumbox .stat b{color:#fff;font-size:18px}
-.prize{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
-.prize .ph{border-radius:16px;overflow:hidden;background:var(--line);aspect-ratio:4/3}
-.prize img,.wcard img{width:100%;height:100%;object-fit:cover;display:block}
-.prize .no{font:700 15px var(--body);color:var(--acc)}
-.prize h2{font-size:clamp(26px,3vw,38px)}
-#spin{font-size:22px;min-height:64px;border-radius:16px}
-#spin:disabled{opacity:.5;cursor:default}
-.hint{font-size:13px;color:var(--mute)}
-.strip{display:flex;gap:10px;overflow-x:auto;margin-top:22px;padding-bottom:6px}
-.strip div{flex:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
-.strip b{color:var(--acc);font-family:var(--head);margin-right:6px}
+.pbar{display:grid;grid-template-columns:160px minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:22px;padding:14px}
+.pimg{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--line)}
+.pimg img,.wcard img{width:100%;height:100%;object-fit:cover;display:block}
+.pinfo .no{font:700 15px var(--body);color:var(--acc)}
+.pinfo h2{font-size:clamp(24px,3vw,36px)}
+#spin{font-size:22px;min-height:64px;border-radius:16px;padding:0 36px}
+#spin:disabled{opacity:.45;cursor:default}
+.hint{font-size:14px;color:var(--mute)}
+.bstat{display:flex;gap:22px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin:18px 2px 12px}
+.bstat b{color:var(--ink);font-size:18px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,170px),1fr));gap:10px}
+.tile{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;transition:transform .12s,background .12s,opacity .35s,border-color .12s}
+.tile .n{font:700 var(--tf,17px)/1.25 var(--head)}
+.tile .s{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+.tile .s b{color:var(--acc)}
+.tile.on{background:#2f56ff;border-color:#2f56ff;color:#fff;transform:scale(1.06);z-index:1}
+.tile.on .s,.tile.on .s b{color:#dfe6ff}
+.tile.out{opacity:.18}
+.tile.win{background:#18b886;border-color:#18b886;color:#fff;transform:scale(1.08);z-index:1}
+.tile.win .s,.tile.win .s b{color:#e7fff6}
+.tile.done{opacity:.45;background:var(--soft)}
+.tile .tg{position:absolute;right:8px;top:-9px;background:#18b886;color:#fff;font:700 12px var(--body);padding:1px 8px;border-radius:99px}
+@media(max-width:700px){.pbar{grid-template-columns:96px minmax(0,1fr)}#spin{grid-column:1/-1}}
 /* reveal */
 #reveal{position:fixed;inset:0;background:rgba(5,11,34,.8);display:none;place-items:center;padding:16px;z-index:5}
 #reveal.show{display:grid}
-.rv{background:var(--card);border-radius:28px;max-width:560px;width:100%;overflow:hidden;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.rv{background:var(--card);border-radius:28px;max-width:640px;max-height:92vh;overflow:auto;width:100%;overflow:hidden;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .rv .ph{aspect-ratio:16/7;background:var(--line)}
 .rv .ph img{width:100%;height:100%;object-fit:cover}
 .rv .bd{padding:20px 24px 24px}
@@ -58,12 +65,16 @@ section[data-v]{display:none}section[data-v].show{display:block}
 .rv .who{font:700 clamp(34px,6vw,54px)/1.15 var(--head);margin:10px 0 4px;min-height:1.1em}
 .rv .id{font-size:20px;color:var(--mute);min-height:1.5em}
 .rv .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.reels{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}
-.reel{width:clamp(54px,12vw,80px);height:clamp(72px,16vw,104px);display:grid;place-items:center;border-radius:14px;background:#0f1a3c;color:#fff;font:700 clamp(40px,9vw,64px)/1 var(--head);transition:transform .2s,background .2s}
-.reel.hot{background:#2f56ff;transform:scale(1.06)}
-.reel.fix{background:#0f1a3c}
-.reels.done .reel{background:#18b886}
-.left{font-size:17px;font-weight:600;color:var(--acc);min-height:1.6em}
+.rl{display:grid;gap:10px;margin-top:14px;text-align:left}
+.rw{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 14px}
+.rw .k{font:700 14px var(--body);color:var(--acc);min-width:84px}
+.rw .nm{font:700 clamp(22px,3.4vw,32px)/1.15 var(--head)}
+.rw .tm{font-size:15px;color:var(--mute)}
+.rw .x{margin-left:auto;min-height:40px;font-size:14px}
+.rl.one .rw{flex-direction:column;text-align:center;background:none;padding:0}
+.rl.one .rw .nm{font-size:clamp(34px,6vw,54px)}
+.rl.one .rw .x{margin:6px auto 0}
+.rl .av{border:3px solid #18b886}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:6;width:100%;height:100%}
 /* winners */
 .whead{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
@@ -107,28 +118,24 @@ td.n{text-align:right}
 #dlg p{margin:0 0 16px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f1a3c;color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;z-index:8}
 .toast.show{opacity:1}
-@media(max-width:860px){.stage,.cols{grid-template-columns:minmax(0,1fr)}.drumbox{min-height:0}}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="top">
 <h1><small>ยอดขายทุก 10 ล้านบาท = 1 สิทธิ์ลุ้นรางวัล</small>จับฉลาก<span>ปีใหม่</span></h1>
-<nav><a href="#draw" data-n="draw">ถังลุ้นรางวัล</a><a href="#winners" data-n="winners">ผู้ได้รางวัล</a><a href="#setup" data-n="setup">ตั้งค่า</a></nav>
+<nav><a href="#draw" data-n="draw">จับรางวัล</a><a href="#winners" data-n="winners">ผู้ได้รางวัล</a><a href="#setup" data-n="setup">ตั้งค่า</a></nav>
 </div></header>
 <main>
 <section data-v="draw">
-<div class="stage">
-<div class="drumbox"><canvas id="drum"></canvas>
-<div class="stat"><span>สิทธิ์ในถัง <b id="sT">0</b></span><span>ผู้มีสิทธิ์ <b id="sP">0</b> คน</span><span>เหลือ <b id="sR">0</b> รางวัล</span></div><div class="stat" style="justify-content:center;padding-top:4px"><span id="srcline"></span></div></div>
-<div class="prize">
-<div class="ph"><img id="cImg" alt=""></div>
-<div><div class="no" id="cNo"></div><h2 id="cName"></h2></div>
-<button id="spin" class="gold">หมุนถัง</button>
-<div class="hint">โอกาสถูกรางวัลตามจำนวนสิทธิ์ คนที่ได้รางวัลแล้วจะไม่ถูกจับซ้ำ</div>
+<div class="pbar">
+<div class="pimg"><img id="cImg" alt=""></div>
+<div class="pinfo"><div class="no" id="cNo"></div><h2 id="cName"></h2><div class="hint" id="cHint"></div></div>
+<button id="spin" class="gold">เริ่มจับ</button>
 </div>
-</div>
-<div class="strip" id="strip"></div>
+<div class="bstat"><span>ผู้มีสิทธิ์ <b id="sP">0</b> คน</span><span>รวม <b id="sT">0</b> สิทธิ์</span><span>เหลือ <b id="sR">0</b> รางวัล</span><span id="srcline"></span></div>
+<div class="board" id="board"></div>
 </section>
 <section data-v="winners">
 <div class="whead"><h2>รายชื่อผู้ได้รางวัล</h2><button class="gold" id="saveX" hidden>บันทึกผล (Excel)</button><button class="btn" id="copyW">คัดลอกรายชื่อ</button></div>
@@ -160,8 +167,8 @@ td.n{text-align:right}
 </div>
 </section>
 </main>
-<div id="reveal"><div class="rv"><div class="ph"><img id="rImg" alt=""></div><div class="bd"><div class="no" id="rNo"></div><div class="reels" id="rReels" hidden></div><div class="left" id="rLeft" hidden></div><div id="rAv"></div><div class="who" id="rWho"></div><div class="id" id="rId"></div>
-<div class="acts" id="rActs"><button class="gold" id="ok">ยืนยันผู้ได้รางวัล</button><button class="btn" id="again">ไม่อยู่ จับใหม่</button></div></div></div></div>
+<div id="reveal"><div class="rv"><div class="ph"><img id="rImg" alt=""></div><div class="bd"><div class="no" id="rNo"></div><div id="rList"></div>
+<div class="acts" id="rActs"><button class="gold" id="ok">จับรางวัลถัดไป</button></div></div></div></div>
 <div id="dlg"><div><p id="dMsg"></p><div class="row" style="margin:0"><button class="gold" id="dYes">ยืนยัน</button><button class="btn" id="dNo">ยกเลิก</button></div></div></div>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
@@ -190,16 +197,16 @@ function route(){const v=(location.hash||'#draw').slice(1);const ok=['draw','win
 function render(){
 const np=nextPrize(),p=pool();
 $('sT').textContent=p.reduce((s,x)=>s+x.t,0).toLocaleString();$('sP').textContent=p.length;$('sR').textContent=S.prizes.length-S.wins.length;
-if(np){$('cImg').src=np.img||'';$('cNo').textContent='รางวัลที่ '+np.no;$('cName').textContent=np.name;$('spin').disabled=busy||!p.length;$('spin').textContent=p.length?'หมุนถัง':'ไม่มีผู้มีสิทธิ์เหลือ'}
-else{$('cImg').src='';$('cNo').textContent='';$('cName').textContent='จับครบทุกรางวัลแล้ว';$('spin').disabled=true;$('spin').textContent='จับครบแล้ว'}
-$('strip').innerHTML=[...S.wins].reverse().map(w=>`<div><b>${w.no}</b>${esc(w.name)} <span class="hint">${esc(w.id)}</span></div>`).join('');
+const g=group();
+if(g.length){const a=g[0],z=g[g.length-1];$('cImg').src=a.img||'';$('cNo').textContent=g.length>1?`รางวัลที่ ${Math.min(a.no,z.no)} ถึง ${Math.max(a.no,z.no)}`:'รางวัลที่ '+a.no;$('cName').textContent=a.name;$('cHint').textContent=g.length>1?`จับครั้งเดียวได้ ${Math.min(g.length,p.length)} คน`:'';$('spin').disabled=busy||!p.length;$('spin').textContent=p.length?'เริ่มจับ':'ไม่มีผู้มีสิทธิ์เหลือ'}
+else{$('cImg').src='';$('cNo').textContent='';$('cName').textContent='จับครบทุกรางวัลแล้ว';$('cHint').textContent='';$('spin').disabled=true;$('spin').textContent='จับครบแล้ว'}
+if(!busy)board();
 const wm=new Map(S.wins.map(w=>[w.no,w]));
 $('wgrid').innerHTML=[...S.prizes].sort((a,b)=>a.no-b.no).map(pr=>{const w=wm.get(pr.no);return`<div class="wcard${w?'':' empty'}"><div class="ph">${pr.img?`<img src="${pr.img}" alt="">`:''}<span class="tag">รางวัลที่ ${pr.no}</span></div><div class="bd"><div class="pn">${esc(pr.name)}</div><div class="wp">${w?av(w.id,48):''}<div><div class="wn">${w?esc(w.name):'รอจับรางวัล'}</div><div class="wi">${w?'รหัส '+esc(w.id)+(w.team?'  '+esc(w.team):''):'&nbsp;'}</div></div></div></div></div>`}).join('');
 $('ptab').innerHTML=S.people.map(x=>`<tr><td>${av(x.id,32)}</td><td>${esc(x.name)}</td><td>${esc(x.id)}</td><td>${esc(x.team||'')}</td><td class="n">${x.t}</td></tr>`).join('');
 $('sum').textContent=`${S.people.length} คน รวม ${S.people.reduce((s,x)=>s+x.t,0)} สิทธิ์`;$('xlsum').textContent=S.src?`${S.src.file} ข้อมูลถึง ${S.src.date} ได้ ${S.people.length} คน รวม ${S.people.reduce((s,x)=>s+x.t,0)} สิทธิ์`:'';$('srcline').textContent=S.src?`ข้อมูลยอดถึง ${S.src.date}`:'';$('picsum').textContent=Object.keys(S.photos).length?`มีรูปแล้ว ${S.people.filter(p=>S.photos[p.id]).length} จาก ${S.people.length} คน`:'ตั้งชื่อไฟล์เป็นเลขพนักงาน เช่น 10021.jpg';
 $('order').value=S.order;$('col3').value=S.col3;
 if(!$('plist').children.length)renderPL();
-balls(p);
 }
 function renderPL(){$('plist').innerHTML=S.prizes.map((p,i)=>`<div class="pi"><b>${p.no}</b><img src="${p.img||''}" alt="" id="pim${i}"><input type="text" value="${esc(p.name)}" data-i="${i}" aria-label="ชื่อรางวัลที่ ${p.no}"><label>เปลี่ยนรูป<input type="file" accept="image/*" data-i="${i}"></label></div>`).join('')}
 $('plist').addEventListener('input',e=>{const i=e.target.dataset.i;if(e.target.type==='text'){S.prizes[i].name=e.target.value;save()}});
@@ -226,76 +233,57 @@ const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(rows.length?row
 const ws2=XLSX.utils.json_to_sheet(S.people.map(p=>({'ชื่อ':p.name,'เลขพนักงาน':p.id,'ทีม':p.team||'','ยอด Net':p.net??'','สิทธิ์':p.t})));XLSX.utils.book_append_sheet(wb,ws2,'ผู้มีสิทธิ์');
 await dl(`ผลจับฉลากปีใหม่-${stamp()}.xlsx`,XLSX.write(wb,{type:'array',bookType:'xlsx'}))};
 $('saveJ').onclick=()=>dl(`จับฉลาก-สำรอง-${stamp()}.json`,JSON.stringify(S));
-$('loadJ').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.prizes||!d.people)throw 0;if(!await ask(`โหลดข้อมูลสำรอง (${d.people.length} คน, จับแล้ว ${d.wins.length} รางวัล) แทนข้อมูลปัจจุบัน?`))return;S=d;S.photos=S.photos||{};save();$('plist').innerHTML='';$('raw').value=S.raw||'';lastN=-1;render();toast('โหลดข้อมูลแล้ว')}catch(err){toast('ไฟล์นี้ไม่ใช่ข้อมูลสำรองของหน้านี้')}};
+$('loadJ').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.prizes||!d.people)throw 0;if(!await ask(`โหลดข้อมูลสำรอง (${d.people.length} คน, จับแล้ว ${d.wins.length} รางวัล) แทนข้อมูลปัจจุบัน?`))return;S=d;S.photos=S.photos||{};save();$('plist').innerHTML='';$('raw').value=S.raw||'';render();toast('โหลดข้อมูลแล้ว')}catch(err){toast('ไฟล์นี้ไม่ใช่ข้อมูลสำรองของหน้านี้')}};
 $('apply').onclick=()=>{const p=parse($('raw').value,$('col3').value);if(!p.length){toast('อ่านรายชื่อไม่ได้ ลองวางจาก Excel 3 คอลัมน์');return}const ids=new Set();for(const x of p){if(ids.has(x.id)){toast('เลขพนักงานซ้ำ: '+x.id);return}ids.add(x.id)}S.raw=$('raw').value;S.col3=$('col3').value;S.people=p;S.src=null;save();render();toast('ใช้รายชื่อ '+p.length+' คนแล้ว')};
 $('order').onchange=e=>{S.order=e.target.value;save();render()};
 $('undo').onclick=async()=>{if(!S.wins.length)return;const w=S.wins[S.wins.length-1];if(await ask(`ย้อนรางวัลที่ ${w.no} (${w.name}) ใช่ไหม`)){S.wins.pop();save();render()}};
 $('reset').onclick=async()=>{if(await ask('ล้างผลการจับทั้งหมด? รายชื่อและของรางวัลยังอยู่')){S.wins=[];save();render()}};
 $('copyW').onclick=()=>{const m=new Map(S.prizes.map(p=>[p.no,p.name]));const t='รางวัล\tของรางวัล\tชื่อ\tเลขพนักงาน\tทีม\n'+[...S.wins].sort((a,b)=>a.no-b.no).map(w=>`${w.no}\t${m.get(w.no)}\t${w.name}\t${w.id}\t${w.team||''}`).join('\n');navigator.clipboard.writeText(t).then(()=>toast('คัดลอกแล้ว วางใน Excel ได้เลย'),()=>toast('คัดลอกไม่ได้'))};
-/* drum physics */
-const cv=$('drum'),ctx=cv.getContext('2d');let W=0,R=0,B=[],ang=0,om=0,busy=false,out=null;
-const COLS=['#2f56ff','#3ec6f2','#18b886','#ffffff','#7d93d6','#9cc6ff'];
-function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=Math.min(r.width,r.height||r.width);cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);R=Math.min(r.width,r.height)*.4}
-const ro=new ResizeObserver(size);ro.observe(cv);
-let lastN=-1;
-function balls(p){const n=Math.min(140,p.reduce((s,x)=>s+x.t,0));if(n===lastN)return;lastN=n;while(B.length>n)B.pop();while(B.length<n){const a=Math.random()*6.28,d=Math.random()*.5;B.push({x:Math.cos(a)*d,y:.4+Math.random()*.4,vx:0,vy:0,c:COLS[B.length%COLS.length]})}}
-const rb=.075;
-function step(){
-ang+=om;
-for(const b of B){b.vy+=.0018;b.x+=b.vx;b.y+=b.vy;const d=Math.hypot(b.x,b.y),lim=1-rb;if(d>lim){const nx=b.x/d,ny=b.y/d;b.x=nx*lim;b.y=ny*lim;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=1.6*vn*nx;b.vy-=1.6*vn*ny}const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,wt=om*1.0;b.vx+=(wt-vt)*.35*tx;b.vy+=(wt-vt)*.35*ty}b.vx*=.995;b.vy*=.995}
-for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<2*rb&&d>0){const o=(2*rb-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx*.9;a.vy+=rv*ny*.9;b.vx-=rv*nx*.9;b.vy-=rv*ny*.9}}}
-if(out){out.t++;out.x+=out.vx;out.y+=out.vy;out.vy+=.002;if(out.y>1.32){out.y=1.32;out.vy=0;out.vx*=.9}}
-}
-function ball(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.fillStyle=c;ctx.fill();ctx.beginPath();ctx.arc(x-r*.35,y-r*.35,r*.35,0,6.29);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill()}
-function draw(){
-const w=cv.clientWidth,h=cv.clientHeight,cx=w/2,cy=h*.46;ctx.clearRect(0,0,w,h);
-ctx.fillStyle='#050b22';ctx.beginPath();ctx.moveTo(cx-R*.55,cy+R*1.38);ctx.lineTo(cx,cy);ctx.lineTo(cx+R*.55,cy+R*1.38);ctx.closePath();ctx.fill();
-ctx.fillStyle='#3ec6f2';ctx.fillRect(cx-R*.8,cy+R*1.36,R*1.6,R*.08);
-ctx.beginPath();ctx.arc(cx,cy,R,0,6.29);ctx.fillStyle='rgba(255,255,255,.06)';ctx.fill();
-for(const b of B)ball(cx+b.x*R,cy+b.y*R,rb*R,b.c);
-ctx.strokeStyle='#c3cbe2';ctx.lineWidth=Math.max(2,R*.025);
-for(let k=0;k<12;k++){const a=ang+k*Math.PI/6;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.globalAlpha=.35;ctx.stroke()}ctx.globalAlpha=1;
-ctx.lineWidth=Math.max(4,R*.05);ctx.beginPath();ctx.arc(cx,cy,R,0,6.29);ctx.stroke();
-ctx.lineWidth=Math.max(2,R*.02);ctx.beginPath();ctx.arc(cx,cy,R*.62,0,6.29);ctx.globalAlpha=.25;ctx.stroke();ctx.globalAlpha=1;
-ctx.beginPath();ctx.arc(cx,cy,R*.09,0,6.29);ctx.fillStyle='#c3cbe2';ctx.fill();
-const ha=ang*1.0;ctx.beginPath();ctx.moveTo(cx+R,cy);ctx.lineTo(cx+R*1.12,cy);ctx.lineTo(cx+R*1.12+Math.cos(ha)*R*.18,cy+Math.sin(ha)*R*.18);ctx.stroke();ball(cx+R*1.12+Math.cos(ha)*R*.18,cy+Math.sin(ha)*R*.18,R*.05,'#18b886');
-if(out)ball(cx+out.x*R,cy+out.y*R,rb*R*1.5,out.c);
-}
+/* board */
+let busy=false;const COLS=['#2f56ff','#3ec6f2','#18b886','#0f1a3c','#7d93d6','#9cc6ff'];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function loop(){step();draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function group(){const n=nextPrize();if(!n)return[];const done=new Set(S.wins.map(w=>w.no));const l=[...S.prizes].sort((a,b)=>S.order==='desc'?b.no-a.no:a.no-b.no).filter(p=>!done.has(p.no));const g=[];for(const p of l){if(p.name.trim()!==n.name.trim())break;g.push(p)}return g.sort((a,b)=>a.no-b.no)}
+const TL=new Map();
+function board(){const wm=new Map(S.wins.map(w=>[w.id,w.no]));const all=[...S.people].sort((a,b)=>(wm.has(a.id)-wm.has(b.id))||b.t-a.t||String(a.id).localeCompare(String(b.id)));
+const n=all.length,bd=$('board');bd.style.setProperty('--tw',n<=12?'230px':n<=30?'190px':n<=80?'160px':'130px');bd.style.setProperty('--tf',n<=12?'24px':n<=30?'19px':n<=80?'16px':'14px');
+bd.innerHTML=all.map(x=>`<div class="tile${wm.has(x.id)?' done':''}" data-id="${esc(x.id)}">${wm.has(x.id)?`<span class="tg">รางวัลที่ ${wm.get(x.id)}</span>`:''}<div class="n">${esc(x.name)}</div><div class="s"><span>${esc(x.team||x.id)}</span><b>${x.t} สิทธิ์</b></div></div>`).join('');
+TL.clear();for(const el of bd.children)TL.set(el.dataset.id,el)}
+function pickFrom(p){const tot=p.reduce((s,x)=>s+x.t,0);if(!tot)return null;const r=new Uint32Array(1);crypto.getRandomValues(r);let k=r[0]%tot;for(const x of p){if(k<x.t)return x;k-=x.t}}
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+async function chase(cands,win){chase.n=chase.n||0;
+const el=id=>TL.get(String(id));let cur=null;const on=x=>{if(cur)cur.classList.remove('on');cur=el(x.id);if(cur){cur.classList.add('on');cur.scrollIntoView({block:'nearest'})}};
+if(RM||cands.length<2){if(cur)cur.classList.remove('on');return}
+let alive=[...cands];const rnd=()=>alive[(Math.random()*alive.length)|0];
+const fast=chase.n++>0;let t0=performance.now();while(performance.now()-t0<(fast?900:2000)){on(rnd());await wait(70)}
+const keep=Math.max(2,Math.min(4,Math.ceil(cands.length/4)));const losers=shuf(alive.filter(x=>x.id!==win.id));const drop=losers.slice(0,Math.max(0,alive.length-keep));
+const per=Math.max(30,Math.min(fast?120:260,(fast?1200:2600)/Math.max(1,drop.length)));
+for(const d of drop){el(d.id)?.classList.add('out');alive=alive.filter(x=>x!==d);on(rnd());await wait(per)}
+let gap=fast?150:180;const hops=(fast?4:6)+((Math.random()*(fast?3:4))|0);for(let i=0;i<hops;i++){let x;do{x=rnd()}while(alive.length>1&&el(x.id)===cur);on(x);await wait(gap);gap*=1.22}
+if(cur&&cur!==el(win.id)){on(win);await wait(gap)}else on(win);
+cur.classList.remove('on');cur.classList.add('win');await wait(900)}
+let G=null;
+async function drawSlot(i){const g=G;const taken=new Set(g.res.filter((r,k)=>r&&k!==i).map(r=>r.id));const p=pool().filter(x=>!taken.has(x.id)&&!g.skip.has(x.id));const w=pickFrom(p);g.res[i]=w;
+for(const [id,e] of TL){e.classList.remove('on','out','win');if(taken.has(id))e.classList.add('win')}
+if(w)await chase(p,w);if(w)TL.get(String(w.id))?.classList.add('win')}
 async function spin(){
-if(busy)return;const np=nextPrize();if(!np||!pool().length)return;busy=true;render();out=null;
-const dur=RM?300:3600,t0=performance.now();
-await new Promise(r=>{(function f(){const t=(performance.now()-t0)/dur;om=t<1?.09*Math.sin(Math.min(1,t)*Math.PI)+.02:0;if(t<1)requestAnimationFrame(f);else r()})()});
-om=0;const win=pick();
-out={x:.15,y:.85,vx:.012,vy:-.004,c:'#18b886',t:0};
-await wait(RM?0:900);
-showReveal(np,win);
-}
-async function showReveal(np,win){
-$('rImg').src=np.img||'';$('rNo').textContent='รางวัลที่ '+np.no+'  '+np.name;$('rWho').textContent='';$('rId').textContent='';$('rAv').innerHTML='';$('rActs').style.visibility='hidden';$('reveal').classList.add('show');
-const p=pool(),id=String(win.id),L=id.length;
-$('rReels').innerHTML=[...id].map(()=>'<span class="reel">0</span>').join('');$('rLeft').textContent=`ผู้มีสิทธิ์ในถัง ${p.length} คน`;$('rReels').hidden=false;$('rLeft').hidden=false;$('rReels').classList.remove('done');
-const reels=[...$('rReels').children],chars=k=>{const s=new Set(p.map(x=>String(x.id)[k]).filter(Boolean));return s.size?[...s]:['0']};
-if(!RM){for(let k=0;k<L;k++){const last=k===L-1,dur=last?3200:900+k*250,t0=performance.now();let gap=55;
- reels[k].classList.add('hot');
- while(performance.now()-t0<dur){for(let j=k;j<L;j++){const c=chars(j);reels[j].textContent=c[(Math.random()*c.length)|0]}await wait(gap);if(last&&performance.now()-t0>dur*.45)gap*=1.12}
- reels[k].textContent=id[k];reels[k].classList.remove('hot');reels[k].classList.add('fix');
- const pre=id.slice(0,k+1),m=p.filter(x=>String(x.id).startsWith(pre)).length;
- $('rLeft').textContent=(last||m<2)?'':`รหัสขึ้นต้นด้วย ${pre} เหลือ ${m} คน`;await wait(last?200:700)}}
-else reels.forEach((r,k)=>{r.textContent=id[k];r.classList.add('fix')});
-$('rReels').classList.add('done');$('rLeft').hidden=true;
-$('rWho').textContent=win.name;$('rId').textContent=win.team||'';$('rAv').innerHTML=av(win.id,120);$('rActs').style.visibility='visible';$('ok').focus();
-$('ok').onclick=()=>{S.wins.push({no:np.no,name:win.name,id:win.id,team:win.team||'',at:Date.now()});save();$('reveal').classList.remove('show');busy=false;out=null;render();confetti();if(!nextPrize())setTimeout(()=>toast('จับครบทุกรางวัลแล้ว'),1500)};
-$('again').onclick=async()=>{if(!await ask(`ข้าม ${win.name} แล้วจับรางวัลที่ ${np.no} ใหม่ใช่ไหม (${win.name} ยังอยู่ในถัง)`))return;$('reveal').classList.remove('show');busy=false;out=null;render();spin()};
-}
+if(busy)return;const g=group();if(!g.length||!pool().length)return;busy=true;render();chase.n=0;
+G={prizes:g.slice(0,pool().length),res:[],skip:new Set()};
+for(let i=0;i<G.prizes.length;i++){await drawSlot(i);await wait(400)}
+showReveal()}
+function showReveal(){const g=G,a=g.prizes[0];$('rImg').src=a.img||'';$('rNo').textContent=g.prizes.length>1?`รางวัลที่ ${a.no} ถึง ${g.prizes[g.prizes.length-1].no}  ${a.name}`:`รางวัลที่ ${a.no}  ${a.name}`;
+const one=g.prizes.length===1;$('rList').className='rl'+(one?' one':'');
+$('rList').innerHTML=g.prizes.map((p,i)=>{const w=g.res[i];return`<div class="rw">${one?'':`<span class="k">รางวัลที่ ${p.no}</span>`}${w?av(w.id,one?120:52):''}<div><div class="nm">${w?esc(w.name):'ไม่มีผู้มีสิทธิ์'}</div><div class="tm">${w?esc(w.team||('รหัส '+w.id)):''}</div></div>${w?`<button class="btn x" data-i="${i}">ไม่อยู่ จับใหม่</button>`:''}</div>`}).join('');
+const d=new Set(S.wins.map(w=>w.no));g.prizes.forEach(p=>d.add(p.no));$('ok').textContent=S.prizes.every(x=>d.has(x.no))?'จบการจับรางวัล':'จับรางวัลถัดไป';
+$('reveal').classList.add('show');$('ok').focus();if(!RM)confetti()}
+$('rList').onclick=async e=>{const b=e.target.closest('button.x');if(!b)return;const i=+b.dataset.i,w=G.res[i];if(!await ask(`${w.name} ไม่อยู่ จับรางวัลที่ ${G.prizes[i].no} ใหม่ใช่ไหม (${w.name} ยังมีสิทธิ์ลุ้นรางวัลถัดไป)`))return;G.skip.add(w.id);$('reveal').classList.remove('show');await drawSlot(i);await wait(300);showReveal()};
+$('ok').onclick=()=>{G.prizes.forEach((p,i)=>{const w=G.res[i];if(w)S.wins.push({no:p.no,name:w.name,id:w.id,team:w.team||'',at:Date.now()})});save();G=null;$('reveal').classList.remove('show');busy=false;render();if(!nextPrize())setTimeout(()=>toast('จับครบทุกรางวัลแล้ว'),800)};
 $('spin').onclick=spin;
-addEventListener('keydown',e=>{if(e.code==='Space'&&location.hash!=='#setup'&&!$('reveal').classList.contains('show')&&!$('dlg').classList.contains('show')&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'){e.preventDefault();if((location.hash||'#draw')==='#draw')spin()}});
+addEventListener('keydown',e=>{if(e.code==='Space'&&(location.hash||'#draw')==='#draw'&&!busy&&!$('dlg').classList.contains('show')&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();spin()}});
 /* confetti */
 const fx=$('fx'),fc=fx.getContext('2d');
 function confetti(){if(RM)return;fx.width=innerWidth;fx.height=innerHeight;const ps=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,r:Math.random()*6.28,c:COLS[(Math.random()*COLS.length)|0]}));let n=0;(function f(){fc.clearRect(0,0,fx.width,fx.height);for(const p of ps){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=.2;fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-5,-3,10,6);fc.restore()}if(++n<150)requestAnimationFrame(f);else fc.clearRect(0,0,fx.width,fx.height)})()}
-load();$('raw').value=S.raw||'';addEventListener('hashchange',route);route();size();
+load();$('raw').value=S.raw||'';addEventListener('hashchange',route);route();
 }
 </script>
 </body>
