@@ -1827,18 +1827,21 @@ function reboundInto(box, R){
   // line, dots and other boxes. Among the free spots the one with the shortest arrow that crosses the fewest things
   // wins. Deepest rounds go first; at most 6 boxes, and a round with no free spot gets none (the table has every round)
   const segHits = (ax, ay, bx, by) => P1.filter(o => { for (let t = 0.12; t < 0.88; t += 0.04){ const X = ax + (bx - ax) * t, Y = ay + (by - ay) * t; if (X > o.x0 && X < o.x1 && Y > o.y0 && Y < o.y1) return true; } return false; }).length;
-  const boxed = new Set();
+  const boxed = new Set(), BXR = [];
   const blk = [...bxUse].sort((a, b) => !!b.now - !!a.now || a.dd - b.dd).map(e => { if (boxed.size >= 6) return ''; const bh = e.now ? 74 : BH, px = x(A(e)), py = y1(cum[A(e)]);
     const at = (cx, y0) => { const X = Math.min(Math.max(cx - BW / 2, padL + 4), W - padR - BW - 4), Y = Math.min(Math.max(y0, padT), H1 - padB - 2 - bh); return {x0: X, x1: X + BW, y0: Y, y1: Y + bh}; };
     const c = []; for (let k = 0; k < 16; k++) for (const dx of [0, -BW / 2 - 24, BW / 2 + 24]) c.push(at(px + dx, py + 22 + k * 14), at(px + dx, py - bh - 22 - k * 14));
     for (let k = 0; k < 10; k++) c.push(at(px + BW / 2 + 30 + k * 16, py - bh / 2), at(px - BW / 2 - 30 - k * 16, py - bh / 2));
     const end = q => [Math.min(Math.max(px, q.x0), q.x1), Math.min(Math.max(py, q.y0), q.y1)];
     const score = q => { const [ax, ay] = end(q); return Math.hypot(px - ax, py - ay) + 400 * segHits(ax, ay, px, py); };
-    const free = c.filter(q => !hit(q));
+    // an arrow must not run through a box already placed, and a new box must not sit on an earlier arrow
+    const cross = q => { const [ax, ay] = end(q); return BXR.some(o => { for (let t = 0.05; t < 0.95; t += 0.03){ const X = ax + (px - ax) * t, Y = ay + (py - ay) * t; if (X > o.x0 - 3 && X < o.x1 + 3 && Y > o.y0 - 3 && Y < o.y1 + 3) return true; } return false; }); };
+    let free = c.filter(q => !hit(q)); const clean = free.filter(q => !cross(q)); if (clean.length) free = clean;
     const nHit = q => P1.filter(o => q.x0 < o.x1 && q.x1 > o.x0 && q.y0 < o.y1 && q.y1 > o.y0).length;
     if (!free.length && e.now) free.push(c.reduce((a, q) => nHit(q) < nHit(a) ? q : a));   // the latest round always gets its box
     if (!free.length) return '';
-    const b = free.reduce((a, q) => score(q) < score(a) ? q : a); P1.push(b); boxed.add(e);
+    const b = free.reduce((a, q) => score(q) < score(a) ? q : a); P1.push(b); BXR.push(b); boxed.add(e);
+    { const [ax, ay] = end(b); for (let t = 0; t <= 1; t += 0.05){ const X = ax + (px - ax) * t, Y = ay + (py - ay) * t; P1.push({x0: X - 2, x1: X + 2, y0: Y - 2, y1: Y + 2}); } }
     const X = b.x0, Y = b.y0, c2 = X + BW - 10;
     const [ax, ay] = end(b), L = Math.hypot(px - ax, py - ay) || 1, ux = (px - ax) / L, uy = (py - ay) / L;
     const tx = px - ux * 8, ty = py - uy * 8, hx = tx - ux * 9, hy = ty - uy * 9;   // arrow stops just short of the dot
