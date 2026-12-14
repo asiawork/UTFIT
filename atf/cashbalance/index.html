@@ -52,7 +52,8 @@
   .op .sum { background: #fff; border: 1px solid #c9d0de; padding: 12px 16px; box-sizing: border-box; }
   .op .sum .t { font-size: 14.5px; color: var(--muted); }
   .op .sum .v { font: 700 38px var(--font-head); color: var(--pos); margin-top: 8px; }
-  .op .leg { display: flex; gap: 26px; justify-content: center; font-size: 14px; }
+  .op .leg { display: flex; flex-wrap: wrap; gap: 6px 26px; justify-content: center; font-size: 14px; }
+  .op .leg span { white-space: nowrap; }
   .op .leg i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
   .op .op-foot { font-size: 12px; color: var(--muted); line-height: 1.55; }
 
@@ -179,7 +180,7 @@
     <p class="dlnote"><span id="dlMsg"></span></p>
     <div class="op1row">
       <aside class="fundrow" id="fundSide">
-        <div class="fundhead"><b>เพิ่มเส้นกองทุน</b><span class="fundnote">เลือกได้สูงสุด 5 กอง</span></div>
+        <div class="fundhead"><b>เพิ่มเส้นกองทุน</b><span class="fundnote">คิดแบบแบ่งเงินสัดส่วนเดียวกับ FIXEDSP เลือกได้สูงสุด 5 กอง</span></div>
         <div class="fundsel" id="fundChips"></div>
         <p class="fundmsg" id="fundMsg"></p>
         <input type="search" id="fundQ" placeholder="ค้นหาชื่อกองทุน">
@@ -375,6 +376,7 @@ function drawBars(cv, c, o = {}) {
   g.strokeStyle = "#c9ced8"; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(W - R, Y(0)); g.stroke();
 }
 /* กราฟเส้น: ผลตอบแทนสะสม (%) 3 เส้น ตลอด 1 ปี */
+const chunk = (a, n) => a.reduce((r, x, i) => (i % n ? r[r.length - 1].push(x) : r.push([x]), r), []);
 const LINES = [["fx", "#3478f6", 2.2, "FIXEDSP"], ["cash", "#9aa3b2", 2.2, "Cash Balance"], ["mix", "#0f1a3c", 3, null]];
 function drawLine(cv, c, o = {}) {
   const W = o.w || 620, H = o.h || 300, dpr = o.dpr || 2, pts = c.line;
@@ -442,7 +444,7 @@ const say = (t, bad) => { const el = $("dlMsg"); el.textContent = t || ""; el.cl
 async function cashSlidePptx(c, kind) {
   if (!window.PptxGenJS) await loadScript(PPTX_URL);
   const t = T(c), NAVY = "0F1A3C", MUTE = "6B7280", GREEN = "0F8A4B", I = (v) => v / 96;
-  const fl = fundExtra(c).map(e => [e.col.slice(1).toUpperCase(), e.name]), gap = fl.length > 2 ? "    " : "      ";
+  const fl = fundExtra(c).map(e => [e.col.slice(1).toUpperCase(), e.name]), gap = "      ";
   const HB = "BLS Bold", TX = "BLS Text", TB = "BLS Text Bold";
   const pptx = new PptxGenJS(); pptx.layout = "LAYOUT_WIDE";
   const s = pptx.addSlide();
@@ -458,8 +460,9 @@ async function cashSlidePptx(c, kind) {
   s.addText(t.sub, { x: I(43), y: I(LAY.subY), w: I(1194), h: I(28), fontFace: TX, fontSize: 13, color: "1F2937", margin: 0 });
   if (kind === "a") {
     const L = LAY.a;
-    sec(t.lineT, L.sec); chart(drawLine, L.chart);
-    legend([["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName], ...fl], L.chart.x, L.legY, L.chart.w);
+    const rows = [[["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName]], ...chunk(fl, 3)], h = L.chart.h - 22 * (rows.length - 1);
+    sec(t.lineT, L.sec); chart(drawLine, { ...L.chart, h });
+    rows.forEach((r, i) => legend(r, L.chart.x, L.chart.y + h + 10 + 22 * i, L.chart.w));
   } else {
     const L = LAY.b;
     sec("การจัดสรรเงิน", L.left);
@@ -648,9 +651,9 @@ async function onePagePptx(c) {
       { text: txt + (i < items.length - 1 ? gap : ""), options: green ? { color: GREEN, fontFace: TB } : {} }]),
     { x: I(X0), y: I(y), w: I(W), h: I(20), fontFace: TX, fontSize: 9.5, color: INK, align: "center", margin: 0 });
   // กราฟเส้น %
-  sec(t.lineT, 124); chart(drawLine, 164, 300);
-  if (fl.length > 2) { legend([["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName]], 468); legend(fl, 486); }
-  else legend([["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName], ...fl], 470);
+  const rows = [[["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName]], ...chunk(fl, 2)], lh = 300 - 17 * (rows.length - 1);
+  sec(t.lineT, 124); chart(drawLine, 164, lh);
+  rows.forEach((r, i) => legend(r, 170 + lh + 17 * i));
   // การจัดสรรเงิน + ผลตอบแทนส่วนเพิ่ม
   sec("การจัดสรรเงิน", 510);
   const pie = document.createElement("canvas"); drawPie(pie, c.w, 400);
@@ -722,9 +725,10 @@ function fundExtra(c) {                  // ผลตอบแทนสะสม
   if (!c.past) return [];
   return FSEL.filter(f => f.d).map(f => {
     let j = 0; const at = (iso) => { while (j + 1 < f.d.length && f.d[j + 1] <= iso) j++; return f.d[j] <= iso ? f.v[j] : null; };
-    const base = at(c.line[0].d); if (base == null) return { name: f.name, col: f.col, vals: c.line.map(() => null) };
+    const name = `Cash Balance ${100 - c.wp}% ${f.name} ${c.wp}%`;   // แบ่งเงินสัดส่วนเดียวกับ FIXEDSP
+    const base = at(c.line[0].d); if (base == null) return { name, col: f.col, vals: c.line.map(() => null) };
     const last = f.d.at(-1);
-    return { name: f.name, col: f.col, vals: c.line.map(p => p.d > last ? null : (at(p.d) / base - 1) * 100) };
+    return { name, col: f.col, vals: c.line.map(p => p.d > last ? null : (1 - c.w) * p.cash + c.w * (at(p.d) / base - 1) * 100) };
   });
 }
 function renderFunds() {
@@ -766,10 +770,11 @@ function render() {
   const head = (title) => `<div class="op-top"><h3>${title}</h3></div><p class="sub" style="left:43px;top:${LAY.subY}px">${t.sub}</p>`;
   const foot = `<div class="op-foot" style="left:43px;top:${LAY.noteY}px;width:1194px">${t.notes.join("<br>")}</div>`;
   const A = LAY.a, B = LAY.b, ext = fundExtra(c);
+  const lrows = [[["#3478f6", "FIXEDSP"], ["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName]], ...chunk(ext.map(e => [e.col, e.name]), 3)], lh = A.chart.h - 24 * (lrows.length - 1);
   $("op1").innerHTML = head(t.title) + `
     <p class="sec" style="${box(A.sec)}">${t.lineT}</p>
     <canvas id="opline" style="left:${A.chart.x}px;top:${A.chart.y}px"></canvas>` +
-    leg([["#3478f6", "FIXEDSP"], ["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName], ...ext.map(e => [e.col, e.name])], A.chart.x, A.legY, A.chart.w) + foot;
+    lrows.map((r, i) => leg(r, A.chart.x, A.chart.y + lh + 10 + 24 * i, A.chart.w)).join("") + foot;
   $("op2").innerHTML = head(t.title2) + `
     <p class="sec" style="${box(B.left)}">การจัดสรรเงิน</p>
     <canvas id="oppie" style="left:${B.left.x}px;top:${B.pie.y}px"></canvas>
@@ -781,7 +786,7 @@ function render() {
     <p class="sec" style="${box(B.bar)}">${t.barT}</p>
     <canvas id="opbar" style="left:${B.chart.x}px;top:${B.chart.y}px"></canvas>` +
     leg([["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่ม", true]], B.chart.x, B.legY, B.chart.w) + foot;
-  drawLine($("opline"), c, { w: A.chart.w, h: A.chart.h, extra: ext });
+  drawLine($("opline"), c, { w: A.chart.w, h: lh, extra: ext });
   drawPie($("oppie"), c.w); $("oppie").style.width = $("oppie").style.height = B.pie.s + "px";
   drawBars($("opbar"), c, { w: B.chart.w, h: B.chart.h });
   document.querySelectorAll(".op-wrap").forEach(wrap => {
