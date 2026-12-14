@@ -338,11 +338,11 @@ let G=null;
 async function drawAll(){const g=G,n=g.prizes.length,slow=g.prizes.some(p=>p.no<=3);
 const taken=new Set();for(let i=0;i<n;i++){const p=pool().filter(x=>!taken.has(x.id));const w=pickFrom(p);g.res[i]=w;if(w)taken.add(w.id)}
 const lbl=n>1?`รางวัลที่ ${g.prizes[0].no} - ${g.prizes[n-1].no}`:`รางวัลที่ ${g.prizes[0].no}`;
-$('msg').textContent=`${lbl}  ลูกบอลในตู้ ${B.filter(b=>!b.out).length} ลูก`;
+$('msg').textContent=`ลุ้น${lbl}`;
 const ramp=async(to,ms)=>{const a=om,t0=performance.now();while(performance.now()-t0<ms){om=a+(to-a)*(performance.now()-t0)/ms;await wait(16)}om=to};
 if(RM){om=.01}else{shk=0;await ramp(.12,slow?900:500);shk=slow?5:3;await wait(slow?1800:900);shk=0;await ramp(.02,slow?1200:450);
 if(slow){const d=B.filter(x=>!x.out&&!taken.has(x.p.id));for(const x of d.sort(()=>Math.random()-.5).slice(0,2)){$('msg').textContent='เกือบแล้ว...';x.out={ph:'t',t:0};await wait(950)}}om=.01}
-$('msg').textContent=`${lbl}  กำลังหล่น...`;
+$('msg').textContent=`ลุ้น${lbl}`;
 const balls=[];for(let i=0;i<n;i++){const w=g.res[i];if(!w)continue;let b=B.find(x=>!x.out&&x.p.id===w.id);if(!b){b=B.find(x=>!x.out);b.p=w}b.out={ph:0,slot:i,n,slow,f:0};b.vx=b.vy=0;balls.push(b);await wait(RM?0:slow?900:200)}
 await new Promise(r=>{(function f(){if(balls.every(b=>b.out.ph>=2))r();else requestAnimationFrame(f)})()});
 for(const x of B)if(!x.out&&taken.has(x.p.id))x.out={ph:3,hide:true,f:1};B.splice(0,B.length,...B.filter(x=>!(x.out&&x.out.hide)));
