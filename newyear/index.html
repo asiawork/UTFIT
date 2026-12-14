@@ -53,7 +53,7 @@ section[data-v]{display:none}section[data-v].show{display:block}
 #reveal{position:fixed;inset:0;background:rgba(5,11,34,.8);display:none;place-items:center;padding:16px;z-index:5}
 #reveal.show{display:grid}
 .rv{background:var(--card);border-radius:28px;max-width:640px;max-height:92vh;overflow:auto;width:100%;overflow:hidden;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.rv .ph{aspect-ratio:16/7;background:var(--line)}
+.rv .ph{aspect-ratio:16/7;background:#fff}
 .rv .ph img{width:100%;height:100%;object-fit:contain}
 .rv .bd{padding:20px 24px 24px}
 .rv .no{font:700 16px var(--body);color:var(--acc)}
@@ -146,10 +146,10 @@ td.n{text-align:right}
 <div class="panel">
 <h2>รายชื่อผู้มีสิทธิ์</h2>
 <div class="imp"><b>ดึงจากไฟล์ Tableau (IC view: AUM vs Target)</b>
-<div class="note">ใช้ Marketing ID กับ Net(deposit-withdrawal) ตามช่วง Ref. Date ที่ export (15 ถึง 25 ธ.ค.) ทุก 10 ล้านบาทได้ 1 สิทธิ์ ยอดติดลบหรือไม่ถึง 10 ล้านไม่ได้สิทธิ์</div>
+<div class="note">ใช้ Marketing ID กับ Net(deposit-withdrawal) ตามช่วง Ref. Date ที่ export (15 ถึง 25 ธ.ค.) ทุก 10 ล้านบาทได้ 1 สิทธิ์ ยอดติดลบหรือไม่ถึง 10 ล้านไม่ได้สิทธิ์ ถ้าเพิ่มคอลัมน์ ชื่อเล่น และ ชื่อจริง ใน Sheet 1 ผลจะขึ้นชื่อด้วย</div>
 <div class="row"><label class="gold" style="display:flex;align-items:center;border-radius:12px;padding:0 18px;min-height:44px;cursor:pointer;font-weight:600">อัปโหลดไฟล์ .xlsx<input type="file" id="xl" accept=".xlsx,.xls,.csv" hidden></label><span class="note" id="xlsum"></span></div></div>
 <div class="row"><span id="sum" class="note"></span></div>
-<div class="scroll"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ทีม</th><th style="text-align:right">สิทธิ์</th></tr></thead><tbody id="ptab"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>รหัส</th><th>ชื่อเล่น</th><th>ชื่อจริง</th><th>ทีม</th><th style="text-align:right">สิทธิ์</th></tr></thead><tbody id="ptab"></tbody></table></div>
 </div>
 <div class="panel">
 <h2>ของรางวัล</h2>
@@ -182,7 +182,7 @@ function parse(txt){return txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).m
 const num=v=>v==null||String(v).trim()===''?null:(+String(v).replace(/[^\d.-]/g,'')||0);const sales=num(a[2]),tk=num(a[3]);const t=tk!=null?Math.max(0,Math.floor(tk)):sales!=null?Math.max(0,Math.floor(sales/1e7)):null;
 return{id:a[0],name:a[1]||'',t,net:sales}}).filter(x=>x.id&&!/^เลข/.test(x.id))}
 const disp=x=>x?String(x.id):'';
-const sub=x=>[x.name,x.team].filter(Boolean).join('  ');
+const sub=x=>[x.nick,x.name,x.team].filter(Boolean).join('  ');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
 function ask(m){return new Promise(r=>{$('dMsg').textContent=m;$('dlg').classList.add('show');$('dYes').onclick=()=>{$('dlg').classList.remove('show');r(true)};$('dNo').onclick=()=>{$('dlg').classList.remove('show');r(false)}})}
 const won=()=>new Set(S.wins.map(w=>w.id));
@@ -200,7 +200,7 @@ else{$('cImg').src='';$('cNo').textContent='';$('cName').textContent='จับ�
 if(!busy){fill();$('tray').innerHTML=''}
 const wm=new Map(S.wins.map(w=>[w.no,w]));
 $('wgrid').innerHTML=[...S.prizes].sort((a,b)=>a.no-b.no).map(pr=>{const w=wm.get(pr.no);return`<div class="wcard${w?'':' empty'}"><div class="ph">${pr.img?`<img src="${pr.img}" alt="">`:''}<span class="tag">รางวัลที่ ${pr.no}</span></div><div class="bd"><div class="pn">${esc(pr.name)}</div><div class="wn">${w?esc(disp(w)):'รอจับรางวัล'}</div><div class="wi">${w?esc(sub(w)):'&nbsp;'}</div></div></div>`}).join('');
-$('ptab').innerHTML=S.people.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td>${esc(x.name||'')}</td><td>${esc(x.team||'')}</td><td class="n">${x.t}</td></tr>`).join('');
+$('ptab').innerHTML=S.people.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td>${esc(x.nick||'')}</td><td>${esc(x.name||'')}</td><td>${esc(x.team||'')}</td><td class="n">${x.t}</td></tr>`).join('');
 $('sum').textContent=`${S.people.length} คน รวม ${S.people.reduce((s,x)=>s+x.t,0)} สิทธิ์`;$('xlsum').textContent=S.src&&S.src.sample?'ตอนนี้เป็นข้อมูลตัวอย่าง':S.src?`${S.src.file} ข้อมูลถึง ${S.src.date} ได้ ${S.people.length} คน รวม ${S.people.reduce((s,x)=>s+x.t,0)} สิทธิ์`:'';$('srcline').textContent=S.src&&S.src.sample?'ข้อมูลตัวอย่าง':S.src?`ข้อมูลยอดถึง ${S.src.date}`:'';
 $('order').value=S.order;
 if(!$('plist').children.length)renderPL();
@@ -216,23 +216,23 @@ for(const n of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{def
 if(!rows){$('xlsum').textContent='ไม่พบคอลัมน์ Marketing ID และ Net(deposit-withdrawal)';return}
 const nk=Object.keys(rows[0]).find(k=>/^Net\(deposit/i.test(k));const dm=new Map((S.dir||[]).map(d=>[d.id,d]));
 const ids=new Set();const ppl=[];let dates=new Set();
-for(const r of rows){const id=String(r['Marketing ID']).trim();if(!id||ids.has(id))continue;ids.add(id);const n=tick(r[nk]);if(r['Day of Max Ref Date'])dates.add(String(r['Day of Max Ref Date']));if(n>0)ppl.push({id,name:dm.get(id)?.name||'',team:String(r['Team Name']||''),dept:String(r['Department']||''),net:+r[nk]||0,t:n})}
+for(const r of rows){const id=String(r['Marketing ID']).trim();if(!id||ids.has(id))continue;ids.add(id);const n=tick(r[nk]);if(r['Day of Max Ref Date'])dates.add(String(r['Day of Max Ref Date']));const col=re=>{const k=Object.keys(r).find(k=>re.test(String(k).trim()));return k?String(r[k]).trim():''};if(n>0)ppl.push({id,nick:col(/^ชื่อเล่น$/i)||col(/^nick/i),name:col(/^ชื่อจริง/)||col(/^ชื่อ(-| )?นามสกุล/)||col(/^ชื่อ$/)||dm.get(id)?.name||'',team:String(r['Team Name']||''),dept:String(r['Department']||''),net:+r[nk]||0,t:n})}
 ppl.sort((a,b)=>b.t-a.t);const wasSample=!!(S.src&&S.src.sample);if(wasSample)S.wins=[];S.people=ppl;fill.sig=null;S.src={file:f.name,date:[...dates].join(', '),rows:rows.length,at:Date.now()};save();render();
 toast(`ดึง ${ppl.length} คนที่มีสิทธิ์ จาก ${rows.length} รหัส${wasSample?' ล้างข้อมูลตัวอย่างแล้ว':''}`)}catch(err){$('xlsum').textContent='อ่านไฟล์ไม่ได้: '+err.message}e.target.value=''};
 let DL=null;const INART=!!(window.claude&&window.claude.use);$('saveX').hidden=INART;$('bk').hidden=INART;if(INART)(async()=>{try{DL=await window.claude.use('downloads')}catch(e){}if(DL){$('saveX').hidden=false;$('bk').hidden=false}})();
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`};
 async function dl(filename,data){if(!DL){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return}try{await DL.save({filename,data});toast('บันทึกแล้ว')}catch(e){toast(e&&e.code==='declined'?'ยกเลิกการบันทึก':'บันทึกไม่ได้ ('+(e&&e.code||'error')+')')}}
 $('saveX').onclick=async()=>{try{await loadXLSX()}catch(e){toast('โหลดตัวสร้าง Excel ไม่ได้');return}const m=new Map(S.prizes.map(p=>[p.no,p.name]));const pm=new Map(S.people.map(p=>[p.id,p]));
-const rows=[...S.wins].sort((a,b)=>a.no-b.no).map(w=>({'รางวัลที่':w.no,'ของรางวัล':m.get(w.no),'เลขพนักงาน':w.id,'ชื่อ':w.name||'','ทีม':w.team||'','สิทธิ์':pm.get(w.id)?.t??'','เวลาที่จับ':w.at?new Date(w.at).toLocaleString('th-TH'):''}));
-const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{'รางวัลที่':'','ของรางวัล':'ยังไม่มีผล'}]);ws['!cols']=[{wch:9},{wch:34},{wch:12},{wch:26},{wch:20},{wch:8},{wch:20}];XLSX.utils.book_append_sheet(wb,ws,'ผู้ได้รางวัล');
-const ws2=XLSX.utils.json_to_sheet(S.people.map(p=>({'ชื่อ':p.name||'','เลขพนักงาน':p.id,'ทีม':p.team||'','ยอด Net':p.net??'','สิทธิ์':p.t})));XLSX.utils.book_append_sheet(wb,ws2,'ผู้มีสิทธิ์');
+const rows=[...S.wins].sort((a,b)=>a.no-b.no).map(w=>({'รางวัลที่':w.no,'ของรางวัล':m.get(w.no),'เลขพนักงาน':w.id,'ชื่อเล่น':w.nick||'','ชื่อจริง':w.name||'','ทีม':w.team||'','สิทธิ์':pm.get(w.id)?.t??'','เวลาที่จับ':w.at?new Date(w.at).toLocaleString('th-TH'):''}));
+const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{'รางวัลที่':'','ของรางวัล':'ยังไม่มีผล'}]);ws['!cols']=[{wch:9},{wch:34},{wch:12},{wch:12},{wch:26},{wch:20},{wch:8},{wch:20}];XLSX.utils.book_append_sheet(wb,ws,'ผู้ได้รางวัล');
+const ws2=XLSX.utils.json_to_sheet(S.people.map(p=>({'ชื่อเล่น':p.nick||'','ชื่อจริง':p.name||'','เลขพนักงาน':p.id,'ทีม':p.team||'','ยอด Net':p.net??'','สิทธิ์':p.t})));XLSX.utils.book_append_sheet(wb,ws2,'ผู้มีสิทธิ์');
 await dl(`ผลจับฉลากปีใหม่-${stamp()}.xlsx`,XLSX.write(wb,{type:'array',bookType:'xlsx'}))};
 $('saveJ').onclick=()=>dl(`จับฉลาก-สำรอง-${stamp()}.json`,JSON.stringify(S));
 $('loadJ').onchange=async e=>{fill.sig=null;const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.prizes||!d.people)throw 0;if(!await ask(`โหลดข้อมูลสำรอง (${d.people.length} คน, จับแล้ว ${d.wins.length} รางวัล) แทนข้อมูลปัจจุบัน?`))return;S=d;S.dir=S.dir||[];save();$('plist').innerHTML='';render();toast('โหลดข้อมูลแล้ว')}catch(err){toast('ไฟล์นี้ไม่ใช่ข้อมูลสำรองของหน้านี้')}};
 $('order').onchange=e=>{S.order=e.target.value;save();render()};
 $('undo').onclick=async()=>{if(!S.wins.length)return;const w=S.wins[S.wins.length-1];if(await ask(`ย้อนรางวัลที่ ${w.no} (${disp(w)}) ใช่ไหม`)){S.wins.pop();save();render()}};
 $('reset').onclick=async()=>{if(await ask('ล้างผลการจับทั้งหมด? รายชื่อและของรางวัลยังอยู่')){S.wins=[];save();render()}};
-$('copyW').onclick=()=>{const m=new Map(S.prizes.map(p=>[p.no,p.name]));const t='รางวัล\tของรางวัล\tเลขพนักงาน\tชื่อ\tทีม\n'+[...S.wins].sort((a,b)=>a.no-b.no).map(w=>`${w.no}\t${m.get(w.no)}\t${w.id}\t${w.name||''}\t${w.team||''}`).join('\n');navigator.clipboard.writeText(t).then(()=>toast('คัดลอกแล้ว วางใน Excel ได้เลย'),()=>toast('คัดลอกไม่ได้'))};
+$('copyW').onclick=()=>{const m=new Map(S.prizes.map(p=>[p.no,p.name]));const t='รางวัล\tของรางวัล\tเลขพนักงาน\tชื่อเล่น\tชื่อจริง\tทีม\n'+[...S.wins].sort((a,b)=>a.no-b.no).map(w=>`${w.no}\t${m.get(w.no)}\t${w.id}\t${w.nick||''}\t${w.name||''}\t${w.team||''}`).join('\n');navigator.clipboard.writeText(t).then(()=>toast('คัดลอกแล้ว วางใน Excel ได้เลย'),()=>toast('คัดลอกไม่ได้'))};
 /* lottery machine */
 let busy=false;const COLS=['#2f56ff','#18b886','#3ec6f2','#e69500','#7d93d6','#e5485d'];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -296,7 +296,7 @@ const one=g.prizes.length===1;$('rList').className='rl'+(one?' one':'');
 $('rList').innerHTML=g.prizes.map((p,i)=>{const w=g.res[i];return`<div class="rw">${one?'':`<span class="k">รางวัลที่ ${p.no}</span>`}<div><div class="nm">${w?esc(disp(w)):'ไม่มีผู้มีสิทธิ์'}</div><div class="tm">${w?esc(sub(w)):''}</div></div></div>`}).join('');
 const d=new Set(S.wins.map(w=>w.no));g.prizes.forEach(p=>d.add(p.no));$('ok').textContent=S.prizes.every(x=>d.has(x.no))?'จบการจับรางวัล':'จับรางวัลถัดไป';
 $('reveal').classList.add('show');$('ok').focus()}
-$('ok').onclick=()=>{G.prizes.forEach((p,i)=>{const w=G.res[i];if(w)S.wins.push({no:p.no,name:w.name||'',id:w.id,team:w.team||'',at:Date.now()})});save();G=null;$('reveal').classList.remove('show');busy=false;fill.sig=null;render();if(!nextPrize())setTimeout(()=>toast('จับครบทุกรางวัลแล้ว'),800)};
+$('ok').onclick=()=>{G.prizes.forEach((p,i)=>{const w=G.res[i];if(w)S.wins.push({no:p.no,nick:w.nick||'',name:w.name||'',id:w.id,team:w.team||'',at:Date.now()})});save();G=null;$('reveal').classList.remove('show');busy=false;fill.sig=null;render();if(!nextPrize())setTimeout(()=>toast('จับครบทุกรางวัลแล้ว'),800)};
 $('spin').onclick=spin;
 addEventListener('keydown',e=>{if(e.code==='Space'&&(location.hash||'#draw')==='#draw'&&!busy&&!$('dlg').classList.contains('show')&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();spin()}});
 /* confetti */
