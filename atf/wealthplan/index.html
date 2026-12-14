@@ -1828,13 +1828,15 @@ function reboundInto(box, R){
   // wins. Deepest rounds go first; at most 6 boxes, and a round with no free spot gets none (the table has every round)
   const segHits = (ax, ay, bx, by) => P1.filter(o => { for (let t = 0.12; t < 0.88; t += 0.04){ const X = ax + (bx - ax) * t, Y = ay + (by - ay) * t; if (X > o.x0 && X < o.x1 && Y > o.y0 && Y < o.y1) return true; } return false; }).length;
   const boxed = new Set();
-  const blk = [...bxUse].sort((a, b) => a.dd - b.dd).map(e => { if (boxed.size >= 6) return ''; const px = x(A(e)), py = y1(cum[A(e)]);
-    const at = (cx, y0) => { const X = Math.min(Math.max(cx - BW / 2, padL + 4), W - padR - BW - 4), Y = Math.min(Math.max(y0, padT), H1 - padB - 2 - BH); return {x0: X, x1: X + BW, y0: Y, y1: Y + BH}; };
-    const c = []; for (let k = 0; k < 16; k++) for (const dx of [0, -BW / 2 - 24, BW / 2 + 24]) c.push(at(px + dx, py + 22 + k * 14), at(px + dx, py - BH - 22 - k * 14));
-    for (let k = 0; k < 10; k++) c.push(at(px + BW / 2 + 30 + k * 16, py - BH / 2), at(px - BW / 2 - 30 - k * 16, py - BH / 2));
+  const blk = [...bxUse].sort((a, b) => !!b.now - !!a.now || a.dd - b.dd).map(e => { if (boxed.size >= 6) return ''; const bh = e.now ? 74 : BH, px = x(A(e)), py = y1(cum[A(e)]);
+    const at = (cx, y0) => { const X = Math.min(Math.max(cx - BW / 2, padL + 4), W - padR - BW - 4), Y = Math.min(Math.max(y0, padT), H1 - padB - 2 - bh); return {x0: X, x1: X + BW, y0: Y, y1: Y + bh}; };
+    const c = []; for (let k = 0; k < 16; k++) for (const dx of [0, -BW / 2 - 24, BW / 2 + 24]) c.push(at(px + dx, py + 22 + k * 14), at(px + dx, py - bh - 22 - k * 14));
+    for (let k = 0; k < 10; k++) c.push(at(px + BW / 2 + 30 + k * 16, py - bh / 2), at(px - BW / 2 - 30 - k * 16, py - bh / 2));
     const end = q => [Math.min(Math.max(px, q.x0), q.x1), Math.min(Math.max(py, q.y0), q.y1)];
     const score = q => { const [ax, ay] = end(q); return Math.hypot(px - ax, py - ay) + 400 * segHits(ax, ay, px, py); };
     const free = c.filter(q => !hit(q));
+    const nHit = q => P1.filter(o => q.x0 < o.x1 && q.x1 > o.x0 && q.y0 < o.y1 && q.y1 > o.y0).length;
+    if (!free.length && e.now) free.push(c.reduce((a, q) => nHit(q) < nHit(a) ? q : a));   // the latest round always gets its box
     if (!free.length) return '';
     const b = free.reduce((a, q) => score(q) < score(a) ? q : a); P1.push(b); boxed.add(e);
     const X = b.x0, Y = b.y0, c2 = X + BW - 10;
@@ -1842,7 +1844,7 @@ function reboundInto(box, R){
     const tx = px - ux * 8, ty = py - uy * 8, hx = tx - ux * 9, hy = ty - uy * 9;   // arrow stops just short of the dot
     const v = a => `<tspan fill="${rc(a && a.r)}">${a ? pct(a.r) : '—'}</tspan>`;
     return `<g class="rb-dot" data-rb="${key(e)}">${L > 14 ? `<line x1="${ax}" y1="${ay}" x2="${hx}" y2="${hy}" stroke="#8b93a3" stroke-width="1.4"/><path d="M${tx},${ty}L${hx - uy * 4.5},${hy + ux * 4.5}L${hx + uy * 4.5},${hy - ux * 4.5}Z" fill="#8b93a3"/>` : ''}
-      <rect x="${X}" y="${Y}" width="${BW}" height="${BH}" rx="6" fill="#fff" stroke="#c9ced8" stroke-width="1.2"/>
+      <rect x="${X}" y="${Y}" width="${BW}" height="${bh}" rx="6" fill="#fff" stroke="#c9ced8" stroke-width="1.2"/>
       <text x="${X + 10}" y="${Y + 18}" font-size="14" font-weight="700" fill="var(--navy,#0f1a3c)">${isM ? thDate(pf.dates[e.m]) : thDate(key(e)).replace(/^\d+ /, '')}</text>${isM ? `<text x="${c2}" y="${Y + 18}" font-size="13" font-weight="700" text-anchor="end" fill="#6a7488">(${pct(e.ddM)})</text>` : ''}
       ${isM ? `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="${MC}" stroke-width="1.8"/>` : `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="var(--neg)" stroke-width="1.8"/>`}
       <text x="${X + 24}" y="${Y + 39.5}" font-size="12.5" fill="#6a7488">${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุด'}</text>${isM ? '' : `<text x="${c2}" y="${Y + 39.5}" font-size="12.5" font-weight="700" text-anchor="end" fill="#3d4659">${pct(e.dd)}</text>`}
@@ -1911,7 +1913,7 @@ function reboundInto(box, R){
     <div id="rbFig" class="rb-fig rb-big">
     <div class="eq-sub">ผลตอบแทนสะสม${R.title ? ' ' + esc(R.title) : ''}</div>
     <div class="eq-legend">${isM && pOn ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}${isM || !pOn ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span>${pOn ? `<span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>` : ''}${bLines.map(l => `<span><i class="thin" style="border-color:${l.b.c};border-top-width:2.5px"></i>${l.b.name}</span>`).join('')}</div>${svg1}
-    <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span>${use.length ? `<span class="rb-med rb-avg"><i></i>เฉลี่ยรอบที่เลือก ${pct(use.reduce((a, e) => a + e.dd, 0) / use.length)}</span>` : ''}</div>${svg2}
+    <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span>${use.length ? `<span class="rb-med rb-avg"><i></i>Average ${pct(use.reduce((a, e) => a + e.dd, 0) / use.length)}</span>` : ''}</div>${svg2}
     </div>
     ${tbl}`;
 
