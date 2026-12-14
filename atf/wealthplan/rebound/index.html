@@ -13,6 +13,24 @@
   .empty{border:1.5px dashed #d5daea;border-radius:18px;padding:40px;text-align:center;color:#6b7290;margin:20px 0 60px}
   .empty a{color:#2f56ff;font-weight:600}
   #view{width:100%;border:0;display:block;margin-bottom:60px;min-height:400px}
+  #view[hidden]{display:none}
+  .mh .upwrap{margin-left:auto;align-self:center}
+  /* อัปโหลดไฟล์ Model Performance (เหมือนหน้า FIXEDSP & Cash Balance) */
+  .upbtn{display:inline-flex;align-items:center;gap:8px;font:600 14px inherit;padding:9px 14px;border-radius:12px;background:#fff;color:#0f1a3c;border:1px solid #d6dbe6;cursor:pointer}
+  .upbtn svg{width:17px;height:17px}
+  .upbtn.has{background:#e7f7ef;color:#0b6b3a;border-color:#bfe8d2}
+  .upwrap{position:relative}
+  .uppop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:340px;background:#fff;border-radius:14px;padding:16px;box-shadow:0 14px 36px rgba(15,26,60,.18);border:1px solid #e7e9f2}
+  .uppop h3{margin:0 0 6px;font-size:16px;color:#0f1a3c}
+  .uppop p{margin:0 0 8px;font-size:12.5px;color:#6b7290}
+  .uppop .steps{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.7;color:#1c2340}
+  .uppop .steps a{color:#0f1a3c;font-weight:600}
+  .uppop .kbd{display:inline-flex;align-items:center;gap:1px;vertical-align:-4px;border:1px solid #d6dbe6;border-radius:5px;padding:1px 3px;background:#fff}
+  .uppop .kbd .ico{width:16px;height:16px}.uppop .kbd .caret{width:9px;height:9px}
+  .uppop .note-sm{margin:10px 0 0;font-size:12px}
+  .btn{font:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid #0f1a3c;white-space:nowrap}
+  .btn.primary{background:#0f1a3c;color:#fff}
+  @media (max-width:720px){.uppop{right:auto;left:0;width:min(340px,92vw)}}
 </style>
 </head>
 <body>
@@ -21,10 +39,27 @@
   <div class="mh">
     <h1>Rebound after Drawdown</h1>
     <div class="sub" id="sub">กำลังโหลดข้อมูล…</div>
+    <input type="file" id="upFile" accept=".csv,.txt,text/csv" hidden>
+    <div class="upwrap">
+      <button class="upbtn" id="upBtn" aria-expanded="false" aria-controls="upPop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6.5 7.5 10 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="upLabel">อัปโหลดไฟล์ Model Performance</span></button>
+      <div class="uppop" id="upPop" hidden>
+        <h3>อัปโหลดข้อมูล Auto Top Funds</h3>
+        <p>ถ้าอัปโหลดไว้ในหน้าอื่นของหมวด Auto Top Funds แล้ว ไฟล์จะขึ้นที่นี่เอง ไม่ต้องอัปโหลดซ้ำ</p>
+        <ol class="steps">
+          <li>เปิด <a href="https://tableau.sawasdee.brk1/#/views/All_model_performance/ModelPerformance?:iid=1" target="_blank" rel="noopener">Tableau Model Performance</a></li>
+          <li>เลือก<b>ทุกโมเดล</b></li>
+          <li>กด <span class="kbd"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5z" fill="currentColor"/></svg></span> (Download) → <b>Data</b></li>
+          <li>เลือกไฟล์ที่ดาวน์โหลดมา</li>
+        </ol>
+        <button class="btn primary" id="upPick">เลือกไฟล์</button>
+        <p class="note-sm">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกส่งขึ้นเว็บ และใช้ร่วมกับทุกเครื่องมือในหมวด Auto Top Funds</p>
+      </div>
+    </div>
   </div>
-  <div class="empty" id="empty" hidden>ยังไม่มีไฟล์ Model Performance ในเบราว์เซอร์นี้ อัปโหลดได้ที่หน้า <a href="../../">Auto Top Funds</a></div>
+  <div class="empty" id="empty" hidden>ยังไม่มีไฟล์ Model Performance ในเบราว์เซอร์นี้</div>
   <iframe id="view" title="Rebound after Drawdown" allow="clipboard-write"></iframe>
 </main>
+<script src="../../../shared/atf-store.js"></script>
 <script>
 /* ใช้โค้ดคำนวณและวาดกราฟของหน้า Wealth Solution Plan (โหลดไว้ใน iframe) ตัวเลขจึงตรงกับหน้านั้นเสมอ
    ส่วนที่วาดอยู่ใน reboundPage() / reboundInto() ของ atf/wealthplan/index.html */
@@ -47,8 +82,9 @@ function fit(){ if (D && D.documentElement) frame.style.height = D.getElementByI
 
 frame.addEventListener('load', async () => {
   const api = await waitReady();
-  if (!api || !api.ready()){ $('sub').textContent = ''; $('empty').hidden = false; frame.hidden = true; return; }
-  $('sub').textContent = `ข้อมูลจาก ${api.csvName() || 'ไฟล์ Model Performance'}`;   // the section hint explains the method
+  $('sub').textContent = '';   // the upload button shows the file name
+  if (!api || !api.ready()){ $('empty').hidden = false; frame.hidden = true; return; }
+  $('empty').hidden = true; frame.hidden = false;
   const css = D.createElement('style');
   css.textContent = `html,body{background:transparent!important;margin:0!important;padding:0!important;overflow:hidden}
     body > *:not(#rroot){display:none!important}
@@ -61,7 +97,24 @@ frame.addEventListener('load', async () => {
   fit();
 });
 // โหลดหน้า Wealth Solution Plan ใหม่ทุกครั้ง ไม่ใช้ของที่เบราว์เซอร์เก็บไว้
-frame.src = '../?v=' + Date.now();
+const loadView = () => { frame.src = '../?v=' + Date.now(); };
+loadView();
+
+// อัปโหลดไฟล์ Model Performance จากหน้านี้ได้เลย (เก็บที่เดียวกับหน้าอื่นในหมวด) แล้วโหลดกราฟใหม่
+async function fileStatus(){
+  const s = await UTFIT_ATF.get();
+  $('upLabel').textContent = s ? `ไฟล์ ${s.name}` : 'อัปโหลดไฟล์ Model Performance';
+  $('upBtn').classList.toggle('has', !!s);
+}
+const upPop = open => { $('upPop').hidden = !open; $('upBtn').setAttribute('aria-expanded', open); };
+$('upBtn').onclick = e => { e.stopPropagation(); upPop($('upPop').hidden); };
+$('upPick').onclick = () => $('upFile').click();
+document.addEventListener('click', e => { if (!$('upPop').hidden && !e.target.closest('.upwrap')) upPop(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') upPop(false); });
+$('upFile').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  await UTFIT_ATF.set(await UTFIT_ATF.readFile(f), f.name); e.target.value = ''; upPop(false);
+  $('sub').textContent = 'กำลังโหลดข้อมูล…'; fileStatus(); loadView(); };
+fileStatus();
 </script>
 </body>
 </html>

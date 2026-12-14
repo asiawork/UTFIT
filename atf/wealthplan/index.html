@@ -117,9 +117,10 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .rb-tbl tfoot td:first-child{text-align:left}
 .rb-dot{cursor:pointer}
 .rbp-pick{background:#fff;border:1.5px solid var(--line);border-radius:12px;margin-bottom:4px}
-.rbp-top{display:flex;flex-wrap:wrap;gap:10px 22px;padding:10px 14px}
-.rbp-grp{display:flex;align-items:center;gap:10px}
+.rbp-top{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;padding:10px 14px}
+.rbp-grp{display:contents}.rbp-grp>.rbp-seg{justify-self:start}
 .rbp-grp>span{font-weight:600;color:var(--navy);font-size:14px}
+.rbp-ix small{font-size:12px;font-weight:500;opacity:.7;margin-left:5px}
 .rbp-seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
 .rbp-seg button{border:0;border-left:1.5px solid var(--line);background:#fff;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap}
 .rbp-seg button:first-child{border-left:0}
@@ -1939,7 +1940,7 @@ function reboundInto(box, R){
       <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>${ev.some(e => e.now) ? `<div class="hint" style="margin-top:6px">* รอบที่ยังไม่ครบ 3M แสดงผลตอบแทนถึงวันล่าสุด ไม่นำไปคิดค่าเฉลี่ยและโอกาสเป็นบวก</div>` : ''}` : '';
 
   box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3><div class="eq-ctl"><span>${thDate(r.start)} – ${thDate(r.end)}</span></div></div>
-    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.filter(b => b.id !== R.ix).map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}<small>ใช้ NAV ของกองทุน ${RB_BENCH.map(b => b.fund).join(' และ ')} แทนดัชนี${R.ix ? ' ดัชนีใช้ Median −10%' : ''}</small></div></div>
+    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.filter(b => b.id !== R.ix).map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}</div></div>
     <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown (<b>${pct(med)}</b>) แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
     ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า Median ในช่วงเวลานี้</div>`}
     <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
@@ -1989,7 +1990,7 @@ function reboundPage(root){
     root.innerHTML = `<div class="rbp-pick">
         <div class="rbp-top"><div class="rbp-grp"><span>แผน</span><div class="rbp-seg" role="radiogroup" aria-label="แผน">${plans.map(p => btn(p.id, 'แผน ' + p.no, p.name)).join('')}</div></div>
         <div class="rbp-grp"><span>โมเดล</span><div class="rbp-seg" role="radiogroup" aria-label="โมเดล">${models.map(m => btn(m, m)).join('')}</div></div>
-        <div class="rbp-grp"><span>ดัชนี</span><div class="rbp-seg" role="radiogroup" aria-label="ดัชนี">${RB_BENCH.map(b => btn('ix-' + b.id, b.name, 'ใช้ NAV ของกองทุน ' + b.fund)).join('')}</div></div></div>
+        <div class="rbp-grp"><span>ดัชนี</span><div class="rbp-seg rbp-ix" role="radiogroup" aria-label="ดัชนี">${RB_BENCH.map(b => btn('ix-' + b.id, `${b.name}<small>(${b.fund})</small>`, 'ใช้ NAV ของกองทุน ' + b.fund + ' แทนดัชนี ใช้ Median −10%')).join('')}</div></div></div>
         <div id="rbpPeriod" class="rbp-per"></div></div>
       <section class="eq rb-sec" id="rb">${R ? '' : `<div class="hint">${RBP.sel.startsWith('ix-') && !(EQ.rbBmData && RB_BENCH.some(b => 'ix-' + b.id === RBP.sel && EQ.rbBmData[b.id] !== undefined)) ? 'กำลังโหลดข้อมูล' : 'ข้อมูลในช่วงนี้ไม่พอ'}</div>`}</section>`;
     root.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { RBP.sel = b.dataset.sel; draw(); });
