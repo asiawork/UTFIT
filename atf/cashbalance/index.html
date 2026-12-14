@@ -364,7 +364,7 @@ function drawBars(cv, c, o = {}) {
   const nb = 2 + fb.length, gw = (W - L - R) / c.rows.length, gap = 4, bw = Math.min(46, (gw * 0.72 - gap * (nb - 1)) / nb), fs = nb > 2 ? Math.max(8.5, Math.min(10.5, bw / 3.2)) : 11;
   c.rows.forEach((r, i) => {
     const cx = L + gw * (i + 0.5), x0 = cx - (nb * bw + (nb - 1) * gap) / 2;
-    const bars = [[r.cash, "#9aa3b2"], [r.mix, "#0f1a3c"], ...fb.map(f => [f.vals[i], f.col])];
+    const bars = [[r.cash, "#9aa3b2"], ...fb.map(f => [f.vals[i], f.col]), [r.mix, "#0f1a3c"]];
     bars.forEach(([v, col], k) => {
       if (v == null) return; const x = x0 + k * (bw + gap);
       g.fillStyle = col; g.fillRect(x, Math.min(Y(v), Y(0)), bw, Math.abs(Y(0) - Y(v)));
@@ -373,7 +373,7 @@ function drawBars(cv, c, o = {}) {
     });
     const hi = Math.max(...bars.map(b => b[0] ?? 0));
     g.fillStyle = "#0f8a4b"; g.font = F(700, 13.5); g.textBaseline = "bottom"; g.textAlign = "center";
-    g.fillText(sgn(r.add) + " บาท", fb.length ? x0 + 1.5 * bw + gap : cx, Y(hi) - 19);
+    g.fillText(sgn(r.add) + " บาท", fb.length ? x0 + (nb - 1) * (bw + gap) + bw / 2 : cx, Y(hi) - 19);
     g.fillStyle = "#1f2937"; g.font = F(600, 12.5); g.textBaseline = "top";
     g.fillText(monTxt(r.m), cx, Y(bot) + 8);
   });
@@ -483,8 +483,8 @@ async function cashSlidePptx(c, kind) {
     s.addText(t.sumV, { x: I(L.sum.x + 14), y: I(L.sum.y + 46), w: I(L.sum.w - 28), h: I(60), fontFace: HB, fontSize: 30, color: GREEN, margin: 0, valign: "middle" });
     const bh = L.chart.h - (fl.length ? 22 : 0);
     sec(t.barT, L.bar); chart(drawBars, { ...L.chart, h: bh });
-    legend([["9AA3B2", "Cash Balance"], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่ม", true]], L.chart.x, L.chart.y + bh + 12, L.chart.w);
-    if (fl.length) legend(fl, L.chart.x, L.chart.y + bh + 34, L.chart.w);
+    if (fl.length) { legend([["9AA3B2", "Cash Balance"], ...fl], L.chart.x, L.chart.y + bh + 12, L.chart.w); legend([[NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], L.chart.x, L.chart.y + bh + 34, L.chart.w); }
+    else legend([["9AA3B2", "Cash Balance"], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], L.chart.x, L.chart.y + bh + 12, L.chart.w);
   }
   s.addText(t.notes.map((x, i) => ({ text: x, options: { breakLine: i < t.notes.length - 1 } })),
     { x: I(43), y: I(LAY.noteY), w: I(1194), h: I(58), fontFace: TX, fontSize: 9, color: MUTE, margin: 0, valign: "top" });
@@ -676,8 +676,8 @@ async function onePagePptx(c) {
   // กราฟแท่ง (บาท)
   const bh = 290 - (fl.length ? 17 : 0);
   sec(t.barT, 684); chart(drawBars, 722, bh);
-  legend([["9AA3B2", "Cash Balance"], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่ม", true]], 728 + bh - 2);
-  if (fl.length) legend(fl, 728 + bh + 15);
+  if (fl.length) { legend([["9AA3B2", "Cash Balance"], ...fl], 728 + bh - 2); legend([[NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], 728 + bh + 15); }
+  else legend([["9AA3B2", "Cash Balance"], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], 728 + bh - 2);
   // หมายเหตุ
   s.addShape(pptx.ShapeType.line, { x: I(X0), y: I(1050), w: I(W), h: 0, line: { color: "E3E7EF", width: 0.75 } });
   s.addText(t.notes.map((x, i) => ({ text: x, options: { breakLine: i < t.notes.length - 1 } })),
@@ -804,8 +804,9 @@ function render() {
     <div class="sum" style="${box(B.sum, B.sum.h)}"><div class="t">${t.sumT}</div><div class="v">${t.sumV}</div></div>
     <p class="sec" style="${box(B.bar)}">${t.barT}</p>
     <canvas id="opbar" style="left:${B.chart.x}px;top:${B.chart.y}px"></canvas>` +
-    leg([["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่ม", true]], B.chart.x, B.chart.y + bh + 12, B.chart.w) +
-    (ext.length ? leg(ext.map(e => [e.col, e.name]), B.chart.x, B.chart.y + bh + 36, B.chart.w) : "") + foot;
+    (ext.length ? leg([["#9aa3b2", "Cash Balance"], ...ext.map(e => [e.col, e.name])], B.chart.x, B.chart.y + bh + 12, B.chart.w) +
+      leg([["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], B.chart.x, B.chart.y + bh + 36, B.chart.w)
+    : leg([["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], B.chart.x, B.chart.y + bh + 12, B.chart.w)) + foot;
   drawLine($("opline"), c, { w: A.chart.w, h: lh, extra: ext });
   drawPie($("oppie"), c.w); $("oppie").style.width = $("oppie").style.height = B.pie.s + "px";
   drawBars($("opbar"), c, { w: B.chart.w, h: bh });
