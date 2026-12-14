@@ -1878,7 +1878,7 @@ function reboundInto(box, R){
     const v = a => `<tspan fill="${rc(a && a.r)}">${a ? pct(a.r) : '—'}</tspan>`;
     return `<g class="rb-dot" data-rb="${key(e)}">${L > 14 ? `<line x1="${ax}" y1="${ay}" x2="${hx}" y2="${hy}" stroke="#8b93a3" stroke-width="1.4"/><path d="M${tx},${ty}L${hx - uy * 4.5},${hy + ux * 4.5}L${hx + uy * 4.5},${hy - ux * 4.5}Z" fill="#8b93a3"/>` : ''}
       <rect x="${X}" y="${Y}" width="${BW}" height="${bh}" rx="6" fill="#fff" stroke="#c9ced8" stroke-width="1.2"/>
-      <text x="${X + 10}" y="${Y + 18}" font-size="14" font-weight="700" fill="var(--navy,#0f1a3c)">${isM ? thDate(pf.dates[e.m]) : thDate(key(e)).replace(/^\d+ /, '')}</text>${isM ? `<text x="${c2}" y="${Y + 18}" font-size="13" font-weight="700" text-anchor="end" fill="#6a7488">(${pct(e.ddM)})</text>` : ''}
+      <text x="${X + 10}" y="${Y + 18}" font-size="14" font-weight="700" fill="var(--navy,#0f1a3c)">${isM ? thDate(pf.dates[e.m]) : thDate(key(e)).replace(/^\d+ /, '')}${isM ? `<tspan dx="8" font-size="13" fill="#6a7488">(${pct(e.ddM)})</tspan>` : ''}</text>
       ${isM ? `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="${MC}" stroke-width="1.8"/>` : `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="var(--neg)" stroke-width="1.8"/>`}
       <text x="${X + 24}" y="${Y + 39.5}" font-size="12.5" fill="#6a7488">${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุด'}</text>${isM ? '' : `<text x="${c2}" y="${Y + 39.5}" font-size="12.5" font-weight="700" text-anchor="end" fill="#3d4659">${pct(e.dd)}</text>`}
       <line x1="${X + 8}" x2="${X + BW - 8}" y1="${Y + 48}" y2="${Y + 48}" stroke="#eceef2"/>
