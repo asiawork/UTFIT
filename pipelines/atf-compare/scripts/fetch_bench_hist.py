@@ -33,14 +33,29 @@ def main():
         if res is None or "ambiguous" in res:
             print(f"  ! {name}: {'ไม่พบใน SEC' if res is None else 'มีหลาย class: ' + ', '.join(res['ambiguous'])}")
             continue
-        series, warn, cur = {}, None, START
+        series, older, classes, warn, cur = {}, {}, set(), None, START
         while cur <= end:
             to = min(cur + timedelta(days=fn.CHUNK_DAYS - 1), end)
-            got, w = fn.parse_rows(fn.call_nav(res["proj_id"], cur, to), res["fund_class_name"])
+            rows = fn.call_nav(res["proj_id"], cur, to)
+            got, w = fn.parse_rows(rows, res["fund_class_name"])
             series.update(got)
+            older.update(fn.parse_rows(rows, "")[0])   # the fund before it was split into classes
+            for r in rows:
+                k = fn.first_key(r, fn.CLASS_KEYS)
+                classes.add(str(r.get(k)) if k else "-")
             warn = warn or w
             cur = to + timedelta(days=1)
             time.sleep(0.15)
+        print(f"  {name}: classes seen {sorted(classes)[:12]}")
+        # same portfolio before the class existed: chain it on at the first day of the class so the line has no jump
+        if series and older:
+            d0 = min(series)
+            base = [d for d in older if d <= d0]
+            if base:
+                k = series[d0] / older[max(base)]
+                for d, v in older.items():
+                    if d < d0:
+                        series[d] = v * k
         packed, days = ff.pack(series, START)
         if not days:
             print(f"  ! {name}: ไม่มี NAV ({warn or 'API ไม่ส่งข้อมูล'})")
