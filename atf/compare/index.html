@@ -2539,6 +2539,7 @@ function update() {
 let cmpReady; window.CMPAPI = {
   ready: new Promise(r => { cmpReady = r; }),
   hasFx: () => !!heroSeries(),
+  setPeerYtd(v) { $("peerYtd").value = v == null ? "" : v; onPeer(); },   // ค่าเฉลี่ยกลุ่ม YTD จากหน้าที่เรียก
   async spZip() { return (await buildSpPptx(await getTpl("template_sp.pptx"))).zip; },
 };
 

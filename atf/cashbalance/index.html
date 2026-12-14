@@ -68,6 +68,10 @@
   .upbtn.has { background: #e7f7ef; color: #0b6b3a; border-color: #bfe8d2; }
   .dlnote { font-size: 13px; color: var(--muted); margin: 10px 0 16px; min-height: 1px; }
   #dlMsg { color: var(--navy); font-weight: 600; } #dlMsg.bad { color: #c62828; }
+  .peerrow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; font-size: 13.5px; color: var(--ink); }
+  .peerin { display: inline-flex; align-items: center; gap: 6px; }
+  .peerin input { width: 90px; font: inherit; padding: 5px 8px; border: 1px solid #d6dbe6; border-radius: 8px; }
+  .peerrow a { color: #2f5bd3; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
   .dlgrp { display: inline-flex; align-items: stretch; border: 1px solid var(--navy); border-radius: 12px; overflow: hidden; }
   .dlgrp span { background: var(--navy); color: #fff; font: 600 14px var(--font-text); padding: 10px 14px; display: flex; align-items: center; }
   .dlgrp button { font: 600 14px var(--font-text); color: var(--navy); background: #fff; border: 0; border-left: 1px solid #d6dbe6; padding: 10px 14px; cursor: pointer; }
@@ -110,6 +114,9 @@
         <button class="upbtn" id="upBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6.5 7.5 10 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="upLabel">อัปโหลดไฟล์ Model Performance</span></button>
         <div class="dlgrp"><span>ดาวน์โหลดรายงาน</span><button data-k="rep" data-f="pptx">PowerPoint</button><button data-k="rep" data-f="pdf">PDF</button></div>
       </div></div>
+    <div class="peerrow"><label for="peerYtd">ค่าเฉลี่ยกลุ่ม Short Term General Bond YTD <span id="peerYear"></span></label>
+      <span class="peerin"><input type="number" id="peerYtd" step="0.01" placeholder="เช่น 0.73"> %</span>
+      <a href="https://tableau.sawasdee.brk1/#/views/FundResearch/BScore?:iid=3" target="_blank" rel="noopener">ดูข้อมูลค่าเฉลี่ยกลุ่มได้ที่ Tableau</a></div>
     <p class="dlnote"><span id="dlMsg"></span></p>
     <div class="op-wrap"><div class="op" id="op1"></div></div>
     <div class="op-wrap"><div class="op" id="op2"></div></div>
@@ -486,6 +493,7 @@ async function exportDeck(fmt) {
   try {
     const api = f.contentWindow.CMPAPI;
     if (!api.hasFx()) throw new Error("ไฟล์ที่อัปโหลดไม่มี FIXEDSP อัปโหลดไฟล์ Model Performance ที่มี FIXEDSP ก่อน");
+    const pv = $("peerYtd").value.trim(); api.setPeerYtd?.(pv === "" || isNaN(+pv) ? null : +pv);
     const zip = await api.spZip(), c = calc();
     await insertCashSlide(f.contentWindow.JSZip, zip, await cashSlidePptx(c, "a"), T(c).title, 1);
     await insertCashSlide(f.contentWindow.JSZip, zip, await cashSlidePptx(c, "b"), T(c).title2, 2);
@@ -530,6 +538,7 @@ fileStatus();
 
 function render() {
   const c = calc(), t = T(c), box = (b, h) => `left:${b.x}px;top:${b.y}px;width:${b.w}px${h ? `;height:${h}px` : ""}`;
+  $("peerYear").textContent = String(+(FX ? FX.d.at(-1) : new Date().toISOString()).slice(0, 4) + 543);
   $("wCash").textContent = `Cash Balance ${100 - c.wp}% (${fmtB(c.amt * (1 - c.w))} บาท)`; $("wFx").textContent = `FIXEDSP ${c.wp}% (${fmtB(c.amt * c.w)} บาท)`;
   const leg = (items, x, y, w) => `<div class="leg" style="left:${x}px;top:${y}px;width:${w}px">${items.map(([col, txt, green]) =>
     `<span${green ? ' style="color:#0f8a4b;font-weight:600"' : ""}>${col ? `<i style="background:${col}"></i>` : ""}${txt}</span>`).join("")}</div>`;
