@@ -1780,7 +1780,7 @@ function reboundInto(box, R){
       if (j < 0 || Date.parse(dt) > last) return null; if (i0 < 0){ i0 = i; k = (1 + cum[i]) / st.v[j]; } return st.v[j] * k - 1; });
     if (i0 >= 0) bLines.push({b, vals, i0}); });
   const bVals = bLines.flatMap(l => l.vals.filter(v => v != null));
-  const pOn = !EQ.rbPlanOff || !bLines.length;   // the plan line can be hidden to see only the indices (never with no index on)
+  const pOn = true;   // asia: the plan line is always shown (indices have their own picker group)
 
   const W = 1100, padL = 66, padR = 18, padT = 14, padB = 30, H2 = 170;
   const x = i => padL + (W - padL - padR) * i / (n - 1);
@@ -1904,7 +1904,7 @@ function reboundInto(box, R){
       <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>` : '';
 
   box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3><div class="eq-ctl"><span>${thDate(r.start)} – ${thDate(r.end)}</span></div></div>
-    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><label><input type="checkbox" data-rbplan ${pOn ? 'checked' : ''} ${bLines.length ? '' : 'disabled'}><i style="background:var(--navy)"></i>${R.title ? esc(R.title) : 'แผน'}</label><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.filter(b => b.id !== R.ix).map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}<small>ใช้ NAV ของกองทุน ${RB_BENCH.map(b => b.fund).join(' และ ')} แทนดัชนี${R.ix ? ' ดัชนีใช้ Median −10%' : ''}</small></div></div>
+    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.filter(b => b.id !== R.ix).map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}<small>ใช้ NAV ของกองทุน ${RB_BENCH.map(b => b.fund).join(' และ ')} แทนดัชนี${R.ix ? ' ดัชนีใช้ Median −10%' : ''}</small></div></div>
     <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown (<b>${pct(med)}</b>) แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
     ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า Median ในช่วงเวลานี้</div>`}
     <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
@@ -1920,7 +1920,6 @@ function reboundInto(box, R){
     el.addEventListener('click', ev2 => { if (ev2.target.tagName === 'INPUT') ev2.preventDefault(); toggle(el.dataset.rb); });
   });
   box.querySelectorAll('[data-rbbm]').forEach(c => c.onchange = () => { c.checked ? bOn.add(c.dataset.rbbm) : bOn.delete(c.dataset.rbbm); reboundInto(box, R); });
-  box.querySelectorAll('[data-rbplan]').forEach(c => c.onchange = () => { EQ.rbPlanOff = !c.checked; reboundInto(box, R); });
   box.querySelectorAll('[data-rbbase]').forEach(b => b.onclick = () => { EQ.rbBase = b.dataset.rbbase; reboundInto(box, R); });
   box.querySelector('#rbCopy').onclick = () => copyImg('rbFig', box.querySelector('#rbCopy'));
   box.querySelectorAll('[data-rball]').forEach(b => b.onclick = () => { if (b.dataset.rball === '1') off.clear(); else ev.forEach(e => off.add(key(e))); reboundInto(box, R); });
