@@ -132,6 +132,7 @@ body.capturing #rbFig{padding:14px 18px 16px}
 .rb-tabbar{margin:8px 0 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
 .rb-bench{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--navy)}
 .rb-bench>span{font-weight:600}
+.rb-bench small{font-size:12px;color:var(--muted)}
 .rb-bench label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff}
 .rb-bench label:has(input:checked){border-color:var(--navy)}
 .rb-bench input{margin:0;accent-color:var(--navy)}
@@ -1736,16 +1737,21 @@ function drawRebound(r){
 // the whole rebound block for one series (a plan or a single model); R = {pf, med, start, end, okey, title}
 // comparison indices on the top chart, each shown through a fund that tracks it (NAV files of the compare page)
 const RB_BENCH = [
-  {id: 'sp', file: 'SCBS-P500A', name: 'S&P 500', fund: 'SCBS&P500A', c: '#4f7fd1'},
-  {id: 'nd', file: 'BCAP-USND100', name: 'Nasdaq 100', fund: 'BCAP-USND100', c: '#8a5cc7'},
+  {id: 'sp', file: 'SCBS-P500A', name: 'S&P 500', fund: 'SCBS&P500A', c: '#8ea2c3'},
+  {id: 'nd', file: 'BCAP-USND100', name: 'Nasdaq 100', fund: 'BCAP-USND100', c: '#b39cc4'},
 ];
 function rbBenchLoad(b){
   const c = EQ.rbBm = EQ.rbBm || {};
-  if (!c[b.id]) c[b.id] = fetch(`../compare/data/f/${b.file}.json`).then(r => r.ok ? r.json() : null).then(f => {
+  // daily file of the compare page (from Nov 2021) + a one-off older history (data/bench/, fetch_bench_hist.py)
+  const get = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
+  const unpack = f => { const d = [f.s]; let t = Date.parse(f.s); for (const k of f.dd || []){ t += k * 864e5; d.push(new Date(t).toISOString().slice(0, 10)); } return d.map((x, i) => [x, f.v[i]]); };
+  if (!c[b.id]) c[b.id] = Promise.all([get(`data/bench/${b.file}.json`), get(`../compare/data/f/${b.file}.json`)]).then(([h, f]) => {
     if (!f || !f.s) return null;
-    const d = [f.s]; let t = Date.parse(f.s); for (const k of f.dd || []){ t += k * 864e5; d.push(new Date(t).toISOString().slice(0, 10)); }
-    return {d, v: f.v};
-  }).catch(() => null);
+    const now = unpack(f), first = now[0][0], old = h && h.s ? unpack(h).filter(p => p[0] < first) : [];
+    // the two files are the same fund, so they join on the NAV itself
+    const all = old.concat(now);
+    return {d: all.map(p => p[0]), v: all.map(p => p[1])};
+  });
   return c[b.id];
 }
 function reboundInto(box, R){
@@ -1859,7 +1865,7 @@ function reboundInto(box, R){
     return `<rect x="${x(e.pk)}" y="${padT}" width="${Math.max(1, x(a)-x(e.pk))}" height="${H-padT-padB}" fill="rgba(227,25,27,.11)"/>
       ${green ? `<rect x="${x(a)}" y="${padT}" width="${Math.max(1, x(e6)-x(a))}" height="${H-padT-padB}" fill="rgba(22,163,74,.13)"/>` : ''}`; }).join('');
   const svg1 = `<svg viewBox="0 ${top1} ${W} ${bot1 - top1}" role="img" aria-label="ผลตอบแทนสะสม" id="rbS1">${bandsAll(H1)}${grid(H1, y1, tk(lo, hi, st), st)}
-    ${bLines.map(l => `<path d="${l.vals.map((v, i) => v == null ? '' : (i === l.i0 ? 'M' : 'L') + x(i).toFixed(1) + ',' + y1(v).toFixed(1)).join('')}" fill="none" stroke="${l.b.c}" stroke-width="1.8" stroke-linejoin="round" opacity=".9"><title>${l.b.name} (${l.b.fund}) เริ่มเทียบ ${thDate(pf.dates[l.i0])}</title></path>`).join('')}
+    ${bLines.map(l => `<path d="${l.vals.map((v, i) => v == null ? '' : (i === l.i0 ? 'M' : 'L') + x(i).toFixed(1) + ',' + y1(v).toFixed(1)).join('')}" fill="none" stroke="${l.b.c}" stroke-width="1.6" stroke-linejoin="round"><title>${l.b.name} เริ่มเทียบ ${thDate(pf.dates[l.i0])}</title></path>`).join('')}
     <path d="${path(cum, y1)}" fill="none" stroke="var(--navy)" stroke-width="2.4" stroke-linejoin="round"/>${all1}${dias}${lbl1}${blk}</svg>`;
   const svg2 = `<svg viewBox="0 0 ${W} ${H2b}" role="img" aria-label="Drawdown" id="rbS2">${bandsAll(H2b, false)}${grid(H2b, y2, tk(ddLo, 0, st2), st2)}
     <path d="${path(dd, y2)}L${x(n-1)},${y2(0)}L${x(0)},${y2(0)}Z" fill="rgba(227,25,27,.16)"/>
@@ -1889,13 +1895,13 @@ function reboundInto(box, R){
       <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>` : '';
 
   box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3><div class="eq-ctl"><span>${thDate(r.start)} – ${thDate(r.end)}</span></div></div>
-    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.map(b => `<label title="ใช้กองทุน ${b.fund} เป็นตัวแทน"><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}</div></div>
+    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}<small>ใช้ NAV ของกองทุน ${RB_BENCH.map(b => b.fund).join(' และ ')} แทนดัชนี</small></div></div>
     <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown (<b>${pct(med)}</b>) แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
     ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า Median ในช่วงเวลานี้</div>`}
     <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
     <div id="rbFig" class="rb-fig rb-big">
     <div class="eq-sub">ผลตอบแทนสะสม${R.title ? ' ' + esc(R.title) : ''}</div>
-    <div class="eq-legend">${isM ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}${isM ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span><span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>${bLines.map(l => `<span><i class="thin" style="border-color:${l.b.c};border-top-width:2.5px"></i>${l.b.name} (${l.b.fund}) เทียบตั้งแต่ ${thDate(pf.dates[l.i0])}</span>`).join('')}</div>${svg1}
+    <div class="eq-legend">${isM ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}${isM ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span><span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>${bLines.map(l => `<span><i class="thin" style="border-color:${l.b.c};border-top-width:2.5px"></i>${l.b.name}${l.i0 > 0 ? ` เทียบตั้งแต่ ${thDate(pf.dates[l.i0])}` : ''}</span>`).join('')}</div>${svg1}
     <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span></div>${svg2}
     </div>
     ${tbl}`;
