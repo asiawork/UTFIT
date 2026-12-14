@@ -406,7 +406,7 @@ function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))); const 
 /* ---------- แสดงผล */
 function rowsHTML(c) {
   const ms = [...new Set([1, 3, 6, 12, months])].sort((a, b) => a - b), wp = Math.round(c.w * 100);
-  const head = `<thead><tr><th>พักเงิน</th><th>Cash Balance</th><th>Cash Balance ${100 - wp}% FIXEDSP ${wp}%</th><th>เพิ่มขึ้น</th></tr></thead>`;
+  const head = `<thead><tr><th>ระยะเวลาพักเงิน</th><th>Cash Balance</th><th>Cash Balance ${100 - wp}% FIXEDSP ${wp}%</th><th>เพิ่มขึ้น</th></tr></thead>`;
   const body = ms.map(m => {
     const a = c.earn(0, m), b = c.earn(c.w, m);
     return `<tr${m === months ? ' class="cur"' : ""}><td>${monTxt(m)}</td><td>${fmtB(a)} บาท</td><td>${fmtB(b)} บาท</td><td class="gain">+${fmtB(b - a)} บาท</td></tr>`;
