@@ -142,6 +142,7 @@ body.capturing #rbFig{padding:14px 18px 16px}
 .rb-ddh{display:flex;align-items:center;gap:18px}
 .rb-med{display:inline-flex;align-items:center;gap:8px;color:var(--navy);font-weight:700}
 .rb-med i{display:inline-block;width:26px;border-top:2px dashed var(--navy)}
+.rb-avg{color:#b4532a}.rb-avg i{border-top:2px dotted #b4532a}
 .rb-big .eq-sub{font-size:16px;margin-top:12px}
 .rb-big .eq-legend{font-size:14px;gap:6px 14px}
 .rb-tbl tbody tr.off td{color:#b0b7c3}
@@ -1741,6 +1742,7 @@ const RB_BENCH = [
   {id: 'sp', file: 'SCBS-P500A', name: 'S&P 500', fund: 'SCBS&P500A', c: '#8ea2c3'},
   {id: 'nd', file: 'K-USXNDQ-A-A', name: 'Nasdaq 100', fund: 'K-USXNDQ-A(A)', c: '#b39cc4'},
 ];
+const RB_IX_MED = -0.10;   // asia: indices use -10% as their Median
 function rbBenchLoad(b){
   const c = EQ.rbBm = EQ.rbBm || {};
   // daily file of the compare page (from Nov 2021) + a one-off older history (data/bench/, fetch_bench_hist.py)
@@ -1763,12 +1765,14 @@ function reboundInto(box, R){
   const inc = e => !off.has(key(e)), use = ev.filter(inc);
   // tab: returns counted from the first day the round reached the Median, or from its trough (max drawdown)
   const isM = (EQ.rbBase || 'med') === 'med', F = isM ? 'afterM' : 'after', A = e => isM ? e.m : e.t, lev = e => isM ? e.ddM : e.dd;
+  ev.forEach(e => { const s0 = A(e); e.now = !e[F][0] && s0 < n - 1 ? {j: n - 1, r: pf.nav[n - 1] / pf.nav[s0] - 1, days: WP.daysBetween(pf.dates[s0], pf.dates[n - 1])} : null;
+    if (e.now){ let mo = 0; while (WP.edate(pf.dates[s0], mo + 1) <= pf.dates[n - 1]) mo++; e.now.lab = mo ? mo + 'M' : e.now.days + 'D'; } });   // round too young for 3M: return so far
   const fromTxt = isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุด';
   let pk = -Infinity; const dd = pf.nav.map(x => { if (x > pk) pk = x; return x / pk - 1; });
   const cum = pf.nav.map(x => x / pf.nav[0] - 1);
   // comparison lines: start on the plan's curve at the first date the fund has a NAV, so both read from that day
   const bOn = EQ.rbBench = EQ.rbBench || new Set(), bLines = [];
-  RB_BENCH.filter(b => bOn.has(b.id)).forEach(b => { const st = EQ.rbBmData && EQ.rbBmData[b.id];
+  RB_BENCH.filter(b => bOn.has(b.id) && b.id !== R.ix).forEach(b => { const st = EQ.rbBmData && EQ.rbBmData[b.id];
     if (st === undefined){ rbBenchLoad(b).then(v => { (EQ.rbBmData = EQ.rbBmData || {})[b.id] = v; if (box.isConnected) reboundInto(box, R); }); return; }
     if (!st) return;
     const last = Date.parse(st.d[st.d.length - 1]) + 7 * 864e5; let j = -1, i0 = -1, k = 1;
@@ -1776,13 +1780,13 @@ function reboundInto(box, R){
       if (j < 0 || Date.parse(dt) > last) return null; if (i0 < 0){ i0 = i; k = (1 + cum[i]) / st.v[j]; } return st.v[j] * k - 1; });
     if (i0 >= 0) bLines.push({b, vals, i0}); });
   const bVals = bLines.flatMap(l => l.vals.filter(v => v != null));
-  const pOn = !EQ.rbPlanOff || !bOn.size;   // the plan line can be hidden to see only the indices (never with no index on)
+  const pOn = !EQ.rbPlanOff || !bLines.length;   // the plan line can be hidden to see only the indices (never with no index on)
 
   const W = 1100, padL = 66, padR = 18, padT = 14, padB = 30, H2 = 170;
   const x = i => padL + (W - padL - padR) * i / (n - 1);
   const sv = pOn || !bVals.length ? cum.concat(bVals) : bVals; let lo = Math.min(0, ...sv), hi = Math.max(0, ...sv); const st = niceStep(hi - lo || 0.01, 5); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
   // each round that already has a 3M figure gets a box with its 3M/6M near it on the top chart, with an arrow to its trough
-  const bxUse = pOn ? use.filter(e => e[F].some(Boolean)) : [], BW = 158, BH = 104;
+  const bxUse = pOn ? use.filter(e => e[F].some(Boolean) || e.now) : [], BW = 158, BH = 104;
   const H1 = bxUse.length ? 470 : 330;
   const yTop = hi + (hi - lo) * 0.12, yBot = lo - (hi - lo) * 0.07;
   const y1 = v => padT + (H1 - padT - padB) * (yTop - v) / (yTop - yBot);
@@ -1796,7 +1800,7 @@ function reboundInto(box, R){
   const path = (v, yf) => v.map((val, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + yf(val).toFixed(1)).join('');
   const lbl = (X, Y, t, c, anchor = 'middle') => `<text x="${X}" y="${Y}" text-anchor="${anchor}" font-size="12.5" font-weight="600" fill="${c}" stroke="#fff" stroke-width="4" paint-order="stroke">${t}</text>`;
   const rc = v => v == null ? '#8b93a3' : v >= 0 ? 'var(--pos)' : 'var(--neg)';
-  const tip = (e, q) => `<title>#${q + 1} จุดต่ำสุด ${thDate(key(e))}: ${pct(e.dd)}\nนับจาก${fromTxt} ${thDate(pf.dates[A(e)])}:${e[F].map((a, k) => a ? ` ${hLab(RB_H[k])} ${pct(a.r)}` : '').join('') || ' —'}</title>`;
+  const tip = (e, q) => `<title>#${q + 1} จุดต่ำสุด ${thDate(key(e))}: ${pct(e.dd)}\nนับจาก${fromTxt} ${thDate(pf.dates[A(e)])}:${e[F].map((a, k) => a ? ` ${hLab(RB_H[k])} ${pct(a.r)}` : '').join('') || (e.now ? ` ล่าสุด (${e.now.lab}) ${pct(e.now.r)}` : ' —')}</title>`;
   const MC = '#e8a317', MT = '#b7790f';
   const dmk = (cx, cy, c) => `<rect x="${cx - 5.5}" y="${cy - 5.5}" width="11" height="11" transform="rotate(45 ${cx} ${cy})" fill="#fff" stroke="${c}" stroke-width="2.4"/>`;   // open diamond: where a count starts (orange Median, red trough)   // Median: diamond and box heading
 
@@ -1805,9 +1809,9 @@ function reboundInto(box, R){
     return `<rect x="${cx - h}" y="${cy - h}" width="${2 * h}" height="${2 * h}" transform="rotate(45 ${cx} ${cy})" fill="${near ? 'none' : '#fff'}" stroke="${MC}" stroke-width="2.4"/>`; };
   // timeline: every episode; left-out ones are grey hollow dots without the 3M/6M trail
   const all1 = ev.map((e, q) => { const ty = y1(cum[e.t]), on = inc(e);
-    let pts = `${x(A(e))},${y1(cum[A(e)])}`; e[F].forEach(a => { if (a) pts += ` ${x(a.j)},${y1(cum[a.j])}`; });
+    let pts = `${x(A(e))},${y1(cum[A(e)])}`; e[F].forEach(a => { if (a) pts += ` ${x(a.j)},${y1(cum[a.j])}`; }); if (e.now) pts += ` ${x(e.now.j)},${y1(cum[e.now.j])}`;
     return `<g class="rb-dot" data-rb="${key(e)}">${on ? `<polyline points="${pts}" fill="none" stroke="#8b93a3" stroke-width="1.2" stroke-dasharray="3 2"/>
-      ${e[F].map(a => a ? `<circle cx="${x(a.j)}" cy="${y1(cum[a.j])}" r="4" fill="${rc(a.r)}"/>` : '').join('')}` : ''}
+      ${e[F].map(a => a ? `<circle cx="${x(a.j)}" cy="${y1(cum[a.j])}" r="4" fill="${rc(a.r)}"/>` : '').join('')}${e.now ? `<circle cx="${x(e.now.j)}" cy="${y1(cum[e.now.j])}" r="4" fill="#fff" stroke="${rc(e.now.r)}" stroke-width="2"/>` : ''}` : ''}
       ${isM ? (() => { const cx = x(e.m), cy = y1(cum[e.m]); return `<rect x="${cx - 5.5}" y="${cy - 5.5}" width="11" height="11" transform="rotate(45 ${cx} ${cy})" fill="#fff" stroke="${on ? MC : '#c3c9d4'}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="10" fill="transparent"/>`; })()
         : `${dmk(x(e.t), ty, on ? 'var(--neg)' : '#c3c9d4')}<circle cx="${x(e.t)}" cy="${ty}" r="10" fill="transparent"/>`}${tip(e, q)}</g>`; }).join('');   // Median tab marks only the Median day
   const H2b = H2;
@@ -1843,7 +1847,8 @@ function reboundInto(box, R){
       ${isM ? `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="${MC}" stroke-width="1.8"/>` : `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="var(--neg)" stroke-width="1.8"/>`}
       <text x="${X + 24}" y="${Y + 39.5}" font-size="12.5" fill="#6a7488">${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุด'}</text>${isM ? '' : `<text x="${c2}" y="${Y + 39.5}" font-size="12.5" font-weight="700" text-anchor="end" fill="#3d4659">${pct(e.dd)}</text>`}
       <line x1="${X + 8}" x2="${X + BW - 8}" y1="${Y + 48}" y2="${Y + 48}" stroke="#eceef2"/>
-      ${RB_H.map((h, k) => `<text y="${Y + 65 + k * 16}" font-size="15" font-weight="700"><tspan x="${X + 10}" fill="#6a7488">${hLab(h)}</tspan><tspan x="${c2}" text-anchor="end">${v(e[F][k])}</tspan></text>`).join('')}${tip(e, ev.indexOf(e))}</g>`; }).join('');
+      ${e.now ? `<text y="${Y + 65}" font-size="15" font-weight="700"><tspan x="${X + 10}" fill="#6a7488">ล่าสุด (${e.now.lab})</tspan><tspan x="${c2}" text-anchor="end">${v(e.now)}</tspan></text>`
+        : RB_H.map((h, k) => `<text y="${Y + 65 + k * 16}" font-size="15" font-weight="700"><tspan x="${X + 10}" fill="#6a7488">${hLab(h)}</tspan><tspan x="${c2}" text-anchor="end">${v(e[F][k])}</tspan></text>`).join('')}${tip(e, ev.indexOf(e))}</g>`; }).join('');
   const dias = [].filter(e => isM && boxed.has(e)).map(e => `<g class="rb-dot" data-rb="${key(e)}">${dia(e)}${tip(e, ev.indexOf(e))}</g>`).join('');   // only rounds with a box, so busy series stay readable
   const items = [];
   use.filter(e => !isM && !boxed.has(e) && use.length <= 8).forEach(e => items.push({e, pri: 0, i: e.t, dir: 1, txt: '', val: pct(e.dd), c: 'var(--neg)'}));   // boxed rounds show this % in the box
@@ -1862,7 +1867,8 @@ function reboundInto(box, R){
     return `<g class="rb-dot" data-rb="${key(o.e)}">${far ? `<line x1="${px}" y1="${py}" x2="${nx}" y2="${ny}" stroke="#aeb6c3" stroke-width="1"/>` : ''}
       <text x="${b.cx}" y="${b.yy}" text-anchor="middle" font-size="18" font-weight="700" stroke="#fff" stroke-width="5" paint-order="stroke">${o.txt ? `<tspan fill="#6a7488">${o.txt}</tspan><tspan fill="${o.c}" dx="4">${o.val}</tspan>` : `<tspan fill="${o.c}">${o.val}</tspan>`}</text>${tip(o.e, ev.indexOf(o.e))}</g>`; }).join('');
   const top1 = Math.min(0, ...P1.map(b => b.y0 - 2)), bot1 = Math.max(H1, ...P1.map(b => b.y1 + padB));
-  const medY = y2(med);
+  const medY = y2(med), ddAvg = use.length ? use.reduce((a, e) => a + e.dd, 0) / use.length : null, avgY = ddAvg == null ? null : y2(ddAvg), AC = '#b4532a';
+  const avgLy = avgY == null ? null : Math.abs(avgY - medY) < 24 ? (avgY >= medY ? medY + 24 : medY - 24) : avgY;   // keep the two value tags apart
   // light bands for every chosen episode: peak -> trough (red), trough -> 6M (green)
   const bandsAll = (H, green = true) => use.map(e => { const a = green ? A(e) : e.t, e6 = e[F][1] ? e[F][1].j : n - 1;
     return `<rect x="${x(e.pk)}" y="${padT}" width="${Math.max(1, x(a)-x(e.pk))}" height="${H-padT-padB}" fill="rgba(227,25,27,.11)"/>
@@ -1874,7 +1880,7 @@ function reboundInto(box, R){
     <path d="${path(dd, y2)}L${x(n-1)},${y2(0)}L${x(0)},${y2(0)}Z" fill="rgba(227,25,27,.16)"/>
     <path d="${path(dd, y2)}" fill="none" stroke="var(--neg)" stroke-width="1.3"/>
     <line x1="${padL}" x2="${W-padR}" y1="${medY}" y2="${medY}" stroke="var(--navy)" stroke-width="1.6" stroke-dasharray="7 4"/>
-    ${dots2}<rect x="${padL - 62}" y="${medY - 11}" width="58" height="22" rx="4" fill="var(--navy)"/><text x="${padL - 33}" y="${medY + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pct(med)}</text></svg>`;
+    ${avgY != null ? `<line x1="${padL}" x2="${W-padR}" y1="${avgY}" y2="${avgY}" stroke="${AC}" stroke-width="1.6" stroke-dasharray="2 3"/><rect x="${padL - 62}" y="${avgLy - 11}" width="58" height="22" rx="4" fill="${AC}"/><text x="${padL - 33}" y="${avgLy + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pct(ddAvg)}</text>` : ''}${dots2}<rect x="${padL - 62}" y="${medY - 11}" width="58" height="22" rx="4" fill="var(--navy)"/><text x="${padL - 33}" y="${medY + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pct(med)}</text></svg>`;
 
   // averages of the chosen episodes
   const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
@@ -1893,19 +1899,19 @@ function reboundInto(box, R){
       <span class="dl-all"><button type="button" data-rball="1">เลือกทั้งหมด</button><button type="button" data-rball="0">ไม่เลือกเลย</button></span></div>
     <div class="hp-tbl rb-tbl"><table><thead><tr><th></th><th>#</th><th>จุดสูงสุดก่อนลง</th><th>จุดต่ำสุด</th><th>Drawdown</th><th>ลงถึง Median</th>${RB_H.map(h => `<th>${hLab(h)}</th>`).join('')}<th>กลับถึงจุดสูงสุดเดิม</th></tr></thead><tbody>
     ${ev.map((e, q) => `<tr class="${inc(e) ? '' : 'off'}" data-rb="${key(e)}"><td><input type="checkbox" ${inc(e) ? 'checked' : ''} aria-label="รวมช่วงที่ ${q + 1}"></td><td>${q + 1}</td><td>${thDate(pf.dates[e.pk])}</td><td>${thDate(key(e))}</td>
-      <td class="neg">${pct(e.dd)}</td><td>${thDate(pf.dates[e.m])}</td>${e[F].map(cell).join('')}<td>${e.k != null ? recShort(WP.daysBetween(key(e), pf.dates[e.k])) : 'ยังไม่กลับ'}</td></tr>`).join('')}
+      <td class="neg">${pct(e.dd)}</td><td>${thDate(pf.dates[e.m])}</td>${e.now ? `<td class="${cls(e.now.r)}" title="ผลตอบแทนถึงวันล่าสุด ผ่านมา ${e.now.days} วัน">${pct(e.now.r)} <small style="color:var(--muted)">ล่าสุด (${e.now.lab})</small></td>${e[F].slice(1).map(cell).join('')}` : e[F].map(cell).join('')}<td>${e.k != null ? recShort(WP.daysBetween(key(e), pf.dates[e.k])) : 'ยังไม่กลับ'}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="4">เฉลี่ยรอบที่เลือก</td><td class="neg">${pct(avg(use.map(e => e.dd)))}</td><td></td>${RB_H.map((h, q) => { const a = avg(col(q)); return `<td class="${cls(a)}">${pct(a)}</td>`; }).join('')}<td>${recs.length ? recShort(avg(recs)) : '—'}</td></tr>
       <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>` : '';
 
   box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3><div class="eq-ctl"><span>${thDate(r.start)} – ${thDate(r.end)}</span></div></div>
-    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><label><input type="checkbox" data-rbplan ${pOn ? 'checked' : ''} ${bOn.size ? '' : 'disabled'}><i style="background:var(--navy)"></i>${R.title ? esc(R.title) : 'แผน'}</label><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}<small>ใช้ NAV ของกองทุน ${RB_BENCH.map(b => b.fund).join(' และ ')} แทนดัชนี</small></div></div>
+    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><label><input type="checkbox" data-rbplan ${pOn ? 'checked' : ''} ${bLines.length ? '' : 'disabled'}><i style="background:var(--navy)"></i>${R.title ? esc(R.title) : 'แผน'}</label><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.filter(b => b.id !== R.ix).map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}<small>ใช้ NAV ของกองทุน ${RB_BENCH.map(b => b.fund).join(' และ ')} แทนดัชนี${R.ix ? ' ดัชนีใช้ Median −10%' : ''}</small></div></div>
     <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown (<b>${pct(med)}</b>) แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
     ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า Median ในช่วงเวลานี้</div>`}
     <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
     <div id="rbFig" class="rb-fig rb-big">
     <div class="eq-sub">ผลตอบแทนสะสม${R.title ? ' ' + esc(R.title) : ''}</div>
     <div class="eq-legend">${isM && pOn ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}${isM || !pOn ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span>${pOn ? `<span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>` : ''}${bLines.map(l => `<span><i class="thin" style="border-color:${l.b.c};border-top-width:2.5px"></i>${l.b.name}</span>`).join('')}</div>${svg1}
-    <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span></div>${svg2}
+    <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span>${use.length ? `<span class="rb-med rb-avg"><i></i>เฉลี่ยรอบที่เลือก ${pct(use.reduce((a, e) => a + e.dd, 0) / use.length)}</span>` : ''}</div>${svg2}
     </div>
     ${tbl}`;
 
@@ -1933,6 +1939,13 @@ function reboundPage(root){
       state.plan = p.id; state.weights[p.id] = {...p.w};
       const r = compute(); title = `แผน ${p.no} ${p.name}`;
       if (r.pf && r.port) R = {pf: r.pf, med: r.port.cycDDMedian, start: r.start, end: r.end, okey: 'rbp-' + p.id, title};
+    } else if (RBP.sel.startsWith('ix-')){
+      // an index (through its fund's NAV); the cut-off for a round is a fixed -10% instead of a Median
+      const b = RB_BENCH.find(q => 'ix-' + q.id === RBP.sel), st = EQ.rbBmData && EQ.rbBmData[b.id]; title = b.name;
+      if (st === undefined){ rbBenchLoad(b).then(v => { (EQ.rbBmData = EQ.rbBmData || {})[b.id] = v; if (root.isConnected) draw(); }); }
+      else if (st){ const idx = st.d.map((d, i) => i).filter(i => st.d[i] >= state.start && st.d[i] <= state.end);
+        const pf = {dates: idx.map(i => st.d[i]), nav: idx.map(i => st.v[i])};
+        if (pf.dates.length >= 30) R = {pf, med: RB_IX_MED, start: pf.dates[0], end: pf.dates[pf.dates.length - 1], okey: 'rbi-' + b.id, title, ix: b.id}; }
     } else {
       const m = RBP.sel, pf = WP.portfolio(FULL, {[m]: 1}, state.start, state.end); title = m;
       if (pf.dates.length >= 30) R = {pf, med: WP.stats(pf, MODEL_INFO[m].filter / 100).cycDDMedian, start: pf.dates[0], end: pf.dates[pf.dates.length - 1], okey: 'rbm-' + m, title};
@@ -1941,9 +1954,10 @@ function reboundPage(root){
     // one compact bar: plans and models side by side, the period underneath
     root.innerHTML = `<div class="rbp-pick">
         <div class="rbp-top"><div class="rbp-grp"><span>แผน</span><div class="rbp-seg" role="radiogroup" aria-label="แผน">${plans.map(p => btn(p.id, 'แผน ' + p.no, p.name)).join('')}</div></div>
-        <div class="rbp-grp"><span>โมเดล</span><div class="rbp-seg" role="radiogroup" aria-label="โมเดล">${models.map(m => btn(m, m)).join('')}</div></div></div>
+        <div class="rbp-grp"><span>โมเดล</span><div class="rbp-seg" role="radiogroup" aria-label="โมเดล">${models.map(m => btn(m, m)).join('')}</div></div>
+        <div class="rbp-grp"><span>ดัชนี</span><div class="rbp-seg" role="radiogroup" aria-label="ดัชนี">${RB_BENCH.map(b => btn('ix-' + b.id, b.name, 'ใช้ NAV ของกองทุน ' + b.fund)).join('')}</div></div></div>
         <div id="rbpPeriod" class="rbp-per"></div></div>
-      <section class="eq rb-sec" id="rb">${R ? '' : '<div class="hint">ข้อมูลในช่วงนี้ไม่พอ</div>'}</section>`;
+      <section class="eq rb-sec" id="rb">${R ? '' : `<div class="hint">${RBP.sel.startsWith('ix-') && !(EQ.rbBmData && RB_BENCH.some(b => 'ix-' + b.id === RBP.sel && EQ.rbBmData[b.id] !== undefined)) ? 'กำลังโหลดข้อมูล' : 'ข้อมูลในช่วงนี้ไม่พอ'}</div>`}</section>`;
     root.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { RBP.sel = b.dataset.sel; draw(); });
     const pb = root.querySelector('#rbpPeriod'); pb.innerHTML = periodHTML(false, true, ['slide']); bindPeriod(pb, draw);   // the slide period is for the reports only
     if (R) reboundInto(root.querySelector('#rb'), R);
