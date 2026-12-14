@@ -415,7 +415,7 @@ function rowsHTML(c) {
 }
 function noteText(c) {
   return `ผลตอบแทน FIXEDSP คิดจากผลตอบแทนเฉลี่ยต่อปีย้อนหลัง ${thDate(FX.d[c.i0])} ถึง ${thDate(FX.d[c.i1])} ` +
-    `ส่วนที่อยู่ใน Cash Balance คิดดอกเบี้ย ${(c.rate * 100).toFixed(2)}% ต่อปี ส่วนที่อยู่ใน FIXEDSP ขายคืนแล้วได้เงิน T+2 ตัวเลขเป็นการประมาณการ ` +
+    `ส่วนที่อยู่ใน Cash Balance คิดดอกเบี้ย ${(c.rate * 100).toFixed(2)}% ต่อปี ตัวเลขเป็นการประมาณการ ` +
     `ผลตอบแทนในอดีตไม่ได้เป็นสิ่งยืนยันผลตอบแทนในอนาคต`;
 }
 
@@ -450,7 +450,7 @@ function renderOP(c) {
         <p class="op-sec">แบ่งเงิน ${fmtB(c.amt)} บาท</p>
         <div class="pie"><canvas id="oppie" width="300" height="300" style="width:150px;height:150px"></canvas>
           <div class="pie-leg">
-            <div><i style="background:#3478f6"></i>FIXEDSP ${wp}%<b>${fmtB(c.amt * c.w)} บาท</b><small>ขายคืนได้เงิน T+2</small></div>
+            <div><i style="background:#3478f6"></i>FIXEDSP ${wp}%*<b>${fmtB(c.amt * c.w)} บาท</b></div>
             <div><i style="background:#9aa3b2"></i>Cash Balance ${100 - wp}%<b>${fmtB(c.amt * (1 - c.w))} บาท</b><small>ใช้ซื้อหุ้นได้ทันที</small></div>
           </div></div>
         <div class="box"><div class="hd">ผลตอบแทนคาดหวัง พักเงิน ${mt}</div>
@@ -460,7 +460,7 @@ function renderOP(c) {
         </div>
       </div>
     </div>
-    <div class="op-foot">${noteText(c)}</div>`;
+    <div class="op-foot">* FIXEDSP ขายคืนแล้วได้เงิน T+2<br>${noteText(c)}</div>`;
   const lines = drawChart($("opcv"), c, { w: 690, h: 250, dpr: 2, fs: 11.5, L: 78, R: 96 });
   $("opcv").style.width = "690px"; $("opcv").style.height = "250px";
   drawPie($("oppie"), c.w);
