@@ -142,7 +142,8 @@ body.capturing #rbFig{padding:14px 18px 16px}
 .rb-ddh{display:flex;align-items:center;gap:18px}
 .rb-med{display:inline-flex;align-items:center;gap:8px;color:var(--navy);font-weight:700}
 .rb-med i{display:inline-block;width:26px;border-top:2px dashed var(--navy)}
-.rb-avg{color:#b4532a}.rb-avg i{border-top:2px dotted #b4532a}
+.rb-avg{color:#b4532a}
+.rb-tbl td.rb-now{background:#f6f7f9;color:var(--muted)}.rb-tbl td.rb-now small{font-size:12px;color:var(--muted)}.rb-avg i{border-top:2px dotted #b4532a}
 .rb-big .eq-sub{font-size:16px;margin-top:12px}
 .rb-big .eq-legend{font-size:14px;gap:6px 14px}
 .rb-tbl tbody tr.off td{color:#b0b7c3}
@@ -1904,9 +1905,9 @@ function reboundInto(box, R){
       <span class="dl-all"><button type="button" data-rball="1">เลือกทั้งหมด</button><button type="button" data-rball="0">ไม่เลือกเลย</button></span></div>
     <div class="hp-tbl rb-tbl"><table><thead><tr><th></th><th>#</th><th>จุดสูงสุดก่อนลง</th><th>จุดต่ำสุด</th><th>Drawdown</th><th>ลงถึง Median</th>${RB_H.map(h => `<th>${hLab(h)}</th>`).join('')}<th>กลับถึงจุดสูงสุดเดิม</th></tr></thead><tbody>
     ${ev.map((e, q) => `<tr class="${inc(e) ? '' : 'off'}" data-rb="${key(e)}"><td><input type="checkbox" ${inc(e) ? 'checked' : ''} aria-label="รวมช่วงที่ ${q + 1}"></td><td>${q + 1}</td><td>${thDate(pf.dates[e.pk])}</td><td>${thDate(key(e))}</td>
-      <td class="neg">${pct(e.dd)}</td><td>${thDate(pf.dates[e.m])}</td>${e.now ? `<td class="${cls(e.now.r)}" title="ผลตอบแทนถึงวันล่าสุด ผ่านมา ${e.now.days} วัน">${pct(e.now.r)} <small style="color:var(--muted)">ล่าสุด (${e.now.lab})</small></td>${e[F].slice(1).map(cell).join('')}` : e[F].map(cell).join('')}<td>${e.k != null ? recShort(WP.daysBetween(key(e), pf.dates[e.k])) : 'ยังไม่กลับ'}</td></tr>`).join('')}
+      <td class="neg">${pct(e.dd)}</td><td>${thDate(pf.dates[e.m])}</td>${e.now ? `<td class="rb-now" title="ผลตอบแทนถึงวันล่าสุด ผ่านมา ${e.now.days} วัน ยังไม่ครบ 3M"><span class="${cls(e.now.r)}">${pct(e.now.r)}*</span><br><small>(ล่าสุด ${e.now.lab})</small></td>${e[F].slice(1).map(cell).join('')}` : e[F].map(cell).join('')}<td>${e.k != null ? recShort(WP.daysBetween(key(e), pf.dates[e.k])) : 'ยังไม่กลับ'}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="4">เฉลี่ยรอบที่เลือก</td><td class="neg">${pct(avg(use.map(e => e.dd)))}</td><td></td>${RB_H.map((h, q) => { const a = avg(col(q)); return `<td class="${cls(a)}">${pct(a)}</td>`; }).join('')}<td>${recs.length ? recShort(avg(recs)) : '—'}</td></tr>
-      <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>` : '';
+      <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>${ev.some(e => e.now) ? `<div class="hint" style="margin-top:6px">* รอบที่ยังไม่ครบ 3M แสดงผลตอบแทนถึงวันล่าสุด ไม่นำไปคิดค่าเฉลี่ยและโอกาสเป็นบวก</div>` : ''}` : '';
 
   box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3><div class="eq-ctl"><span>${thDate(r.start)} – ${thDate(r.end)}</span></div></div>
     <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.filter(b => b.id !== R.ix).map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}<small>ใช้ NAV ของกองทุน ${RB_BENCH.map(b => b.fund).join(' และ ')} แทนดัชนี${R.ix ? ' ดัชนีใช้ Median −10%' : ''}</small></div></div>
