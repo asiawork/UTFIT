@@ -1837,16 +1837,18 @@ function reboundInto(box, R){
     let wHit = 400; const score = q => { const [ax, ay] = end(q); return Math.hypot(px - ax, py - ay) + wHit * segHits(ax, ay, px, py); };
     // an arrow must not run through a box already placed, and a new box must not sit on an earlier arrow
     const cross = q => { const [ax, ay] = end(q); return BXR.some(o => { for (let t = 0.05; t < 0.95; t += 0.03){ const X = ax + (px - ax) * t, Y = ay + (py - ay) * t; if (X > o.x0 - 3 && X < o.x1 + 3 && Y > o.y0 - 3 && Y < o.y1 + 3) return true; } return false; }); };
-    let free = c.filter(q => !hit(q)), clean = free.filter(q => !cross(q));
+    // boxes keep date order left to right: an earlier round's box stays left of a later round's box
+    const inOrder = q => { const cx = (q.x0 + q.x1) / 2; return BXR.every(o => o.i < A(e) ? cx > (o.x0 + o.x1) / 2 + 4 : cx < (o.x0 + o.x1) / 2 - 4); };
+    let free = c.filter(q => !hit(q) && inOrder(q)), clean = free.filter(q => !cross(q));
     if (!clean.length){   // nothing near the point: look further out across the whole plot before letting an arrow cross a box
       const far = []; for (let dx = -720; dx <= 720; dx += 36) for (let yy = padT; yy <= H1 - padB - bh; yy += 18) far.push(at(px + dx, yy));
-      clean = far.filter(q => !hit(q) && !cross(q)); wHit = 25;   // out here a short arrow matters more than one that crosses the line
+      clean = far.filter(q => !hit(q) && !cross(q) && inOrder(q)); wHit = 25;   // out here a short arrow matters more than one that crosses the line
     }
     if (clean.length) free = clean; else if (!e.now) free = [];   // older rounds rather go without a box (the table has them)
     const nHit = q => P1.filter(o => q.x0 < o.x1 && q.x1 > o.x0 && q.y0 < o.y1 && q.y1 > o.y0).length;
-    if (!free.length && e.now) free.push(c.reduce((a, q) => nHit(q) < nHit(a) ? q : a));   // the latest round always gets its box
+    if (!free.length && e.now){ const oc = c.filter(inOrder); free.push((oc.length ? oc : c).reduce((a, q) => nHit(q) < nHit(a) ? q : a)); }   // the latest round always gets its box
     if (!free.length) return '';
-    const b = free.reduce((a, q) => score(q) < score(a) ? q : a); P1.push(b); BXR.push(b); boxed.add(e);
+    const b = free.reduce((a, q) => score(q) < score(a) ? q : a); P1.push(b); BXR.push({...b, i: A(e)}); boxed.add(e);
     { const [ax, ay] = end(b); for (let t = 0; t <= 1; t += 0.05){ const X = ax + (px - ax) * t, Y = ay + (py - ay) * t; P1.push({x0: X - 2, x1: X + 2, y0: Y - 2, y1: Y + 2}); } }
     const X = b.x0, Y = b.y0, c2 = X + BW - 10;
     const [ax, ay] = end(b), L = Math.hypot(px - ax, py - ay) || 1, ux = (px - ax) / L, uy = (py - ay) / L;
