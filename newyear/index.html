@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>จับฉลากปีใหม่ | UTFIT</title>
+<title>จับฉลากปีใหม่ กับทีมกองทุนรวม</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -151,17 +151,31 @@ a.gold{display:inline-flex;align-items:center;justify-content:center;text-decora
 .hgo{display:grid;gap:14px;justify-items:center}
 .hsum{color:#c6cde6;font-size:17px;display:flex;gap:22px;flex-wrap:wrap;justify-content:center}.hsum b{color:#fff;font-size:20px}
 .big{font-size:28px;min-height:76px;padding:0 64px;border-radius:20px}
+.top h1 em{font-style:normal;font-size:.55em;color:#fff;font-weight:600;letter-spacing:0;white-space:nowrap}
+body[data-v=home] .top h1{display:none}body[data-v=home] .top{justify-content:flex-end}
+body[data-v=home] .top{padding-top:16px;padding-bottom:0}body[data-v=home] main{padding-top:4px}
+.htitle{text-align:center}
+.hk{font:800 clamp(48px,6.4vw,88px)/1.05 var(--head);color:#fff;letter-spacing:-.02em;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.hk span{background:linear-gradient(180deg,#fff3c4 0%,#f0c95e 45%,#b8862c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;margin-left:.15em}
+.hs{font:700 clamp(26px,3.4vw,40px)/1.2 var(--head);color:#fff;margin-top:6px}
+.hr{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px;font:600 clamp(16px,1.7vw,20px) var(--body);color:#f6dc8c}
+.hr i{display:block;width:clamp(30px,8vw,110px);height:2px;background:linear-gradient(90deg,transparent,#d6a640)}.hr i:last-child{transform:scaleX(-1)}
+.hstage{position:relative;width:100%;display:grid;justify-items:center;padding:18px 0}
+.hstage::before{content:"";position:absolute;inset:-30px 0;background:radial-gradient(closest-side,rgba(246,220,140,.32),rgba(246,220,140,0));pointer-events:none}
+.hcard{position:relative;outline:2px solid rgba(214,168,72,.55);outline-offset:8px}
+body[data-v=home] .hcard{max-width:min(1000px,calc((100vh - 470px)*1.33))}
+.hero{gap:14px}
 </style>
 </head>
 <body>
 <header><div class="top">
-<h1><small>ยอดขายทุก 10 ล้านบาท = 1 สิทธิ์ลุ้นรางวัล</small>จับฉลาก<span>ปีใหม่</span></h1>
+<h1><small>ยอดลงทุน Auto Top Funds ทุก 10 ล้านบาท วันที่ 15 ถึง 25 ธ.ค. รับ 1 สิทธิ์</small>จับฉลาก<span>ปีใหม่</span> <em>กับทีมกองทุนรวม</em></h1>
 <nav><a href="#home" data-n="home">หน้าแรก</a><a href="#draw" data-n="draw">จับรางวัล</a><a href="#winners" data-n="winners">ผู้ได้รางวัล</a><a href="#setup" data-n="setup">ตั้งค่า</a></nav>
 </div></header>
 <main>
 <section data-v="home">
-<div class="hero"><div class="hcard"><img id="allImg" alt="ของรางวัลทั้งหมด 19 รางวัล"></div>
-<div class="hgo"><div class="hsum" id="hSum"></div><a class="gold big" href="#draw" id="goDraw">จับรางวัล</a></div></div>
+<div class="hero"><div class="htitle"><div class="hk">จับฉลาก<span>ปีใหม่</span></div><div class="hs">กับทีมกองทุนรวม</div><div class="hr"><i></i>ยอดลงทุน Auto Top Funds ทุก 10 ล้านบาท วันที่ 15 ถึง 25 ธ.ค. รับ 1 สิทธิ์<i></i></div></div><div class="hstage"><div class="hcard"><img id="allImg" alt="ของรางวัลทั้งหมด 19 รางวัล"></div>
+</div><div class="hgo"><div class="hsum" id="hSum"></div><a class="gold big" href="#draw" id="goDraw">จับรางวัล</a></div></div>
 </section>
 <section data-v="draw">
 <div class="st">
@@ -232,7 +246,7 @@ const pool=()=>{const w=won();return S.people.filter(p=>!w.has(p.id))};
 function nextPrize(){const done=new Set(S.wins.map(w=>w.no));const l=[...S.prizes].sort((a,b)=>S.order==='desc'?b.no-a.no:a.no-b.no);return l.find(p=>!done.has(p.no))}
 function pick(){const p=pool(),tot=p.reduce((s,x)=>s+x.t,0);if(!tot)return null;const r=new Uint32Array(1);crypto.getRandomValues(r);let k=r[0]%tot;for(const x of p){if(k<x.t)return x;k-=x.t}}
 /* views */
-function route(){const v=(location.hash||'#home').slice(1);const ok=['home','draw','winners','setup'].includes(v)?v:'home';document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('show',s.dataset.v===ok));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===ok));render()}
+function route(){const v=(location.hash||'#home').slice(1);const ok=['home','draw','winners','setup'].includes(v)?v:'home';document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('show',s.dataset.v===ok));document.body.dataset.v=ok;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===ok));render()}
 function render(){
 const np=nextPrize(),p=pool();
 $('sT').textContent=p.reduce((s,x)=>s+x.t,0).toLocaleString();$('sP').textContent=p.length;$('sR').textContent=S.prizes.length-S.wins.length;if(!$('allImg').src)$('allImg').src=ALL;$('hSum').innerHTML=`<span>ของรางวัล <b>${S.prizes.length}</b> รางวัล</span><span>ผู้มีสิทธิ์ <b>${p.length}</b> คน รวม <b>${p.reduce((s,x)=>s+x.t,0).toLocaleString()}</b> สิทธิ์</span>`;
