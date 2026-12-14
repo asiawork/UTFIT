@@ -112,7 +112,8 @@
       <div class="op-acts">
         <input type="file" id="upFile" accept=".csv,.txt,text/csv" hidden>
         <button class="upbtn" id="upBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6.5 7.5 10 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="upLabel">อัปโหลดไฟล์ Model Performance</span></button>
-        <div class="dlgrp"><span>ดาวน์โหลดรายงาน</span><button data-k="rep" data-f="pptx">PowerPoint</button><button data-k="rep" data-f="pdf">PDF</button></div>
+        <div class="dlgrp"><span>One Page A4</span><button data-k="op" data-f="png">PNG</button><button data-k="op" data-f="pptx">PowerPoint</button><button data-k="op" data-f="pdf">PDF</button></div>
+        <div class="dlgrp"><span>รายงาน</span><button data-k="rep" data-f="pptx">PowerPoint</button><button data-k="rep" data-f="pdf">PDF</button></div>
       </div></div>
     <div class="peerrow"><label for="peerYtd">ค่าเฉลี่ยกลุ่ม Short Term General Bond YTD <span id="peerYear"></span></label>
       <span class="peerin"><input type="number" id="peerYtd" step="0.01" placeholder="เช่น 0.73"> %</span>
@@ -507,7 +508,7 @@ async function exportDeck(fmt) {
 }
 document.querySelectorAll(".dlgrp button").forEach(b => b.onclick = async () => {
   const all = document.querySelectorAll(".dlgrp button"); all.forEach(x => x.disabled = true);
-  try { say("กำลังสร้างไฟล์…"); await exportDeck(b.dataset.f); say(""); }
+  try { say("กำลังสร้างไฟล์…"); b.dataset.k === "op" ? await runOnePage(b.dataset.f) : await exportDeck(b.dataset.f); say(""); }
   catch (err) { console.error(err); say(err.message, true); } finally { all.forEach(x => x.disabled = false); }
 });
 
@@ -523,6 +524,61 @@ const saveAs = (blob, name) => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
+/* ---------- One Page A4 แนวตั้ง: รวม 2 หน้าของรายงาน (กราฟเส้น % แล้วตามด้วยการจัดสรรเงินและกราฟแท่ง) ในหน้าเดียว
+   พิกัดเป็น px ที่ 96 dpi (794 x 1123) */
+async function onePagePptx(c) {
+  if (!window.PptxGenJS) await loadScript(PPTX_URL);
+  const t = T(c), NAVY = "0F1A3C", MUTE = "6B7280", GREEN = "0F8A4B", INK = "1F2937", I = (v) => v / 96;
+  const XB = "BLS ExtraBold", HB = "BLS Bold", TX = "BLS Text", TB = "BLS Text Bold";
+  const pptx = new PptxGenJS(); pptx.defineLayout({ name: "A4P", width: 8.27, height: 11.69 }); pptx.layout = "A4P";
+  const s = pptx.addSlide(), X0 = 40, W = 714;
+  s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 8.27, h: I(104), fill: { color: NAVY }, line: { color: NAVY } });
+  s.addText(t.title, { x: I(X0), y: I(18), w: I(W), h: I(40), fontFace: XB, fontSize: 20, color: "FFFFFF", margin: 0, valign: "middle" });
+  s.addText(t.sub, { x: I(X0), y: I(62), w: I(W), h: I(26), fontFace: TX, fontSize: 10.5, color: "E5E8F0", margin: 0, valign: "middle" });
+  const sec = (txt, y) => {
+    s.addText(txt, { x: I(X0), y: I(y), w: I(W), h: I(24), fontFace: HB, fontSize: 12, color: NAVY, margin: 0, valign: "middle" });
+    s.addShape(pptx.ShapeType.line, { x: I(X0), y: I(y + 29), w: I(W), h: 0, line: { color: NAVY, width: 1.25 } });
+  };
+  const chart = (fn, y, h) => { const cv = document.createElement("canvas"); fn(cv, c, { w: W, h, dpr: 3 }); s.addImage({ data: cv.toDataURL("image/png"), x: I(X0), y: I(y), w: I(W), h: I(h) }); };
+  const legend = (items, y) => s.addText(items.flatMap(([col, txt, green], i) => [
+      ...(col ? [{ text: "■ ", options: { color: col } }] : []),
+      { text: txt + (i < items.length - 1 ? "     " : ""), options: green ? { color: GREEN, fontFace: TB } : {} }]),
+    { x: I(X0), y: I(y), w: I(W), h: I(20), fontFace: TX, fontSize: 9.5, color: INK, align: "center", margin: 0 });
+  // กราฟเส้น %
+  sec(t.lineT, 124); chart(drawLine, 164, 300);
+  legend([["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName]], 470);
+  // การจัดสรรเงิน + ผลตอบแทนส่วนเพิ่ม
+  sec("การจัดสรรเงิน", 510);
+  const pie = document.createElement("canvas"); drawPie(pie, c.w, 400);
+  s.addImage({ data: pie.toDataURL("image/png"), x: I(X0), y: I(552), w: I(104), h: I(104) });
+  s.addText([
+    { text: "■ ", options: { color: "3478F6" } }, { text: `FIXEDSP ${c.wp}%*`, options: { breakLine: true } },
+    { text: `${fmtB(c.amt * c.w)} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 12.5, breakLine: true } },
+    { text: "■ ", options: { color: "9AA3B2" } }, { text: `Cash Balance ${100 - c.wp}%`, options: { breakLine: true } },
+    { text: `${fmtB(c.amt * (1 - c.w))} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 12.5 } },
+  ], { x: I(X0 + 122), y: I(552), w: I(220), h: I(104), fontFace: TX, fontSize: 10, color: INK, valign: "middle", margin: 0 });
+  s.addShape(pptx.ShapeType.rect, { x: I(X0 + 384), y: I(560), w: I(330), h: I(90), fill: { color: "FFFFFF" }, line: { color: "C9D0DE", width: 1 } });
+  s.addText(t.sumT, { x: I(X0 + 398), y: I(568), w: I(302), h: I(22), fontFace: TX, fontSize: 10, color: MUTE, margin: 0, align: "right" });
+  s.addText(t.sumV, { x: I(X0 + 398), y: I(594), w: I(302), h: I(46), fontFace: HB, fontSize: 24, color: GREEN, margin: 0, align: "right", valign: "middle" });
+  // กราฟแท่ง (บาท)
+  sec(t.barT, 684); chart(drawBars, 722, 290);
+  legend([["9AA3B2", "Cash Balance"], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่ม", true]], 1016);
+  // หมายเหตุ
+  s.addShape(pptx.ShapeType.line, { x: I(X0), y: I(1050), w: I(W), h: 0, line: { color: "E3E7EF", width: 0.75 } });
+  s.addText(t.notes.map((x, i) => ({ text: x, options: { breakLine: i < t.notes.length - 1 } })),
+    { x: I(X0), y: I(1056), w: I(W), h: I(56), fontFace: TX, fontSize: 7.5, color: MUTE, margin: 0, valign: "top" });
+  return pptx.write({ outputType: "blob" });
+}
+async function runOnePage(fmt) {
+  const c = calc(); let out = await onePagePptx(c);
+  if (fmt !== "pptx") {
+    await pdfLibs(); const zip = await JSZip.loadAsync(await out.arrayBuffer());
+    if (fmt === "pdf") out = await PptxPdf.render(zip, { jsPDF: window.jspdf.jsPDF, scale: 4, quality: 0.95 });
+    else { const [cv] = await PptxPdf.renderCanvases(zip, 300 / 72); out = await new Promise(r => cv.toBlob(r, "image/png")); }
+  }
+  saveAs(out, `FIXEDSP_CashBalance_OnePage_${c.wp}-${100 - c.wp}.${fmt}`);
+}
+
 /* อัปโหลดไฟล์ Model Performance (ใช้ร่วมกับทุกเครื่องมือในหมวด Auto Top Funds) */
 async function fileStatus() {
   const s = await UTFIT_ATF.get();
