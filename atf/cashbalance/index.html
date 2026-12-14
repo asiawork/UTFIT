@@ -101,7 +101,8 @@
   .fundsel { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
   .fundsel:empty { display: none; }
   .chip { display: flex; align-items: center; gap: 8px; border: 1px solid #d6dbe6; border-radius: 8px; padding: 4px 4px 4px 10px; background: #fff; }
-  .chip i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .chip .sw { position: relative; width: 14px; height: 14px; border-radius: 50%; flex: none; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+  .chip .sw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
   .chip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chip button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 6px; }
   .fundrow input[type=search] { width: 100%; box-sizing: border-box; font: inherit; padding: 7px 10px; border: 1px solid #d6dbe6; border-radius: 8px; margin: 10px 0 4px; }
@@ -727,7 +728,7 @@ function fundExtra(c) {                  // ผลตอบแทนสะสม
   });
 }
 function renderFunds() {
-  $("fundChips").innerHTML = FSEL.map((f, i) => `<div class="chip"><i style="background:${f.col}"></i><span>${f.name}</span><button data-rm="${i}" aria-label="เอาออก">×</button></div>`).join("");
+  $("fundChips").innerHTML = FSEL.map((f, i) => `<div class="chip"><label class="sw" style="background:${f.col}" title="เปลี่ยนสีเส้น"><input type="color" data-col="${i}" value="${f.col}"></label><span>${f.name}</span><button data-rm="${i}" aria-label="เอาออก">×</button></div>`).join("");
   $("fundMsg").textContent = FSEL.length && !FX ? "เส้นกองทุนจะขึ้นเมื่ออัปโหลดไฟล์ Model Performance แล้ว เพราะกราฟต้องใช้ช่วงวันที่ของ FIXEDSP" : "";
 }
 function drawGroups() {
@@ -747,11 +748,12 @@ $("fundGroups").addEventListener("change", async (e) => {
   if (e.target.checked) {
     if (FSEL.length >= FUND_MAX) { e.target.checked = false; return; }
     const f = FIDX.groups.flatMap(g => g.funds).find(x => x.name === n), used = new Set(FSEL.map(x => x.col));
-    const o = { name: n, col: FUND_COLS.find(c => !used.has(c)) }; FSEL.push(o);
+    const o = { name: n, col: FUND_COLS.find(c => !used.has(c)) || FUND_COLS[FSEL.length % FUND_MAX] }; FSEL.push(o);
     renderFunds(); try { Object.assign(o, await fundData(f)); } catch (er) { FSEL = FSEL.filter(x => x !== o); }
   } else FSEL = FSEL.filter(x => x.name !== n);
   renderFunds(); drawGroups(); render();
 });
+$("fundChips").addEventListener("input", (e) => { const i = e.target.dataset.col; if (i == null) return; FSEL[+i].col = e.target.value; e.target.parentElement.style.background = e.target.value; render(); });
 $("fundChips").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; FSEL.splice(+b.dataset.rm, 1); renderFunds(); drawGroups(); render(); });
 renderFunds(); fundIndex().then(drawGroups).catch(() => { $("fundGroups").innerHTML = `<p class="fundmsg">โหลดรายชื่อกองทุนไม่ได้</p>`; });
 
