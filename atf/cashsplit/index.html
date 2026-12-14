@@ -433,7 +433,7 @@ function update() {
   $("chTitle").textContent = `ถ้าพักเงิน ${fmtB(c.amt)} บาท ตั้งแต่ ${thDate(FX.d[c.i0])}`;
   const lines = drawChart($("cv"), c);
   $("legend").innerHTML = lines.map(l => `<span><i style="background:${l.col};height:${l.lw > 3 ? 4 : 3}px"></i>${l.name}</span>`).join("");
-  $("tbTitle").textContent = `ดอกผลของเงิน ${fmtB(c.amt)} บาท ตามระยะเวลาที่พัก`;
+  $("tbTitle").textContent = `ผลตอบแทนคาดหวังของเงิน ${fmtB(c.amt)} บาท`;
   $("tb").innerHTML = rowsHTML(c);
   $("note").textContent = noteText(c);
   renderOP(c);
@@ -445,7 +445,7 @@ function renderOP(c) {
     <div class="op-top"><div><h3>เปรียบเทียบผลตอบแทนระหว่างพักเงินรอซื้อหุ้น</h3><p>แบ่ง ${wp}% ของเงิน ${fmtB(c.amt)} บาท จาก Cash Balance ไปพักใน FIXEDSP</p></div></div>
     <div class="op-body">
       <div><p class="op-cap">มูลค่าเงิน ${fmtB(c.amt)} บาท ตั้งแต่ ${thDate(FX.d[c.i0])}</p><canvas id="opcv"></canvas><div class="legend" id="opleg" style="font-size:12px;margin-top:2px"></div>
-        <p class="op-cap" style="margin-top:12px">ดอกผลตามระยะเวลาที่พัก</p><table>${rowsHTML(c)}</table></div>
+        <p class="op-cap" style="margin-top:12px">ผลตอบแทนคาดหวัง</p><table>${rowsHTML(c)}</table></div>
       <div>
         <p class="op-sec">แบ่งเงิน ${fmtB(c.amt)} บาท</p>
         <div class="pie"><canvas id="oppie" width="300" height="300" style="width:150px;height:150px"></canvas>
@@ -453,7 +453,7 @@ function renderOP(c) {
             <div><i style="background:#3478f6"></i>FIXEDSP ${wp}%<b>${fmtB(c.amt * c.w)} บาท</b><small>ขายคืนได้เงิน T+2</small></div>
             <div><i style="background:#9aa3b2"></i>Cash Balance ${100 - wp}%<b>${fmtB(c.amt * (1 - c.w))} บาท</b><small>ใช้ซื้อหุ้นได้ทันที</small></div>
           </div></div>
-        <div class="box"><div class="hd">ดอกผลเมื่อพักเงิน ${mt}</div>
+        <div class="box"><div class="hd">ผลตอบแทนคาดหวัง พักเงิน ${mt}</div>
           <div class="r"><span>Cash Balance</span><b>${fmtB(base)} บาท</b></div>
           <div class="r"><span>Cash Balance ${100 - wp}% FIXEDSP ${wp}%</span><b>${fmtB(mix)} บาท</b></div>
           <div class="r sum"><span>ได้เพิ่มขึ้น</span><b>+${fmtB(mix - base)} บาท</b></div>
