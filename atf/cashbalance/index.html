@@ -64,10 +64,20 @@
   .dlbtn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--font-text); padding: 10px 16px; border-radius: 12px;
            background: var(--navy); color: #fff; border: 0; cursor: pointer; }
   .dlbtn svg { width: 17px; height: 17px; }
+  .op-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .op-head h2 { margin: 0; }
+  .op-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+  .upbtn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--font-text); padding: 10px 16px; border-radius: 12px;
+           background: #fff; color: var(--navy); border: 1px solid #d6dbe6; cursor: pointer; }
+  .upbtn svg { width: 17px; height: 17px; }
+  .upbtn.has { background: #e7f7ef; color: #0b6b3a; border-color: #bfe8d2; }
+  .dlnote { font-size: 13px; color: var(--muted); margin: 10px 0 16px; }
+  #dlMsg { color: var(--navy); font-weight: 600; } #dlMsg.bad { color: #c62828; }
   .dlbtn[disabled] { opacity: .6; cursor: wait; }
   @media (max-width: 900px) { .inputs { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .inputs { grid-template-columns: 1fr; } }
 </style>
+<script src="../../shared/atf-store.js"></script>
 <script src="../../shared/nav.js" data-section="atf" data-title="FIXEDSP + Cash Balance"></script>
 </head>
 <body>
@@ -94,7 +104,13 @@
   </section>
 
   <section class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2 style="margin:0">One Page</h2><button class="dlbtn" id="dlPptx"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>ดาวน์โหลด PowerPoint</button></div>
+    <div class="op-head"><h2>One Page</h2>
+      <div class="op-acts">
+        <input type="file" id="upFile" accept=".csv,.txt,text/csv" hidden>
+        <button class="upbtn" id="upBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6.5 7.5 10 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="upLabel">อัปโหลดไฟล์ Model Performance</span></button>
+        <button class="dlbtn" id="dlPptx"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>ดาวน์โหลด PowerPoint</button>
+      </div></div>
+    <p class="dlnote">ไฟล์ PowerPoint ใช้หน้าแบบ Ver. SP Only และเพิ่มหน้าเปรียบเทียบนี้เป็นหน้าที่ 2 ต้องอัปโหลดไฟล์ Model Performance จาก Tableau ที่มี FIXEDSP ก่อน <span id="dlMsg"></span></p>
     <div class="op-wrap"><div id="op"></div></div>
   </section>
 </main>
@@ -169,7 +185,7 @@ function drawPie(cv, w, S = 220) {
 }
 
 const T = (c) => ({
-  title: "เพิ่มโอกาสรับผลตอบแทนจากเงินพักรอซื้อหุ้น ด้วย FIXEDSP",
+  title: "เพิ่มผลตอบแทนให้เงินพักรอซื้อหุ้นด้วย FIXEDSP",
   sub: `ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน Cash Balance ${100 - c.wp}%`,
   sumT: `ผลตอบแทนส่วนเพิ่มโดยประมาณ ${monTxt(c.rows.at(-1).m)}`,
   sumV: `+${fmtB(c.rows.at(-1).add)} บาท`,
@@ -181,70 +197,171 @@ const T = (c) => ({
   info: FX_INFO.map(([k, v]) => [k, v ?? (c.fxr * 100).toFixed(2) + "% (โดยประมาณ)"]),
 });
 
-/* ---------- PowerPoint (16:9 ข้อความและตารางแก้ได้ กราฟเป็นรูป) */
+/* ---------- PowerPoint: ไฟล์ Ver. SP Only (สร้างจากหน้า Auto Top Funds vs รายกองใน iframe) แล้วแทรกหน้านี้เป็นหน้า 2 */
 const PPTX_URL = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
 const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("โหลดไลบรารีไม่ได้")); document.head.appendChild(s); });
-async function exportPptx() {
+const say = (t, bad) => { const el = $("dlMsg"); el.textContent = t || ""; el.classList.toggle("bad", !!bad); };
+
+// สไลด์ Cash Balance (เนื้อหาใต้หัวข้อ) สร้างด้วย pptxgenjs ขนาด 16:9 เท่าแม่แบบ
+async function cashSlidePptx(c) {
   if (!window.PptxGenJS) await loadScript(PPTX_URL);
-  const c = calc(), t = T(c);
-  const NAVY = "0F1A3C", MUTE = "6B7280", GREEN = "0F8A4B";
-  const H1 = "BLS ExtraBold", HB = "BLS Bold", TX = "BLS Text", TB = "BLS Text Bold";
+  const t = T(c), NAVY = "0F1A3C", MUTE = "6B7280", GREEN = "0F8A4B";
+  const HB = "BLS Bold", TX = "BLS Text", TB = "BLS Text Bold";
   const pptx = new PptxGenJS(); pptx.layout = "LAYOUT_WIDE";
-  const s = pptx.addSlide(); s.background = { color: "FFFFFF" };
-  s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.333, h: 1.15, fill: { color: NAVY }, line: { color: NAVY } });
-  s.addText(t.title, { x: 0.5, y: 0.14, w: 12.3, h: 0.55, fontFace: H1, fontSize: 24, color: "FFFFFF", margin: 0 });
-  s.addText(t.sub, { x: 0.5, y: 0.68, w: 12.3, h: 0.35, fontFace: TX, fontSize: 13, color: "FFFFFF", margin: 0 });
+  const s = pptx.addSlide();
   const sec = (txt, x, y, w) => {
     s.addText(txt, { x, y, w, h: 0.32, fontFace: HB, fontSize: 14, color: NAVY, margin: 0 });
     s.addShape(pptx.ShapeType.line, { x, y: y + 0.36, w, h: 0, line: { color: NAVY, width: 1.5 } });
   };
+  s.addText(t.sub, { x: 0.45, y: 1.32, w: 12.4, h: 0.32, fontFace: TX, fontSize: 13, color: "1F2937", margin: 0 });
   // ซ้าย: การจัดสรรเงิน
-  const LX = 0.5, LW = 7.4;
-  sec("การจัดสรรเงิน", LX, 1.4, LW);
+  const LX = 0.45, LW = 4.1;
+  sec("การจัดสรรเงิน", LX, 1.85, LW);
   const pie = document.createElement("canvas"); drawPie(pie, c.w, 400);
-  s.addImage({ data: pie.toDataURL("image/png"), x: LX, y: 1.92, w: 1.15, h: 1.15 });
+  s.addImage({ data: pie.toDataURL("image/png"), x: LX, y: 2.42, w: 1.45, h: 1.45 });
   s.addText([
-    { text: `■ `, options: { color: "3478F6", fontFace: TX } }, { text: `FIXEDSP ${c.wp}%*   `, options: { fontFace: TX, color: "1F2937" } },
+    { text: "■ ", options: { color: "3478F6" } }, { text: `FIXEDSP ${c.wp}%*`, options: { breakLine: true } },
     { text: `${fmtB(c.amt * c.w)} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 15, breakLine: true } },
-    { text: `■ `, options: { color: "9AA3B2", fontFace: TX } }, { text: `Cash Balance ${100 - c.wp}%   `, options: { fontFace: TX, color: "1F2937" } },
+    { text: "■ ", options: { color: "9AA3B2" } }, { text: `Cash Balance ${100 - c.wp}%`, options: { breakLine: true } },
     { text: `${fmtB(c.amt * (1 - c.w))} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 15 } },
-  ], { x: LX + 1.3, y: 2.0, w: 3.4, h: 1.0, fontSize: 12, valign: "middle", margin: 0, paraSpaceAfter: 6 });
-  s.addShape(pptx.ShapeType.rect, { x: LX + 4.75, y: 2.0, w: 2.65, h: 1.0, fill: { color: "FFFFFF" }, line: { color: "C9D0DE", width: 1 } });
-  s.addText(t.sumT, { x: LX + 4.85, y: 2.08, w: 2.45, h: 0.3, fontFace: TX, fontSize: 10.5, color: MUTE, align: "right", margin: 0 });
-  s.addText(t.sumV, { x: LX + 4.85, y: 2.4, w: 2.45, h: 0.5, fontFace: HB, fontSize: 24, color: GREEN, align: "right", margin: 0 });
-  // ซ้าย: กราฟผลตอบแทน
-  sec("ผลตอบแทนคาดหวังตามระยะเวลาพักเงิน (บาท)", LX, 3.3, LW);
-  const bar = document.createElement("canvas"); drawBars(bar, c, { w: 740, h: 290, dpr: 3 });
-  s.addImage({ data: bar.toDataURL("image/png"), x: LX + 0.25, y: 3.82, w: 6.9, h: 6.9 * 290 / 740 });
+  ], { x: LX + 1.65, y: 2.38, w: 2.45, h: 1.55, fontFace: TX, fontSize: 11.5, color: "1F2937", valign: "middle", margin: 0, paraSpaceAfter: 2 });
+  s.addShape(pptx.ShapeType.rect, { x: LX, y: 4.25, w: LW, h: 1.25, fill: { color: "FFFFFF" }, line: { color: "C9D0DE", width: 1 } });
+  s.addText(t.sumT, { x: LX + 0.15, y: 4.35, w: LW - 0.3, h: 0.32, fontFace: TX, fontSize: 11.5, color: MUTE, margin: 0 });
+  s.addText(t.sumV, { x: LX + 0.15, y: 4.72, w: LW - 0.3, h: 0.6, fontFace: HB, fontSize: 30, color: GREEN, margin: 0 });
+  // ขวา: กราฟ
+  const RX = 5.0, RW = 7.88;
+  sec("ผลตอบแทนคาดหวังตามระยะเวลาพักเงิน (บาท)", RX, 1.85, RW);
+  const bar = document.createElement("canvas"); drawBars(bar, c, { w: 760, h: 330, dpr: 3 });
+  s.addImage({ data: bar.toDataURL("image/png"), x: RX, y: 2.4, w: RW, h: RW * 330 / 760 });
   s.addText([
     { text: "■ ", options: { color: "9AA3B2" } }, { text: "Cash Balance      " },
     { text: "■ ", options: { color: NAVY } }, { text: `Cash Balance ${100 - c.wp}% FIXEDSP ${c.wp}%      ` },
     { text: "+ ผลตอบแทนส่วนเพิ่ม", options: { color: GREEN, fontFace: TB } },
-  ], { x: LX, y: 6.55, w: LW, h: 0.25, fontFace: TX, fontSize: 10.5, color: "1F2937", align: "center", margin: 0 });
-  // ขวา: ข้อมูลพอร์ต
-  const RX = 8.3, RW = 4.53;
-  sec("ข้อมูลพอร์ต FIXEDSP", RX, 1.4, RW);
-  s.addTable(t.info.map(([k, v]) => [
-    { text: k, options: { fontFace: TX, color: MUTE } },
-    { text: v, options: { fontFace: TB, color: NAVY } },
-  ]), { x: RX, y: 1.92, w: RW, colW: [2.0, 2.53], fontSize: 10, margin: [3, 6, 3, 6], valign: "middle",
-        border: { type: "solid", color: "E3E7EF", pt: 0.75 }, rowH: 0.43 });
-  // หมายเหตุ
+  ], { x: RX, y: 5.88, w: RW, h: 0.26, fontFace: TX, fontSize: 10.5, color: "1F2937", align: "center", margin: 0 });
   s.addText(t.notes.map((x, i) => ({ text: x, options: { breakLine: i < t.notes.length - 1 } })),
-    { x: 0.5, y: 6.92, w: 12.3, h: 0.45, fontFace: TX, fontSize: 8, color: MUTE, margin: 0, valign: "top" });
-  await pptx.writeFile({ fileName: `FIXEDSP Cash Balance ${c.wp}-${100 - c.wp}.pptx` });
+    { x: 0.45, y: 6.55, w: 12.4, h: 0.6, fontFace: TX, fontSize: 9, color: MUTE, margin: 0, valign: "top" });
+  return pptx.write({ outputType: "arraybuffer" });
+}
+
+// แทรกสไลด์จากไฟล์ pptxgenjs เข้าไฟล์แม่แบบ: ใช้ layout และหัวข้อแบบเดียวกับสไลด์ที่ 5 ของแม่แบบ
+async function insertCashSlide(JSZip, zip, srcBuf, title, at) {
+  const src = await JSZip.loadAsync(srcBuf);
+  const P = "http://schemas.openxmlformats.org/presentationml/2006/main", A = "http://schemas.openxmlformats.org/drawingml/2006/main",
+        R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", PR = "http://schemas.openxmlformats.org/package/2006/relationships";
+  const X = (str) => new DOMParser().parseFromString(str, "application/xml"), S = (d) => new XMLSerializer().serializeToString(d);
+  const read = async (z, f) => X(await z.file(f).async("string"));
+  // ลำดับสไลด์ในแม่แบบ
+  const pres = await read(zip, "ppt/presentation.xml"), presRels = await read(zip, "ppt/_rels/presentation.xml.rels");
+  const relById = Object.fromEntries([...presRels.getElementsByTagNameNS(PR, "Relationship")].map(r => [r.getAttribute("Id"), r.getAttribute("Target")]));
+  const ids = [...pres.getElementsByTagNameNS(P, "sldId")];
+  const ref = "ppt/" + relById[ids[Math.min(4, ids.length - 1)].getAttributeNS(R, "id")];   // สไลด์ผลตอบแทนรายปี (หัวข้อแบบเดียวกัน)
+  const refRels = await read(zip, ref.replace(/slides\/(slide\d+\.xml)$/, "slides/_rels/$1.rels"));
+  const layout = [...refRels.getElementsByTagNameNS(PR, "Relationship")].find(r => /slideLayout/.test(r.getAttribute("Type"))).getAttribute("Target");
+  const refDoc = await read(zip, ref);
+  const titleSp = [...refDoc.getElementsByTagNameNS(P, "sp")].find(sp => [...sp.getElementsByTagNameNS(P, "ph")].some(ph => ph.getAttribute("type") === "title"));
+  // สไลด์ใหม่: โครงจาก pptxgenjs แทนหัวข้อด้วยหัวข้อแบบแม่แบบ
+  const srcSlide = await read(src, "ppt/slides/slide1.xml"), srcRels = await read(src, "ppt/slides/_rels/slide1.xml.rels");
+  const tree = srcSlide.getElementsByTagNameNS(P, "spTree")[0];
+  if (titleSp) {
+    const tt = srcSlide.importNode(titleSp, true), runs = [...tt.getElementsByTagNameNS(A, "r")];
+    runs.forEach((r, i) => { if (i) r.parentNode.removeChild(r); });
+    if (runs[0]) runs[0].getElementsByTagNameNS(A, "t")[0].textContent = title;
+    const first = [...tree.children].find(n => !/nvGrpSpPr|grpSpPr/.test(n.localName));
+    tree.insertBefore(tt, first || null);
+  }
+  let nid = 2; for (const e of srcSlide.getElementsByTagNameNS(P, "cNvPr")) e.setAttribute("id", String(nid++));
+  // ชื่อไฟล์ใหม่
+  const nums = Object.keys(zip.files).map(f => +(f.match(/^ppt\/slides\/slide(\d+)\.xml$/) || [])[1] || 0);
+  const k = Math.max(...nums) + 1, stamp = Date.now().toString(36);
+  const outRels = X(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${PR}"/>`), root = outRels.documentElement;
+  for (const r of srcRels.getElementsByTagNameNS(PR, "Relationship")) {
+    const type = r.getAttribute("Type"), id = r.getAttribute("Id"), tgt = r.getAttribute("Target");
+    const n = outRels.createElementNS(PR, "Relationship"); n.setAttribute("Id", id); n.setAttribute("Type", type);
+    if (/slideLayout/.test(type)) n.setAttribute("Target", layout);
+    else if (/\/image$/.test(type)) {
+      const name = `cash_${stamp}_${tgt.split("/").pop()}`;
+      zip.file("ppt/media/" + name, await src.file("ppt/" + tgt.replace(/^\.\.\//, "")).async("uint8array"));
+      n.setAttribute("Target", "../media/" + name);
+    } else continue;                                   // ไม่เอา notes ของ pptxgenjs
+    root.appendChild(n);
+  }
+  zip.file(`ppt/slides/slide${k}.xml`, S(srcSlide));
+  zip.file(`ppt/slides/_rels/slide${k}.xml.rels`, S(outRels));
+  // Content types
+  const ct = await read(zip, "[Content_Types].xml"), CT = ct.documentElement.namespaceURI;
+  const ov = ct.createElementNS(CT, "Override"); ov.setAttribute("PartName", `/ppt/slides/slide${k}.xml`);
+  ov.setAttribute("ContentType", "application/vnd.openxmlformats-officedocument.presentationml.slide+xml"); ct.documentElement.appendChild(ov);
+  if (![...ct.getElementsByTagNameNS(CT, "Default")].some(d => d.getAttribute("Extension") === "png")) {
+    const d = ct.createElementNS(CT, "Default"); d.setAttribute("Extension", "png"); d.setAttribute("ContentType", "image/png"); ct.documentElement.insertBefore(d, ct.documentElement.firstChild);
+  }
+  zip.file("[Content_Types].xml", S(ct));
+  // presentation.xml + rels
+  const rid = "rIdCash" + stamp, pr = presRels.createElementNS(PR, "Relationship");
+  pr.setAttribute("Id", rid); pr.setAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide"); pr.setAttribute("Target", `slides/slide${k}.xml`);
+  presRels.documentElement.appendChild(pr); zip.file("ppt/_rels/presentation.xml.rels", S(presRels));
+  const sid = pres.createElementNS(P, "p:sldId");
+  sid.setAttribute("id", String(Math.max(...ids.map(e => +e.getAttribute("id"))) + 1)); sid.setAttributeNS(R, "r:id", rid);
+  const lst = pres.getElementsByTagNameNS(P, "sldIdLst")[0]; lst.insertBefore(sid, ids[at] || null);
+  zip.file("ppt/presentation.xml", S(pres));
+}
+
+// เปิดหน้า Auto Top Funds vs รายกองใน iframe ที่ซ่อนไว้ แล้วขอไฟล์ Ver. SP Only
+function compareFrame() {
+  return new Promise((ok, no) => {
+    const f = document.createElement("iframe");
+    f.style.cssText = "position:fixed;left:-10000px;top:0;width:1400px;height:900px;border:0";
+    f.src = "../compare/";
+    const fail = setTimeout(() => { f.remove(); no(new Error("เปิดหน้าข้อมูล FIXEDSP ไม่ได้ ลองใหม่อีกครั้ง")); }, 60000);
+    f.onload = async () => {
+      try {
+        while (!f.contentWindow.CMPAPI) await new Promise(r => setTimeout(r, 100));
+        await f.contentWindow.CMPAPI.ready; clearTimeout(fail); ok(f);
+      } catch (e) { clearTimeout(fail); f.remove(); no(e); }
+    };
+    document.body.appendChild(f);
+  });
+}
+
+async function exportDeck() {
+  if (!(await UTFIT_ATF.get())) throw new Error("อัปโหลดไฟล์ Model Performance ที่มี FIXEDSP ก่อน");
+  say("กำลังสร้างไฟล์…");
+  const f = await compareFrame();
+  try {
+    const api = f.contentWindow.CMPAPI;
+    if (!api.hasFx()) throw new Error("ไฟล์ที่อัปโหลดไม่มี FIXEDSP อัปโหลดไฟล์ Model Performance ที่มี FIXEDSP ก่อน");
+    const zip = await api.spZip(), c = calc();
+    await insertCashSlide(f.contentWindow.JSZip, zip, await cashSlidePptx(c), T(c).title, 1);
+    const blob = new Blob([await zip.generateAsync({ type: "uint8array" })], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });   // Blob ของหน้านี้ (iframe จะถูกปิด)
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `FIXEDSP_CashBalance_${c.wp}-${100 - c.wp}.pptx`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    say("");
+  } finally { f.remove(); }
 }
 $("dlPptx").onclick = async (e) => {
   const b = e.currentTarget; b.disabled = true;
-  try { await exportPptx(); } catch (err) { console.error(err); b.title = err.message; } finally { b.disabled = false; }
+  try { await exportDeck(); } catch (err) { console.error(err); say(err.message, true); } finally { b.disabled = false; }
 };
+
+/* อัปโหลดไฟล์ Model Performance (ใช้ร่วมกับทุกเครื่องมือในหมวด Auto Top Funds) */
+async function fileStatus() {
+  const s = await UTFIT_ATF.get();
+  $("upLabel").textContent = s ? `ไฟล์ ${s.name}` : "อัปโหลดไฟล์ Model Performance";
+  $("upBtn").classList.toggle("has", !!s);
+}
+$("upBtn").onclick = () => $("upFile").click();
+$("upFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  await UTFIT_ATF.set(await f.text(), f.name); e.target.value = ""; say(""); fileStatus();
+};
+fileStatus();
 
 function render() {
   const c = calc(), r1 = c.rows.at(-1);
   $("wCash").textContent = `Cash Balance ${100 - c.wp}%`; $("wFx").textContent = `FIXEDSP ${c.wp}%`;
   const info = FX_INFO.map(([k, v]) => `<tr><td>${k}</td><td>${v ?? (c.fxr * 100).toFixed(2) + "% (โดยประมาณ)"}</td></tr>`).join("");
   $("op").innerHTML = `
-    <div class="op-top"><h3>เพิ่มโอกาสรับผลตอบแทนจากเงินพักรอซื้อหุ้น ด้วย FIXEDSP</h3>
+    <div class="op-top"><h3>${T(c).title}</h3>
       <p>ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน Cash Balance ${100 - c.wp}%</p></div>
     <div class="op-body">
       <div>

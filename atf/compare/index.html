@@ -2535,6 +2535,13 @@ function update() {
   renderChart(); renderTable(); saveHash();
 }
 
+/* ---------- ให้หน้าอื่นใน UTFIT (เช่น atf/cashbalance) สร้างไฟล์ Ver. SP Only ผ่าน iframe ได้ */
+let cmpReady; window.CMPAPI = {
+  ready: new Promise(r => { cmpReady = r; }),
+  hasFx: () => !!heroSeries(),
+  async spZip() { return (await buildSpPptx(await getTpl("template_sp.pptx"))).zip; },
+};
+
 /* ---------- เริ่ม */
 (async function init() {
   try { COLORS = JSON.parse(localStorage.getItem(COLOR_STORE) || "{}") || {}; } catch (e) { COLORS = {}; }
@@ -2583,7 +2590,8 @@ function update() {
   loadFileManual();
   // โหลดฟอนต์บริษัทก่อนวาดกราฟ (ฟอนต์ใน canvas ต้องโหลดเสร็จก่อนถึงจะใช้ได้)
   if (document.fonts) Promise.all(["700 16px BLSHead", "16px BLSBody", "16px 'IBM Plex Sans Thai'"].map(f => document.fonts.load(f).catch(() => {})))
-    .then(() => document.fonts.ready).then(renderChart);
+    .then(() => document.fonts.ready).then(renderChart).then(() => cmpReady());
+  else cmpReady();
 })();
 </script>
 </body>
