@@ -136,6 +136,7 @@ body.capturing #rbFig{padding:14px 18px 16px}
 .rb-bench label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff}
 .rb-bench label:has(input:checked){border-color:var(--navy)}
 .rb-bench input{margin:0;accent-color:var(--navy)}
+.rb-bench label:has(input:disabled){cursor:default}
 .rb-bench i{width:16px;height:3px;border-radius:2px;display:inline-block}
 .rb-fig{background:#fff;padding:4px 2px}
 .rb-ddh{display:flex;align-items:center;gap:18px}
@@ -1775,12 +1776,13 @@ function reboundInto(box, R){
       if (j < 0 || Date.parse(dt) > last) return null; if (i0 < 0){ i0 = i; k = (1 + cum[i]) / st.v[j]; } return st.v[j] * k - 1; });
     if (i0 >= 0) bLines.push({b, vals, i0}); });
   const bVals = bLines.flatMap(l => l.vals.filter(v => v != null));
+  const pOn = !EQ.rbPlanOff || !bOn.size;   // the plan line can be hidden to see only the indices (never with no index on)
 
   const W = 1100, padL = 66, padR = 18, padT = 14, padB = 30, H2 = 170;
   const x = i => padL + (W - padL - padR) * i / (n - 1);
-  let lo = Math.min(0, ...cum, ...bVals), hi = Math.max(0, ...cum, ...bVals); const st = niceStep(hi - lo || 0.01, 5); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
+  const sv = pOn || !bVals.length ? cum.concat(bVals) : bVals; let lo = Math.min(0, ...sv), hi = Math.max(0, ...sv); const st = niceStep(hi - lo || 0.01, 5); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
   // each round that already has a 3M figure gets a box with its 3M/6M near it on the top chart, with an arrow to its trough
-  const bxUse = use.filter(e => e[F].some(Boolean)), BW = 158, BH = 104;
+  const bxUse = pOn ? use.filter(e => e[F].some(Boolean)) : [], BW = 158, BH = 104;
   const H1 = bxUse.length ? 470 : 330;
   const yTop = hi + (hi - lo) * 0.12, yBot = lo - (hi - lo) * 0.07;
   const y1 = v => padT + (H1 - padT - padB) * (yTop - v) / (yTop - yBot);
@@ -1815,7 +1817,8 @@ function reboundInto(box, R){
   // overlaps the line, a dot, another label or a box
   const P1 = [], hit = b => P1.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
   use.forEach(e => { if (!isM) P1.push({x0: x(e.t) - 5, x1: x(e.t) + 5, y0: y1(cum[e.t]) - 5, y1: y1(cum[e.t]) + 5}); if (isM) P1.push({x0: x(e.m) - 7, x1: x(e.m) + 7, y0: y1(cum[e.m]) - 7, y1: y1(cum[e.m]) + 7}); e[F].forEach(a => { if (a) P1.push({x0: x(a.j) - 5, x1: x(a.j) + 5, y0: y1(cum[a.j]) - 5, y1: y1(cum[a.j]) + 5}); }); });
-  { const stp = Math.max(1, Math.floor(n / 400)); for (let i = 0; i < n; i += stp){ const X = x(i), Y = y1(cum[i]); P1.push({x0: X - 1.5, x1: X + 1.5, y0: Y - 2.5, y1: Y + 2.5}); } }   // keep labels off the line
+  { const stp = Math.max(1, Math.floor(n / 400)); for (let i = 0; i < n; i += stp){ const X = x(i), Y = y1(cum[i]); P1.push({x0: X - 1.5, x1: X + 1.5, y0: Y - 2.5, y1: Y + 2.5}); }
+    bLines.forEach(l => { for (let i = l.i0; i < n; i += stp) if (l.vals[i] != null){ const X = x(i), Y = y1(l.vals[i]); P1.push({x0: X - 1.5, x1: X + 1.5, y0: Y - 2.5, y1: Y + 2.5}); } }); }   // keep labels off the plan and index lines
   // place each box near its trough: below, above or beside it at growing distances, inside the plot and clear of the
   // line, dots and other boxes. Among the free spots the one with the shortest arrow that crosses the fewest things
   // wins. Deepest rounds go first; at most 6 boxes, and a round with no free spot gets none (the table has every round)
@@ -1866,7 +1869,7 @@ function reboundInto(box, R){
       ${green ? `<rect x="${x(a)}" y="${padT}" width="${Math.max(1, x(e6)-x(a))}" height="${H-padT-padB}" fill="rgba(22,163,74,.13)"/>` : ''}`; }).join('');
   const svg1 = `<svg viewBox="0 ${top1} ${W} ${bot1 - top1}" role="img" aria-label="ผลตอบแทนสะสม" id="rbS1">${bandsAll(H1)}${grid(H1, y1, tk(lo, hi, st), st)}
     ${bLines.map(l => `<path d="${l.vals.map((v, i) => v == null ? '' : (i === l.i0 ? 'M' : 'L') + x(i).toFixed(1) + ',' + y1(v).toFixed(1)).join('')}" fill="none" stroke="${l.b.c}" stroke-width="1.6" stroke-linejoin="round"><title>${l.b.name} เริ่มเทียบ ${thDate(pf.dates[l.i0])}</title></path>`).join('')}
-    <path d="${path(cum, y1)}" fill="none" stroke="var(--navy)" stroke-width="2.4" stroke-linejoin="round"/>${all1}${dias}${lbl1}${blk}</svg>`;
+    ${pOn ? `<path d="${path(cum, y1)}" fill="none" stroke="var(--navy)" stroke-width="2.4" stroke-linejoin="round"/>${all1}${dias}${lbl1}${blk}` : ''}</svg>`;
   const svg2 = `<svg viewBox="0 0 ${W} ${H2b}" role="img" aria-label="Drawdown" id="rbS2">${bandsAll(H2b, false)}${grid(H2b, y2, tk(ddLo, 0, st2), st2)}
     <path d="${path(dd, y2)}L${x(n-1)},${y2(0)}L${x(0)},${y2(0)}Z" fill="rgba(227,25,27,.16)"/>
     <path d="${path(dd, y2)}" fill="none" stroke="var(--neg)" stroke-width="1.3"/>
@@ -1895,13 +1898,13 @@ function reboundInto(box, R){
       <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>` : '';
 
   box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3><div class="eq-ctl"><span>${thDate(r.start)} – ${thDate(r.end)}</span></div></div>
-    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}<small>ใช้ NAV ของกองทุน ${RB_BENCH.map(b => b.fund).join(' และ ')} แทนดัชนี</small></div></div>
+    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><label><input type="checkbox" data-rbplan ${pOn ? 'checked' : ''} ${bOn.size ? '' : 'disabled'}><i style="background:var(--navy)"></i>${R.title ? esc(R.title) : 'แผน'}</label><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}<small>ใช้ NAV ของกองทุน ${RB_BENCH.map(b => b.fund).join(' และ ')} แทนดัชนี</small></div></div>
     <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown (<b>${pct(med)}</b>) แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
     ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า Median ในช่วงเวลานี้</div>`}
     <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
     <div id="rbFig" class="rb-fig rb-big">
     <div class="eq-sub">ผลตอบแทนสะสม${R.title ? ' ' + esc(R.title) : ''}</div>
-    <div class="eq-legend">${isM ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}${isM ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span><span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>${bLines.map(l => `<span><i class="thin" style="border-color:${l.b.c};border-top-width:2.5px"></i>${l.b.name}</span>`).join('')}</div>${svg1}
+    <div class="eq-legend">${isM && pOn ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}${isM || !pOn ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span>${pOn ? `<span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>` : ''}${bLines.map(l => `<span><i class="thin" style="border-color:${l.b.c};border-top-width:2.5px"></i>${l.b.name}</span>`).join('')}</div>${svg1}
     <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span></div>${svg2}
     </div>
     ${tbl}`;
@@ -1911,6 +1914,7 @@ function reboundInto(box, R){
     el.addEventListener('click', ev2 => { if (ev2.target.tagName === 'INPUT') ev2.preventDefault(); toggle(el.dataset.rb); });
   });
   box.querySelectorAll('[data-rbbm]').forEach(c => c.onchange = () => { c.checked ? bOn.add(c.dataset.rbbm) : bOn.delete(c.dataset.rbbm); reboundInto(box, R); });
+  box.querySelectorAll('[data-rbplan]').forEach(c => c.onchange = () => { EQ.rbPlanOff = !c.checked; reboundInto(box, R); });
   box.querySelectorAll('[data-rbbase]').forEach(b => b.onclick = () => { EQ.rbBase = b.dataset.rbbase; reboundInto(box, R); });
   box.querySelector('#rbCopy').onclick = () => copyImg('rbFig', box.querySelector('#rbCopy'));
   box.querySelectorAll('[data-rball]').forEach(b => b.onclick = () => { if (b.dataset.rball === '1') off.clear(); else ev.forEach(e => off.add(key(e))); reboundInto(box, R); });
