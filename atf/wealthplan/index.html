@@ -1788,9 +1788,12 @@ function reboundInto(box, R){
   const sv = pOn || !bVals.length ? cum.concat(bVals) : bVals; let lo = Math.min(0, ...sv), hi = Math.max(0, ...sv); const st = niceStep(hi - lo || 0.01, 5); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
   // each round that already has a 3M figure gets a box with its 3M/6M near it on the top chart, with an arrow to its trough
   const bxUse = pOn ? use.filter(e => e[F].some(Boolean) || e.now) : [], BW = 158, BH = 104;
-  const H1 = bxUse.length ? 470 : 330;
-  const yTop = hi + (hi - lo) * 0.12, yBot = lo - (hi - lo) * 0.07;
-  const y1 = v => padT + (H1 - padT - padB) * (yTop - v) / (yTop - yBot);
+  // R.rows: every round could not get a box near its point in date order, so boxes go in a row above and a row
+  // below the plot instead (alternating by date), which always fits
+  const ROWS = !!R.rows && bxUse.length > 0, RT = ROWS ? BH + 40 : 0, RB = ROWS && bxUse.length > 1 ? BH + 40 : 0;
+  const H1 = (bxUse.length ? 470 : 330) + (ROWS ? RT + RB - 100 : 0);
+  const yTop = hi + (hi - lo) * (ROWS ? 0.04 : 0.12), yBot = lo - (hi - lo) * (ROWS ? 0.04 : 0.07);
+  const y1 = v => padT + RT + (H1 - padT - padB - RT - RB) * (yTop - v) / (yTop - yBot);
   const ddMin = Math.min(...dd, med), st2 = niceStep(-ddMin || 0.001, 4), ddLo = Math.floor(ddMin / st2) * st2 || -st2;
   const y2 = v => padT + (H2 - padT - padB - 8) * (0 - v) / (0 - ddLo);
   const dp = s => s * 100 < 1 ? (s * 100 < 0.1 ? 2 : 1) : 0;
@@ -1829,7 +1832,9 @@ function reboundInto(box, R){
   // wins. Deepest rounds go first; at most 6 boxes, and a round with no free spot gets none (the table has every round)
   const segHits = (ax, ay, bx, by) => P1.filter(o => { for (let t = 0.12; t < 0.88; t += 0.04){ const X = ax + (bx - ax) * t, Y = ay + (by - ay) * t; if (X > o.x0 && X < o.x1 && Y > o.y0 && Y < o.y1) return true; } return false; }).length;
   const boxed = new Set(), BXR = [];
-  const blk = [...bxUse].sort((a, b) => !!b.now - !!a.now || a.dd - b.dd).map(e => { if (boxed.size >= 6) return ''; const bh = e.now ? 74 : BH, px = x(A(e)), py = y1(cum[A(e)]);
+  const PLACED = [];   // {e, b, end}
+  if (!ROWS){
+    for (const e of [...bxUse].sort((a, b) => !!b.now - !!a.now || a.dd - b.dd)){ const bh = e.now ? 74 : BH, px = x(A(e)), py = y1(cum[A(e)]);
     const at = (cx, y0) => { const X = Math.min(Math.max(cx - BW / 2, padL + 4), W - padR - BW - 4), Y = Math.min(Math.max(y0, padT), H1 - padB - 2 - bh); return {x0: X, x1: X + BW, y0: Y, y1: Y + bh}; };
     const c = []; for (let k = 0; k < 16; k++) for (const dx of [0, -BW / 2 - 24, BW / 2 + 24]) c.push(at(px + dx, py + 22 + k * 14), at(px + dx, py - bh - 22 - k * 14));
     for (let k = 0; k < 10; k++) c.push(at(px + BW / 2 + 30 + k * 16, py - bh / 2), at(px - BW / 2 - 30 - k * 16, py - bh / 2));
@@ -1839,19 +1844,30 @@ function reboundInto(box, R){
     const cross = q => { const [ax, ay] = end(q); return BXR.some(o => { for (let t = 0.05; t < 0.95; t += 0.03){ const X = ax + (px - ax) * t, Y = ay + (py - ay) * t; if (X > o.x0 - 3 && X < o.x1 + 3 && Y > o.y0 - 3 && Y < o.y1 + 3) return true; } return false; }); };
     // boxes keep date order left to right: an earlier round's box stays left of a later round's box
     const inOrder = q => { const cx = (q.x0 + q.x1) / 2; return BXR.every(o => o.i < A(e) ? cx > (o.x0 + o.x1) / 2 + 4 : cx < (o.x0 + o.x1) / 2 - 4); };
-    let free = c.filter(q => !hit(q) && inOrder(q)), clean = free.filter(q => !cross(q));
-    if (!clean.length){   // nothing near the point: look further out across the whole plot before letting an arrow cross a box
+    let clean = c.filter(q => !hit(q) && inOrder(q) && !cross(q));
+    if (!clean.length){   // nothing near the point: look further out across the whole plot
       const far = []; for (let dx = -720; dx <= 720; dx += 36) for (let yy = padT; yy <= H1 - padB - bh; yy += 18) far.push(at(px + dx, yy));
       clean = far.filter(q => !hit(q) && !cross(q) && inOrder(q)); wHit = 25;   // out here a short arrow matters more than one that crosses the line
     }
-    if (clean.length) free = clean; else if (!e.now) free = [];   // older rounds rather go without a box (the table has them)
-    const nHit = q => P1.filter(o => q.x0 < o.x1 && q.x1 > o.x0 && q.y0 < o.y1 && q.y1 > o.y0).length;
-    if (!free.length && e.now){ const oc = c.filter(inOrder); free.push((oc.length ? oc : c).reduce((a, q) => nHit(q) < nHit(a) ? q : a)); }   // the latest round always gets its box
-    if (!free.length) return '';
-    const b = free.reduce((a, q) => score(q) < score(a) ? q : a); P1.push(b); BXR.push({...b, i: A(e)}); boxed.add(e);
+    if (!clean.length) return reboundInto(box, {...R, rows: true});   // every round must have a box: use the two rows
+    const b = clean.reduce((a, q) => score(q) < score(a) ? q : a); P1.push(b); BXR.push({...b, i: A(e)});
     { const [ax, ay] = end(b); for (let t = 0; t <= 1; t += 0.05){ const X = ax + (px - ax) * t, Y = ay + (py - ay) * t; P1.push({x0: X - 2, x1: X + 2, y0: Y - 2, y1: Y + 2}); } }
+    PLACED.push({e, b, end: end(b)}); }
+  } else {
+    const ord = [...bxUse].sort((a, b) => A(a) - A(b)).slice(0, 2 * Math.floor((W - padL - padR - 8) / (BW + 8)));
+    [0, 1].forEach(r => { const row = ord.filter((e, k) => k % 2 === r); if (!row.length) return;
+      const xs = row.map(e => Math.min(Math.max(x(A(e)) - BW / 2, padL + 4), W - padR - 4 - BW));
+      for (let k = 1; k < xs.length; k++) xs[k] = Math.max(xs[k], xs[k - 1] + BW + 8);
+      for (let k = xs.length - 1; k >= 0; k--) xs[k] = Math.min(xs[k], k === xs.length - 1 ? W - padR - 4 - BW : xs[k + 1] - BW - 8);
+      row.forEach((e, k) => { const bh = e.now ? 74 : BH, px = x(A(e)), py = y1(cum[A(e)]);
+        const y0 = r === 0 ? padT : H1 - padB - RB + 40 + (BH - bh), b = {x0: xs[k], x1: xs[k] + BW, y0, y1: y0 + bh};
+        const end = [Math.min(Math.max(px, b.x0 + 14), b.x1 - 14), r === 0 ? b.y1 : b.y0];
+        P1.push(b); for (let t = 0; t <= 1; t += 0.05) P1.push({x0: end[0] + (px - end[0]) * t - 2, x1: end[0] + (px - end[0]) * t + 2, y0: end[1] + (py - end[1]) * t - 2, y1: end[1] + (py - end[1]) * t + 2});
+        PLACED.push({e, b, end}); }); });
+  }
+  const blk = PLACED.map(({e, b, end: [ax, ay]}) => { const bh = b.y1 - b.y0, px = x(A(e)), py = y1(cum[A(e)]); boxed.add(e);
     const X = b.x0, Y = b.y0, c2 = X + BW - 10;
-    const [ax, ay] = end(b), L = Math.hypot(px - ax, py - ay) || 1, ux = (px - ax) / L, uy = (py - ay) / L;
+    const L = Math.hypot(px - ax, py - ay) || 1, ux = (px - ax) / L, uy = (py - ay) / L;
     const tx = px - ux * 8, ty = py - uy * 8, hx = tx - ux * 9, hy = ty - uy * 9;   // arrow stops just short of the dot
     const v = a => `<tspan fill="${rc(a && a.r)}">${a ? pct(a.r) : '—'}</tspan>`;
     return `<g class="rb-dot" data-rb="${key(e)}">${L > 14 ? `<line x1="${ax}" y1="${ay}" x2="${hx}" y2="${hy}" stroke="#8b93a3" stroke-width="1.4"/><path d="M${tx},${ty}L${hx - uy * 4.5},${hy + ux * 4.5}L${hx + uy * 4.5},${hy - ux * 4.5}Z" fill="#8b93a3"/>` : ''}
