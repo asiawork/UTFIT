@@ -194,7 +194,7 @@ function drawPie(cv, w, S = 220) {
 }
 
 const T = (c) => ({
-  title: "FIXEDSP & Cash Balance",
+  title: "เปรียบเทียบผลตอบแทน FIXEDSP กับ Cash Balance",
   sub: `ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน Cash Balance ${100 - c.wp}%`,
   sumT: `ผลตอบแทนส่วนเพิ่มโดยประมาณ ${monTxt(c.rows.at(-1).m)}`,
   sumV: `+${fmtB(c.rows.at(-1).add)} บาท`,
