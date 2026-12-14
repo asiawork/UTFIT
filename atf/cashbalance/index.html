@@ -38,22 +38,23 @@
   .split-lab .c { color: #6b7686; } .split-lab .f { color: var(--fx); font-weight: 600; }
 
   /* One Page (A4 แนวนอน 1123 x 794) */
-  .op-wrap { overflow: hidden; }
-  #op { width: 1280px; height: 720px; background: #f1f2f4; position: relative; font-family: var(--font-text); color: var(--ink); border: 1px solid #e7e9f2; transform-origin: 0 0; }
-  #op > * { position: absolute; margin: 0; }
-  #op .op-top { left: 0; top: 0; width: 100%; height: 112px; background: #fff; display: flex; align-items: center; padding: 0 43px; box-sizing: border-box; }
-  #op .op-top h3 { font: 700 38px var(--font-head); color: var(--navy); margin: 0; }
-  #op .sub { font-size: 17px; color: #1f2937; }
-  #op .sec { font: 700 17px var(--font-head); color: var(--navy); padding-bottom: 6px; border-bottom: 2px solid var(--navy); box-sizing: border-box; height: 34px; }
-  #op .alloc-leg { display: grid; gap: 4px; font-size: 14.5px; white-space: nowrap; align-content: center; }
-  #op .alloc-leg i { width: 12px; height: 12px; display: inline-block; margin-right: 7px; vertical-align: -1px; }
-  #op .alloc-leg b { font: 700 18px var(--font-head); color: var(--navy); display: block; }
-  #op .sum { background: #fff; border: 1px solid #c9d0de; padding: 12px 16px; box-sizing: border-box; }
-  #op .sum .t { font-size: 14.5px; color: var(--muted); }
-  #op .sum .v { font: 700 38px var(--font-head); color: var(--pos); margin-top: 8px; }
-  #op .leg { display: flex; gap: 26px; justify-content: center; font-size: 14px; }
-  #op .leg i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
-  #op .op-foot { font-size: 12px; color: var(--muted); line-height: 1.55; }
+  .op-wrap { overflow: hidden; margin-bottom: 16px; }
+  .op-wrap:last-child { margin-bottom: 0; }
+  .op { width: 1280px; height: 720px; background: #f1f2f4; position: relative; font-family: var(--font-text); color: var(--ink); border: 1px solid #e7e9f2; transform-origin: 0 0; }
+  .op > * { position: absolute; margin: 0; }
+  .op .op-top { left: 0; top: 0; width: 100%; height: 112px; background: #fff; display: flex; align-items: center; padding: 0 43px; box-sizing: border-box; }
+  .op .op-top h3 { font: 700 38px var(--font-head); color: var(--navy); margin: 0; }
+  .op .sub { font-size: 17px; color: #1f2937; }
+  .op .sec { font: 700 17px var(--font-head); color: var(--navy); padding-bottom: 6px; border-bottom: 2px solid var(--navy); box-sizing: border-box; height: 34px; }
+  .op .alloc-leg { display: grid; gap: 4px; font-size: 14.5px; white-space: nowrap; align-content: center; }
+  .op .alloc-leg i { width: 12px; height: 12px; display: inline-block; margin-right: 7px; vertical-align: -1px; }
+  .op .alloc-leg b { font: 700 18px var(--font-head); color: var(--navy); display: block; }
+  .op .sum { background: #fff; border: 1px solid #c9d0de; padding: 12px 16px; box-sizing: border-box; }
+  .op .sum .t { font-size: 14.5px; color: var(--muted); }
+  .op .sum .v { font: 700 38px var(--font-head); color: var(--pos); margin-top: 8px; }
+  .op .leg { display: flex; gap: 26px; justify-content: center; font-size: 14px; }
+  .op .leg i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+  .op .op-foot { font-size: 12px; color: var(--muted); line-height: 1.55; }
 
   .dlbtn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--font-text); padding: 10px 16px; border-radius: 12px;
            background: var(--navy); color: #fff; border: 0; cursor: pointer; }
@@ -110,7 +111,8 @@
         <div class="dlgrp"><span>ดาวน์โหลดรายงาน</span><button data-k="rep" data-f="pptx">PowerPoint</button><button data-k="rep" data-f="pdf">PDF</button></div>
       </div></div>
     <p class="dlnote"><span id="dlMsg"></span></p>
-    <div class="op-wrap"><div id="op"></div></div>
+    <div class="op-wrap"><div class="op" id="op1"></div></div>
+    <div class="op-wrap"><div class="op" id="op2"></div></div>
   </section>
 </main>
 
@@ -249,17 +251,17 @@ function calc() {
     const cash = grow(amt, rate, m), mix = amt * w * fxRet(m) + grow(amt * (1 - w), rate, m);
     return { m, cash, mix, add: mix - cash };
   });
-  // กราฟเส้น: ผลตอบแทนสะสมเป็นบาทตลอด 1 ปี (ย้อนหลังจริงรายวัน หรือประมาณการรายสัปดาห์)
-  const line = [], cashAt = (f) => amt * (Math.pow(1 + rate, f) - 1);
+  // กราฟเส้น: ผลตอบแทนสะสม (%) ตลอด 1 ปี ของ FIXEDSP, Cash Balance และแบบแบ่งเงิน (ย้อนหลังจริงรายวัน หรือประมาณการรายสัปดาห์)
+  const line = [], cashAt = (f) => Math.pow(1 + rate, f) - 1, pt = (x, d, fx, f) => ({ x, d, fx: fx * 100, cash: cashAt(f) * 100, mix: (w * fx + (1 - w) * cashAt(f)) * 100 });
   if (past) {
     const n = FX.d.length, start = minusMonths(FX.d[n - 1], 12); let i0 = n - 1; while (i0 > 0 && FX.d[i0] > start) i0--;
-    const t0 = Date.parse(FX.d[i0]), span = Date.parse(FX.d[n - 1]) - t0, every = Math.max(1, Math.ceil((n - i0) / 260));
+    const t0 = Date.parse(FX.d[i0]), span = Date.parse(FX.d[n - 1]) - t0, every = Math.max(1, Math.ceil((n - i0) / 300));
     for (let j = i0; j < n; j++) {
       if ((j - i0) % every && j !== n - 1) continue;
-      const f = (Date.parse(FX.d[j]) - t0) / 864e5 / 365;
-      line.push({ x: (Date.parse(FX.d[j]) - t0) / span, d: FX.d[j], cash: cashAt(f), mix: amt * w * (FX.v[j] / FX.v[i0] - 1) + (1 - w) * cashAt(f) });
+      const dt = Date.parse(FX.d[j]) - t0;
+      line.push(pt(dt / span, FX.d[j], FX.v[j] / FX.v[i0] - 1, dt / 864e5 / 365));
     }
-  } else for (let k = 0; k <= 52; k++) { const f = k / 52; line.push({ x: f, cash: cashAt(f), mix: amt * w * (Math.pow(1 + fxr, f) - 1) + (1 - w) * cashAt(f) }); }
+  } else for (let k = 0; k <= 52; k++) { const f = k / 52; line.push(pt(f, null, Math.pow(1 + fxr, f) - 1, f)); }
   return { amt, rate, fxr, w, wp: Math.round(w * 100), rows, past, asOf: past ? FX.d.at(-1) : null, line };
 }
 
@@ -289,32 +291,33 @@ function drawBars(cv, c, o = {}) {
   });
   g.strokeStyle = "#c9ced8"; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(W - R, Y(0)); g.stroke();
 }
-/* กราฟเส้น: ผลตอบแทนสะสม (บาท) ของ Cash Balance เทียบกับแบ่งลงทุน ตลอด 1 ปี */
+/* กราฟเส้น: ผลตอบแทนสะสม (%) 3 เส้น ตลอด 1 ปี */
+const LINES = [["fx", "#3478f6", 2.2, "FIXEDSP"], ["cash", "#9aa3b2", 2.2, "Cash Balance"], ["mix", "#0f1a3c", 3, null]];
 function drawLine(cv, c, o = {}) {
   const W = o.w || 620, H = o.h || 300, dpr = o.dpr || 2, pts = c.line;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const F = (wt, s) => `${wt} ${s}px "IBM Plex Sans Thai", system-ui, sans-serif`;
-  const L = 64, R = 12, T = 34, B = 30;
-  const hi = Math.max(...pts.map(p => Math.max(p.mix, p.cash)), 1) * 1.12, lo = Math.min(0, ...pts.map(p => p.mix));
-  const step = niceStep((hi - lo) / 4), top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step;
+  const L = 58, R = 70, T = 16, B = 32, all = pts.flatMap(p => [p.fx, p.cash, p.mix]);
+  const hi = Math.max(...all, 0.1), lo = Math.min(0, ...all);
+  const step = niceStep((hi - lo) / 5), top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step;
   const Y = (v) => T + (H - T - B) * (top - v) / (top - bot), X = (x) => L + (W - L - R) * x;
-  g.font = F(400, 11.5); g.fillStyle = "#8a93a3"; g.textAlign = "right"; g.textBaseline = "middle"; g.strokeStyle = "#eef0f5";
-  for (let v = bot; v <= top + 1e-9; v += step) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(fmtB(v), L - 8, Y(v)); }
-  // แกนนอน
-  g.fillStyle = "#1f2937"; g.font = F(500, 11.5); g.textBaseline = "top";
+  const dec = step < 0.1 ? 2 : step < 1 ? 1 : 0;
+  g.font = F(400, 13); g.fillStyle = "#8a93a3"; g.textAlign = "right"; g.textBaseline = "middle"; g.strokeStyle = "#e3e6ec";
+  for (let v = bot; v <= top + 1e-9; v += step) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(v.toFixed(dec) + "%", L - 10, Y(v)); }
+  g.fillStyle = "#1f2937"; g.font = F(500, 13); g.textBaseline = "top";
   const ticks = c.past
-    ? pts.filter((p, i) => i && p.d.slice(5, 7) !== pts[i - 1].d.slice(5, 7) && +p.d.slice(5, 7) % 3 === 1).map(p => [p.x, `${TH_MON[+p.d.slice(5, 7) - 1]} ${(+p.d.slice(0, 4) + 543) % 100}`])
+    ? pts.filter((p, i) => i && p.d.slice(5, 7) !== pts[i - 1].d.slice(5, 7) && +p.d.slice(5, 7) % 2 === 1).map(p => [p.x, `${TH_MON[+p.d.slice(5, 7) - 1]} ${(+p.d.slice(0, 4) + 543) % 100}`])
     : [[0, "เริ่มต้น"], [0.25, "3 เดือน"], [0.5, "6 เดือน"], [0.75, "9 เดือน"], [1, "1 ปี"]];
-  ticks.forEach(([x, t], i) => { g.textAlign = x < 0.03 ? "left" : x > 0.97 ? "right" : "center"; g.fillText(t, X(x), Y(bot) + 8); });
-  // เส้น
-  const path = (k, col, lw) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo : g.moveTo).call(g, X(p.x), Y(p[k]))); g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = "round"; g.stroke(); };
-  path("cash", "#9aa3b2", 2.2); path("mix", "#0f1a3c", 2.6); g.lineWidth = 1;
-  const e = pts.at(-1);
-  g.font = F(500, 11); g.textAlign = "right"; g.textBaseline = "bottom";
-  g.fillStyle = "#0f1a3c"; g.fillText(fmtB(e.mix), X(1), Math.min(Y(e.mix), Y(e.cash) - 16) - 4);
-  g.fillStyle = "#4b5563"; g.textBaseline = "top"; g.fillText(fmtB(e.cash), X(1), Y(e.cash) + 4);
-  g.strokeStyle = "#c9ced8"; g.beginPath(); g.moveTo(L, Y(bot)); g.lineTo(W - R, Y(bot)); g.stroke();
+  ticks.forEach(([x, t]) => { g.textAlign = x < 0.03 ? "left" : x > 0.97 ? "right" : "center"; g.fillText(t, X(x), Y(bot) + 9); });
+  g.strokeStyle = "#c9ced8"; g.lineWidth = 1; g.beginPath(); g.moveTo(L, Y(bot)); g.lineTo(W - R, Y(bot)); g.stroke();
+  for (const [k, col, lw] of LINES) { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo : g.moveTo).call(g, X(p.x), Y(p[k]))); g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = "round"; g.stroke(); }
+  g.lineWidth = 1;
+  // ป้ายค่าปลายเส้น (กันทับกัน)
+  const e = pts.at(-1), labs = LINES.map(([k, col]) => ({ v: e[k], y: Y(e[k]), col })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 17);
+  g.font = F(700, 13.5); g.textAlign = "left"; g.textBaseline = "middle";
+  labs.forEach(l => { g.fillStyle = l.col; g.fillText(l.v.toFixed(2) + "%", X(1) + 8, l.y); });
 }
 function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x || 1))); const m = x / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
 function drawPie(cv, w, S = 220) {
@@ -337,7 +340,9 @@ const T = (c) => ({
            : `** ผลตอบแทนคาดหวังของ FIXEDSP ${(c.fxr * 100).toFixed(2)}% ต่อปี เป็นเพียงการประมาณการ ไม่ใช่การรับประกันผลตอบแทน และอาจเปลี่ยนแปลงได้ตามสถานการณ์การลงทุน`,
     `Cash Balance คำนวณที่อัตราดอกเบี้ย ${(c.rate * 100).toFixed(2)}% ต่อปี ผู้ลงทุนควรศึกษาข้อมูลก่อนตัดสินใจลงทุน`,
   ],
-  lineT: `ผลตอบแทนสะสม${c.past ? "ย้อนหลัง" : "คาดหวัง"} 1 ปี (บาท)`,
+  lineT: `ผลตอบแทนสะสม${c.past ? "ย้อนหลัง" : "คาดหวัง"} 1 ปี (%)`,
+  title2: "ผลตอบแทนส่วนเพิ่มจากการแบ่งเงินลงทุนใน FIXEDSP",
+  mixName: `Cash Balance ${100 - c.wp}% FIXEDSP ${c.wp}%`,
 });
 
 /* ---------- PowerPoint: ไฟล์ Ver. SP Only (สร้างจากหน้า Auto Top Funds vs รายกองใน iframe) แล้วแทรกหน้านี้เป็นหน้า 2 */
@@ -346,49 +351,53 @@ const loadScript = (src) => new Promise((ok, no) => { const s = document.createE
 const say = (t, bad) => { const el = $("dlMsg"); el.textContent = t || ""; el.classList.toggle("bad", !!bad); };
 
 // สไลด์ Cash Balance (เนื้อหาใต้หัวข้อ) สร้างด้วย pptxgenjs ขนาด 16:9 เท่าแม่แบบ
-async function cashSlidePptx(c) {
+async function cashSlidePptx(c, kind) {
   if (!window.PptxGenJS) await loadScript(PPTX_URL);
   const t = T(c), NAVY = "0F1A3C", MUTE = "6B7280", GREEN = "0F8A4B", I = (v) => v / 96;
   const HB = "BLS Bold", TX = "BLS Text", TB = "BLS Text Bold";
   const pptx = new PptxGenJS(); pptx.layout = "LAYOUT_WIDE";
-  const s = pptx.addSlide(), L = LAY;
+  const s = pptx.addSlide();
   const sec = (txt, b) => {
     s.addText(txt, { x: I(b.x), y: I(b.y), w: I(b.w), h: I(26), fontFace: HB, fontSize: 13, color: NAVY, margin: 0, valign: "middle" });
     s.addShape(pptx.ShapeType.line, { x: I(b.x), y: I(b.y + 32), w: I(b.w), h: 0, line: { color: NAVY, width: 1.5 } });
   };
-  s.addText(t.sub, { x: I(43), y: I(L.subY), w: I(1194), h: I(28), fontFace: TX, fontSize: 13, color: "1F2937", margin: 0 });
-  // ซ้าย: การจัดสรรเงิน + ผลตอบแทนส่วนเพิ่ม 1 ปี
-  sec("การจัดสรรเงิน", L.left);
-  const pie = document.createElement("canvas"); drawPie(pie, c.w, 400);
-  s.addImage({ data: pie.toDataURL("image/png"), x: I(L.left.x), y: I(L.pie.y), w: I(L.pie.s), h: I(L.pie.s) });
-  s.addText([
-    { text: "■ ", options: { color: "3478F6" } }, { text: `FIXEDSP ${c.wp}%*`, options: { breakLine: true } },
-    { text: `${fmtB(c.amt * c.w)} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 14, breakLine: true } },
-    { text: "■ ", options: { color: "9AA3B2" } }, { text: `Cash Balance ${100 - c.wp}%`, options: { breakLine: true } },
-    { text: `${fmtB(c.amt * (1 - c.w))} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 14 } },
-  ], { x: I(L.left.x + L.pie.s + 18), y: I(L.pie.y), w: I(L.left.w - L.pie.s - 18), h: I(L.pie.s), fontFace: TX, fontSize: 11, color: "1F2937", valign: "middle", margin: 0 });
-  s.addShape(pptx.ShapeType.rect, { x: I(L.sum.x), y: I(L.sum.y), w: I(L.sum.w), h: I(L.sum.h), fill: { color: "FFFFFF" }, line: { color: "C9D0DE", width: 1 } });
-  s.addText(t.sumT, { x: I(L.sum.x + 14), y: I(L.sum.y + 12), w: I(L.sum.w - 28), h: I(24), fontFace: TX, fontSize: 11, color: MUTE, margin: 0 });
-  s.addText(t.sumV, { x: I(L.sum.x + 14), y: I(L.sum.y + 44), w: I(L.sum.w - 28), h: I(56), fontFace: HB, fontSize: 28, color: GREEN, margin: 0, valign: "middle" });
-  // ขวา: กราฟแท่ง + กราฟเส้น
-  sec(t.barT, L.bar); sec(t.lineT, L.line);
-  for (const [b, fn] of [[L.bar, drawBars], [L.line, drawLine]]) {
-    const cv = document.createElement("canvas"); fn(cv, c, { w: b.w, h: L.chartH, dpr: 3 });
-    s.addImage({ data: cv.toDataURL("image/png"), x: I(b.x), y: I(L.chartY), w: I(b.w), h: I(L.chartH) });
+  const chart = (fn, b) => { const cv = document.createElement("canvas"); fn(cv, c, { w: b.w, h: b.h, dpr: 3 }); s.addImage({ data: cv.toDataURL("image/png"), x: I(b.x), y: I(b.y), w: I(b.w), h: I(b.h) }); };
+  const legend = (items, x, y, w) => s.addText(items.flatMap(([col, txt, green], i) => [
+      ...(col ? [{ text: "■ ", options: { color: col } }] : []),
+      { text: txt + (i < items.length - 1 ? "      " : ""), options: green ? { color: GREEN, fontFace: TB } : {} }]),
+    { x: I(x), y: I(y), w: I(w), h: I(24), fontFace: TX, fontSize: 11, color: "1F2937", align: "center", margin: 0 });
+  s.addText(t.sub, { x: I(43), y: I(LAY.subY), w: I(1194), h: I(28), fontFace: TX, fontSize: 13, color: "1F2937", margin: 0 });
+  if (kind === "a") {
+    const L = LAY.a;
+    sec(t.lineT, L.sec); chart(drawLine, L.chart);
+    legend([["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName]], L.chart.x, L.legY, L.chart.w);
+  } else {
+    const L = LAY.b;
+    sec("การจัดสรรเงิน", L.left);
+    const pie = document.createElement("canvas"); drawPie(pie, c.w, 400);
+    s.addImage({ data: pie.toDataURL("image/png"), x: I(L.left.x), y: I(L.pie.y), w: I(L.pie.s), h: I(L.pie.s) });
+    s.addText([
+      { text: "■ ", options: { color: "3478F6" } }, { text: `FIXEDSP ${c.wp}%*`, options: { breakLine: true } },
+      { text: `${fmtB(c.amt * c.w)} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 14, breakLine: true } },
+      { text: "■ ", options: { color: "9AA3B2" } }, { text: `Cash Balance ${100 - c.wp}%`, options: { breakLine: true } },
+      { text: `${fmtB(c.amt * (1 - c.w))} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 14 } },
+    ], { x: I(L.left.x + L.pie.s + 18), y: I(L.pie.y), w: I(L.left.w - L.pie.s - 18), h: I(L.pie.s), fontFace: TX, fontSize: 11, color: "1F2937", valign: "middle", margin: 0 });
+    s.addShape(pptx.ShapeType.rect, { x: I(L.sum.x), y: I(L.sum.y), w: I(L.sum.w), h: I(L.sum.h), fill: { color: "FFFFFF" }, line: { color: "C9D0DE", width: 1 } });
+    s.addText(t.sumT, { x: I(L.sum.x + 14), y: I(L.sum.y + 12), w: I(L.sum.w - 28), h: I(24), fontFace: TX, fontSize: 11, color: MUTE, margin: 0 });
+    s.addText(t.sumV, { x: I(L.sum.x + 14), y: I(L.sum.y + 46), w: I(L.sum.w - 28), h: I(60), fontFace: HB, fontSize: 30, color: GREEN, margin: 0, valign: "middle" });
+    sec(t.barT, L.bar); chart(drawBars, L.chart);
+    legend([["9AA3B2", "Cash Balance"], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่ม", true]], L.chart.x, L.legY, L.chart.w);
   }
-  s.addText([
-    { text: "■ ", options: { color: "9AA3B2" } }, { text: "Cash Balance      " },
-    { text: "■ ", options: { color: NAVY } }, { text: `Cash Balance ${100 - c.wp}% FIXEDSP ${c.wp}%      ` },
-    { text: "+ ผลตอบแทนส่วนเพิ่ม", options: { color: GREEN, fontFace: TB } },
-  ], { x: I(L.bar.x), y: I(L.legY), w: I(L.line.x + L.line.w - L.bar.x), h: I(22), fontFace: TX, fontSize: 10.5, color: "1F2937", align: "center", margin: 0 });
   s.addText(t.notes.map((x, i) => ({ text: x, options: { breakLine: i < t.notes.length - 1 } })),
-    { x: I(43), y: I(L.noteY), w: I(1194), h: I(58), fontFace: TX, fontSize: 9, color: MUTE, margin: 0, valign: "top" });
+    { x: I(43), y: I(LAY.noteY), w: I(1194), h: I(58), fontFace: TX, fontSize: 9, color: MUTE, margin: 0, valign: "top" });
   return pptx.write({ outputType: "base64" });   // string ใช้ข้าม iframe ได้ (ArrayBuffer ข้าม window แล้ว JSZip อ่านไม่ได้)
 }
 /* ผังหน้า (px บนสไลด์ 1280 x 720) ใช้ร่วมกันทั้งตัวอย่างบนเว็บและ PowerPoint */
 const LAY = {
-  subY: 127, left: { x: 43, y: 172, w: 330 }, pie: { y: 228, s: 130 }, sum: { x: 43, y: 392, w: 330, h: 112 },
-  bar: { x: 410, y: 172, w: 400 }, line: { x: 838, y: 172, w: 400 }, chartY: 216, chartH: 330, legY: 556, noteY: 622,
+  subY: 127, noteY: 632,
+  a: { sec: { x: 43, y: 172, w: 1194 }, chart: { x: 43, y: 218, w: 1194, h: 360 }, legY: 590 },
+  b: { left: { x: 43, y: 172, w: 360 }, pie: { y: 232, s: 150 }, sum: { x: 43, y: 420, w: 360, h: 120 },
+       bar: { x: 450, y: 172, w: 787 }, chart: { x: 450, y: 218, w: 787, h: 330 }, legY: 560 },
 };
 
 // แทรกสไลด์จากไฟล์ pptxgenjs เข้าไฟล์แม่แบบ: ใช้ layout และหัวข้อแบบเดียวกับสไลด์ที่ 5 ของแม่แบบ
@@ -420,7 +429,7 @@ async function insertCashSlide(JSZip, zip, srcBuf, title, at) {
   let nid = 2; for (const e of srcSlide.getElementsByTagNameNS(P, "cNvPr")) e.setAttribute("id", String(nid++));
   // ชื่อไฟล์ใหม่
   const nums = Object.keys(zip.files).map(f => +(f.match(/^ppt\/slides\/slide(\d+)\.xml$/) || [])[1] || 0);
-  const k = Math.max(...nums) + 1, stamp = Date.now().toString(36);
+  const k = Math.max(...nums) + 1, stamp = Date.now().toString(36) + "s" + k;
   const outRels = X(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${PR}"/>`), root = outRels.documentElement;
   for (const r of srcRels.getElementsByTagNameNS(PR, "Relationship")) {
     const type = r.getAttribute("Type"), id = r.getAttribute("Id"), tgt = r.getAttribute("Target");
@@ -478,7 +487,8 @@ async function exportDeck(fmt) {
     const api = f.contentWindow.CMPAPI;
     if (!api.hasFx()) throw new Error("ไฟล์ที่อัปโหลดไม่มี FIXEDSP อัปโหลดไฟล์ Model Performance ที่มี FIXEDSP ก่อน");
     const zip = await api.spZip(), c = calc();
-    await insertCashSlide(f.contentWindow.JSZip, zip, await cashSlidePptx(c), T(c).title, 1);
+    await insertCashSlide(f.contentWindow.JSZip, zip, await cashSlidePptx(c, "a"), T(c).title, 1);
+    await insertCashSlide(f.contentWindow.JSZip, zip, await cashSlidePptx(c, "b"), T(c).title2, 2);
     const bytes = await zip.generateAsync({ type: "uint8array" });
     f.remove();
     let out = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });   // Blob ของหน้านี้ (iframe ถูกปิดแล้ว)
@@ -519,33 +529,35 @@ $("upFile").onchange = async (e) => {
 fileStatus();
 
 function render() {
-  const c = calc(), t = T(c), L = LAY, box = (b, h) => `left:${b.x}px;top:${b.y}px;width:${b.w}px${h ? `;height:${h}px` : ""}`;
+  const c = calc(), t = T(c), box = (b, h) => `left:${b.x}px;top:${b.y}px;width:${b.w}px${h ? `;height:${h}px` : ""}`;
   $("wCash").textContent = `Cash Balance ${100 - c.wp}% (${fmtB(c.amt * (1 - c.w))} บาท)`; $("wFx").textContent = `FIXEDSP ${c.wp}% (${fmtB(c.amt * c.w)} บาท)`;
-  $("op").innerHTML = `
-    <div class="op-top"><h3>${t.title}</h3></div>
-    <p class="sub" style="left:43px;top:${L.subY}px">${t.sub}</p>
-    <p class="sec" style="${box(L.left)}">การจัดสรรเงิน</p>
-    <canvas id="oppie" style="left:${L.left.x}px;top:${L.pie.y}px"></canvas>
-    <div class="alloc-leg" style="left:${L.left.x + L.pie.s + 18}px;top:${L.pie.y}px;height:${L.pie.s}px">
+  const leg = (items, x, y, w) => `<div class="leg" style="left:${x}px;top:${y}px;width:${w}px">${items.map(([col, txt, green]) =>
+    `<span${green ? ' style="color:#0f8a4b;font-weight:600"' : ""}>${col ? `<i style="background:${col}"></i>` : ""}${txt}</span>`).join("")}</div>`;
+  const head = (title) => `<div class="op-top"><h3>${title}</h3></div><p class="sub" style="left:43px;top:${LAY.subY}px">${t.sub}</p>`;
+  const foot = `<div class="op-foot" style="left:43px;top:${LAY.noteY}px;width:1194px">${t.notes.join("<br>")}</div>`;
+  const A = LAY.a, B = LAY.b;
+  $("op1").innerHTML = head(t.title) + `
+    <p class="sec" style="${box(A.sec)}">${t.lineT}</p>
+    <canvas id="opline" style="left:${A.chart.x}px;top:${A.chart.y}px"></canvas>` +
+    leg([["#3478f6", "FIXEDSP"], ["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName]], A.chart.x, A.legY, A.chart.w) + foot;
+  $("op2").innerHTML = head(t.title2) + `
+    <p class="sec" style="${box(B.left)}">การจัดสรรเงิน</p>
+    <canvas id="oppie" style="left:${B.left.x}px;top:${B.pie.y}px"></canvas>
+    <div class="alloc-leg" style="left:${B.left.x + B.pie.s + 18}px;top:${B.pie.y}px;height:${B.pie.s}px">
       <div><i style="background:#3478f6"></i>FIXEDSP ${c.wp}%*<b>${fmtB(c.amt * c.w)} บาท</b></div>
       <div><i style="background:#9aa3b2"></i>Cash Balance ${100 - c.wp}%<b>${fmtB(c.amt * (1 - c.w))} บาท</b></div>
     </div>
-    <div class="sum" style="${box(L.sum, L.sum.h)}"><div class="t">${t.sumT}</div><div class="v">${t.sumV}</div></div>
-    <p class="sec" style="${box(L.bar)}">${t.barT}</p>
-    <p class="sec" style="${box(L.line)}">${t.lineT}</p>
-    <canvas id="opbar" style="left:${L.bar.x}px;top:${L.chartY}px"></canvas>
-    <canvas id="opline" style="left:${L.line.x}px;top:${L.chartY}px"></canvas>
-    <div class="leg" style="left:${L.bar.x}px;top:${L.legY}px;width:${L.line.x + L.line.w - L.bar.x}px">
-      <span><i style="background:#9aa3b2"></i>Cash Balance</span>
-      <span><i style="background:#0f1a3c"></i>Cash Balance ${100 - c.wp}% FIXEDSP ${c.wp}%</span>
-      <span style="color:#0f8a4b;font-weight:600">+ ผลตอบแทนส่วนเพิ่ม</span>
-    </div>
-    <div class="op-foot" style="left:43px;top:${L.noteY}px;width:1194px">${t.notes.join("<br>")}</div>`;
-  drawPie($("oppie"), c.w); $("oppie").style.width = $("oppie").style.height = L.pie.s + "px";
-  drawBars($("opbar"), c, { w: L.bar.w, h: L.chartH });
-  drawLine($("opline"), c, { w: L.line.w, h: L.chartH });
-  const wrap = document.querySelector(".op-wrap"), k = Math.min(1, wrap.clientWidth / 1280);
-  $("op").style.transform = k < 1 ? `scale(${k})` : ""; wrap.style.height = 720 * k + "px";
+    <div class="sum" style="${box(B.sum, B.sum.h)}"><div class="t">${t.sumT}</div><div class="v">${t.sumV}</div></div>
+    <p class="sec" style="${box(B.bar)}">${t.barT}</p>
+    <canvas id="opbar" style="left:${B.chart.x}px;top:${B.chart.y}px"></canvas>` +
+    leg([["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่ม", true]], B.chart.x, B.legY, B.chart.w) + foot;
+  drawLine($("opline"), c, { w: A.chart.w, h: A.chart.h });
+  drawPie($("oppie"), c.w); $("oppie").style.width = $("oppie").style.height = B.pie.s + "px";
+  drawBars($("opbar"), c, { w: B.chart.w, h: B.chart.h });
+  document.querySelectorAll(".op-wrap").forEach(wrap => {
+    const k = Math.min(1, wrap.clientWidth / 1280), op = wrap.firstElementChild;
+    op.style.transform = k < 1 ? `scale(${k})` : ""; wrap.style.height = 720 * k + "px";
+  });
 }
 
 $("amt").addEventListener("input", (e) => {
