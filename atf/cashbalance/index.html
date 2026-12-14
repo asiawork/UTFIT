@@ -71,6 +71,7 @@
   .peerrow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; font-size: 13.5px; color: var(--ink); }
   .peerin { display: inline-flex; align-items: center; gap: 6px; }
   .peerin input { width: 90px; font: inherit; padding: 5px 8px; border: 1px solid #d6dbe6; border-radius: 8px; }
+  .peerin input.miss { border-color: #c62828; box-shadow: 0 0 0 2px rgba(198,40,40,.15); }
   .peerrow a { color: #2f5bd3; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
   .dlgrp { display: inline-flex; align-items: stretch; border: 1px solid var(--navy); border-radius: 12px; overflow: hidden; }
   .dlgrp span { background: var(--navy); color: #fff; font: 600 14px var(--font-text); padding: 10px 14px; display: flex; align-items: center; }
@@ -506,7 +507,18 @@ async function exportDeck(fmt) {
     say("");
   } finally { f.remove(); }
 }
+// รายงาน: ยังไม่กรอกค่าเฉลี่ยกลุ่ม YTD ให้เตือนก่อน กดซ้ำอีกครั้งจึงดาวน์โหลดโดยไม่มีค่า YTD
+let peerWarned = false;
+$("peerYtd").addEventListener("input", () => { peerWarned = false; $("peerYtd").classList.remove("miss"); say(""); });
+function peerMissing() {
+  if ($("peerYtd").value.trim() !== "" || peerWarned) return false;
+  if (FX && FX.d.at(-1).endsWith("-12-31")) return false;          // ข้อมูลจบปีพอดี ไม่มี YTD
+  peerWarned = true; $("peerYtd").classList.add("miss"); $("peerYtd").focus();
+  say(`ยังไม่ได้กรอกค่าเฉลี่ยกลุ่ม Short Term General Bond YTD ${$("peerYear").textContent} ถ้าดาวน์โหลดตอนนี้ กราฟผลตอบแทนรายปีจะไม่มีค่าเฉลี่ยกลุ่มของปีนี้`, true);
+  return true;
+}
 document.querySelectorAll(".dlgrp button").forEach(b => b.onclick = async () => {
+  if (b.dataset.k === "rep" && peerMissing()) return;
   const all = document.querySelectorAll(".dlgrp button"); all.forEach(x => x.disabled = true);
   try { say("กำลังสร้างไฟล์…"); b.dataset.k === "op" ? await runOnePage(b.dataset.f) : await exportDeck(b.dataset.f); say(""); }
   catch (err) { console.error(err); say(err.message, true); } finally { all.forEach(x => x.disabled = false); }
