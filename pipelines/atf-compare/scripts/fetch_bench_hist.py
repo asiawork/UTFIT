@@ -16,6 +16,8 @@ import fetch_funds as ff  # noqa: E402
 import fetch_closed as fc  # noqa: E402
 
 FUNDS = ["SCBS&P500A", "BCAP-USND100"]
+# class that carried the fund before it was split into classes (SCBS&P500A starts Aug 2021)
+OLDER = {"SCBS&P500A": "SCBS&P500"}
 START = date(2018, 12, 1)
 OUT = Path(__file__).resolve().parents[3] / "atf" / "wealthplan" / "data" / "bench"
 
@@ -39,7 +41,8 @@ def main():
             rows = fn.call_nav(res["proj_id"], cur, to)
             got, w = fn.parse_rows(rows, res["fund_class_name"])
             series.update(got)
-            older.update(fn.parse_rows(rows, "")[0])   # the fund before it was split into classes
+            if name in OLDER:
+                older.update(fn.parse_rows(rows, OLDER[name])[0])
             for r in rows:
                 k = fn.first_key(r, fn.CLASS_KEYS)
                 classes.add(str(r.get(k)) if k else "-")
