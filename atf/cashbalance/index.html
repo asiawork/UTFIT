@@ -73,6 +73,26 @@
   .peerin input { width: 90px; font: inherit; padding: 5px 8px; border: 1px solid #d6dbe6; border-radius: 8px; }
   .peerin input.miss { border-color: #c62828; box-shadow: 0 0 0 2px rgba(198,40,40,.15); }
   .peerrow a { color: #2f5bd3; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
+  .upwrap { position: relative; }
+  .uppop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 340px; background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 14px 36px rgba(15,26,60,.18); border: 1px solid #e7e9f2; }
+  .uppop h3 { margin: 0 0 6px; font-size: 16px; color: var(--navy); }
+  .uppop p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+  .uppop .steps { margin: 0 0 12px; padding-left: 20px; font-size: 13px; line-height: 1.7; color: var(--ink); }
+  .uppop .steps a { color: var(--navy); font-weight: 600; }
+  .uppop .kbd { display: inline-flex; align-items: center; gap: 1px; vertical-align: -4px; border: 1px solid #d6dbe6; border-radius: 5px; padding: 1px 3px; background: #fff; }
+  .uppop .kbd .ico { width: 16px; height: 16px; } .uppop .kbd .caret { width: 9px; height: 9px; }
+  .uppop .note-sm { margin: 10px 0 0; font-size: 12px; }
+  @media (max-width: 720px) { .uppop { right: auto; left: 0; width: min(340px, 92vw); } }
+  .btn { font: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--navy); white-space: nowrap; }
+  .btn.primary { background: var(--navy); color: #fff; } .btn.ghost { background: #fff; color: var(--navy); }
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: grid; place-items: center; z-index: 60; padding: 16px; }
+  .modal-bg[hidden] { display: none; }
+  .modal { background: #fff; border-radius: 14px; max-width: 460px; width: 100%; padding: 20px 22px; box-shadow: 0 20px 50px rgba(15,23,42,.25); }
+  .modal h2 { margin: 0 0 4px; font-size: 18px; color: var(--navy); }
+  .modal p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+  .modal ul { margin: 0 0 16px; padding-left: 20px; line-height: 1.7; }
+  .modal li a { color: var(--navy); cursor: pointer; text-decoration: underline; }
+  .modal-act { display: flex; justify-content: flex-end; gap: 8px; }
   .dlgrp { display: inline-flex; align-items: stretch; border: 1px solid var(--navy); border-radius: 12px; overflow: hidden; }
   .dlgrp span { background: var(--navy); color: #fff; font: 600 14px var(--font-text); padding: 10px 14px; display: flex; align-items: center; }
   .dlgrp button { font: 600 14px var(--font-text); color: var(--navy); background: #fff; border: 0; border-left: 1px solid #d6dbe6; padding: 10px 14px; cursor: pointer; }
@@ -112,7 +132,21 @@
     <div class="op-head"><h2>ตัวอย่างหน้ารายงาน</h2>
       <div class="op-acts">
         <input type="file" id="upFile" accept=".csv,.txt,text/csv" hidden>
-        <button class="upbtn" id="upBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6.5 7.5 10 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="upLabel">อัปโหลดไฟล์ Model Performance</span></button>
+        <div class="upwrap">
+          <button class="upbtn" id="upBtn" aria-expanded="false" aria-controls="upPop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6.5 7.5 10 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="upLabel">อัปโหลดไฟล์ Model Performance</span></button>
+          <div class="uppop" id="upPop" hidden>
+            <h3>อัปโหลดข้อมูล Auto Top Funds</h3>
+            <p>ถ้าอัปโหลดไว้ในหน้า Auto Top Funds แล้ว ไฟล์จะขึ้นที่นี่เอง ไม่ต้องอัปโหลดซ้ำ</p>
+            <ol class="steps">
+              <li>เปิด <a href="https://tableau.sawasdee.brk1/#/views/All_model_performance/ModelPerformance?:iid=1" target="_blank" rel="noopener">Tableau Model Performance</a></li>
+              <li>เลือก<b>ทุกโมเดล</b> หรืออย่างน้อย <b>FIXEDSP</b></li>
+              <li>กด <span class="kbd"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5z" fill="currentColor"/></svg></span> (Download) → <b>Data</b></li>
+              <li>เลือกไฟล์ที่ดาวน์โหลดมา</li>
+            </ol>
+            <button class="btn primary" id="upPick">เลือกไฟล์</button>
+            <p class="note-sm">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกส่งขึ้นเว็บ และใช้ร่วมกับทุกเครื่องมือในหมวด Auto Top Funds</p>
+          </div>
+        </div>
         <div class="dlgrp"><span>One Page A4</span><button data-k="op" data-f="png">PNG</button><button data-k="op" data-f="pptx">PowerPoint</button><button data-k="op" data-f="pdf">PDF</button></div>
         <div class="dlgrp"><span>รายงาน</span><button data-k="rep" data-f="pptx">PowerPoint</button><button data-k="rep" data-f="pdf">PDF</button></div>
       </div></div>
@@ -124,6 +158,14 @@
     <div class="op-wrap"><div class="op" id="op2"></div></div>
   </section>
 </main>
+<div class="modal-bg" id="warnBg" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="warnTitle">
+    <h2 id="warnTitle">ยังไม่ได้ใส่ข้อมูลบางส่วน</h2>
+    <p>ช่องเหล่านี้จะว่างในไฟล์ PowerPoint</p>
+    <ul id="warnList"></ul>
+    <div class="modal-act"><button class="btn ghost" id="warnGo">ดาวน์โหลดเลย</button><button class="btn primary" id="warnBack">กลับไปใส่</button></div>
+  </div>
+</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -507,18 +549,28 @@ async function exportDeck(fmt) {
     say("");
   } finally { f.remove(); }
 }
-// รายงาน: ยังไม่กรอกค่าเฉลี่ยกลุ่ม YTD ให้เตือนก่อน กดซ้ำอีกครั้งจึงดาวน์โหลดโดยไม่มีค่า YTD
-let peerWarned = false;
-$("peerYtd").addEventListener("input", () => { peerWarned = false; $("peerYtd").classList.remove("miss"); say(""); });
-function peerMissing() {
-  if ($("peerYtd").value.trim() !== "" || peerWarned) return false;
-  if (FX && FX.d.at(-1).endsWith("-12-31")) return false;          // ข้อมูลจบปีพอดี ไม่มี YTD
-  peerWarned = true; $("peerYtd").classList.add("miss"); $("peerYtd").focus();
-  say(`ยังไม่ได้กรอกค่าเฉลี่ยกลุ่ม Short Term General Bond YTD ${$("peerYear").textContent} ถ้าดาวน์โหลดตอนนี้ กราฟผลตอบแทนรายปีจะไม่มีค่าเฉลี่ยกลุ่มของปีนี้`, true);
-  return true;
+// รายงาน: ยังไม่กรอกค่าเฉลี่ยกลุ่ม YTD ให้ถามก่อน (หน้าต่างเดียวกับหน้า Auto Top Funds vs รายกอง)
+$("peerYtd").addEventListener("input", () => $("peerYtd").classList.remove("miss"));
+function warnMissing(items) {
+  return new Promise((ok) => {
+    const bg = $("warnBg"), list = $("warnList");
+    list.innerHTML = items.map((it, i) => `<li><a data-i="${i}">${it.text}</a></li>`).join("");
+    bg.hidden = false; $("warnBack").focus();
+    const done = (go, el) => { bg.hidden = true; document.removeEventListener("keydown", key); ok(go); if (el) { el.classList.add("miss"); el.scrollIntoView({ block: "center" }); el.focus(); } };
+    const key = (e) => { if (e.key === "Escape") done(false); };
+    document.addEventListener("keydown", key);
+    $("warnGo").onclick = () => done(true);
+    $("warnBack").onclick = () => done(false, items[0].el());
+    bg.onclick = (e) => { if (e.target === bg) done(false); };
+    list.onclick = (e) => { const a = e.target.closest("a[data-i]"); if (a) done(false, items[+a.dataset.i].el()); };
+  });
+}
+async function peerOk() {
+  if ($("peerYtd").value.trim() !== "" || (FX && FX.d.at(-1).endsWith("-12-31"))) return true;
+  return warnMissing([{ text: `ค่าเฉลี่ยกลุ่ม Short Term General Bond (YTD ${$("peerYear").textContent})`, el: () => $("peerYtd") }]);
 }
 document.querySelectorAll(".dlgrp button").forEach(b => b.onclick = async () => {
-  if (b.dataset.k === "rep" && peerMissing()) return;
+  if (b.dataset.k === "rep" && !(await peerOk())) return;
   const all = document.querySelectorAll(".dlgrp button"); all.forEach(x => x.disabled = true);
   try { say("กำลังสร้างไฟล์…"); b.dataset.k === "op" ? await runOnePage(b.dataset.f) : await exportDeck(b.dataset.f); say(""); }
   catch (err) { console.error(err); say(err.message, true); } finally { all.forEach(x => x.disabled = false); }
@@ -597,10 +649,14 @@ async function fileStatus() {
   $("upLabel").textContent = s ? `ไฟล์ ${s.name}` : "อัปโหลดไฟล์ Model Performance";
   $("upBtn").classList.toggle("has", !!s);
 }
-$("upBtn").onclick = () => $("upFile").click();
+const upPop = (open) => { $("upPop").hidden = !open; $("upBtn").setAttribute("aria-expanded", open); };
+$("upBtn").onclick = (e) => { e.stopPropagation(); upPop($("upPop").hidden); };
+$("upPick").onclick = () => $("upFile").click();
+document.addEventListener("click", (e) => { if (!$("upPop").hidden && !e.target.closest(".upwrap")) upPop(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") upPop(false); });
 $("upFile").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  await UTFIT_ATF.set(await f.text(), f.name); e.target.value = ""; say(""); fileStatus(); await loadFx(); render();
+  await UTFIT_ATF.set(await f.text(), f.name); e.target.value = ""; upPop(false); say(""); fileStatus(); await loadFx(); render();
 };
 fileStatus();
 
