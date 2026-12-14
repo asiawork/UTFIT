@@ -79,19 +79,28 @@
   .note { font-size: 12.5px; color: var(--muted); margin: 14px 0 0; line-height: 1.7; }
 
   /* One Page (A4 แนวนอน 1123 x 794) */
-  .op-wrap { overflow-x: auto; }
+  .op-wrap { overflow: hidden; }
+  #op { transform-origin: 0 0; }
   #op { width: 1123px; height: 794px; background: #fff; position: relative; font-family: var(--font-text); color: var(--ink); border: 1px solid #e7e9f2; }
   #op .op-top { height: 92px; background: var(--navy); color: #fff; padding: 22px 40px; display: flex; justify-content: space-between; align-items: center; }
   #op .op-top h3 { margin: 0; font-size: 28px; font-family: var(--font-head); }
   #op .op-top p { margin: 4px 0 0; font-size: 14px; opacity: .8; }
   #op .op-top .brand { font: 700 16px var(--font-head); letter-spacing: .08em; opacity: .9; }
   #op .op-body { padding: 22px 40px 0; display: grid; grid-template-columns: 1fr 330px; gap: 26px; }
-  #op .op-kpi { border-radius: 14px; padding: 14px 18px; margin-bottom: 12px; border: 1px solid #e7e9f2; }
-  #op .op-kpi .t { font-size: 13px; color: var(--muted); }
-  #op .op-kpi .v { font: 700 24px var(--font-head); color: var(--navy); margin-top: 3px; }
-  #op .op-kpi .s { font-size: 12.5px; color: var(--muted); }
-  #op .op-kpi.gain { background: #f1f9f4; border-color: #cfe9da; }
-  #op .op-kpi.gain .v { color: var(--pos); font-size: 30px; }
+  #op .op-sec { font: 700 15px var(--font-head); color: var(--navy); margin: 0 0 8px; }
+  #op .pie { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+  #op .pie-leg { font-size: 13px; line-height: 1.5; }
+  #op .pie-leg div { margin-bottom: 10px; }
+  #op .pie-leg i { width: 11px; height: 11px; display: inline-block; margin-right: 7px; vertical-align: -1px; }
+  #op .pie-leg b { display: block; font: 700 17px var(--font-head); color: var(--navy); margin-left: 18px; }
+  #op .pie-leg small { display: block; color: var(--muted); margin-left: 18px; font-size: 11.5px; }
+  #op .box { border: 1px solid #c9d0de; }
+  #op .box .hd { background: var(--navy); color: #fff; font: 700 14px var(--font-head); padding: 8px 14px; }
+  #op .box .r { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; border-top: 1px solid #e3e7ef; font-size: 13.5px; }
+  #op .box .r:first-of-type { border-top: 0; }
+  #op .box .r b { font: 700 17px var(--font-head); color: var(--navy); }
+  #op .box .r.sum { background: #f4f6fa; }
+  #op .box .r.sum b { color: var(--pos); font-size: 22px; }
   #op .op-cap { font: 700 15px var(--font-head); color: var(--navy); margin: 0 0 6px; }
   #op table { font-size: 13px; }
   #op th, #op td { padding: 7px 9px; }
@@ -385,6 +394,13 @@ function drawChart(cv, c, opts = {}) {
 }
 const c0 = (a, r, m) => a * (Math.pow(1 + r, m / 12) - 1);
 const monTxt = (m) => m === 12 ? "1 ปี" : m % 12 === 0 ? m / 12 + " ปี" : m + " เดือน";
+function drawPie(cv, w) {
+  const g = cv.getContext("2d"), S = cv.width, r = S / 2, ri = r * 0.58;
+  g.clearRect(0, 0, S, S);
+  const seg = [[w, "#3478f6"], [1 - w, "#9aa3b2"]]; let a = -Math.PI / 2;
+  for (const [f, col] of seg) { if (f <= 0) continue; g.beginPath(); g.moveTo(r, r); g.arc(r, r, r - 2, a, a + f * 2 * Math.PI); g.closePath(); g.fillStyle = col; g.fill(); a += f * 2 * Math.PI; }
+  g.beginPath(); g.arc(r, r, ri, 0, 7); g.fillStyle = "#fff"; g.fill();
+}
 function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))); const m = x / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
 
 /* ---------- แสดงผล */
@@ -431,15 +447,26 @@ function renderOP(c) {
       <div><p class="op-cap">มูลค่าเงิน ${fmtB(c.amt)} บาท ตั้งแต่ ${thDate(FX.d[c.i0])}</p><canvas id="opcv"></canvas><div class="legend" id="opleg" style="font-size:12px;margin-top:2px"></div>
         <p class="op-cap" style="margin-top:12px">ดอกผลตามระยะเวลาที่พัก</p><table>${rowsHTML(c)}</table></div>
       <div>
-        <div class="op-kpi"><div class="t">พัก ${mt} ใน Cash Balance ทั้งหมด</div><div class="v">${fmtB(base)} บาท</div><div class="s">ผลตอบแทน ${fmtP(c.rate)} ต่อปี</div></div>
-        <div class="op-kpi"><div class="t">พัก ${mt} แบ่ง ${wp}% ไป FIXEDSP</div><div class="v">${fmtB(mix)} บาท</div><div class="s">ผลตอบแทนประมาณ ${fmtP(c.ann(c.w))} ต่อปี</div></div>
-        <div class="op-kpi gain"><div class="t">พัก ${mt} ได้ดอกผลเพิ่มขึ้น</div><div class="v">+${fmtB(mix - base)} บาท</div></div>
-        <div class="op-kpi"><div class="t">เงินที่ยังใช้ซื้อหุ้นได้ทันที</div><div class="v">${fmtB(c.amt * (1 - c.w))} บาท</div><div class="s">ส่วนใน FIXEDSP ${fmtB(c.amt * c.w)} บาท ขายคืนได้เงิน T+2</div></div>
+        <p class="op-sec">แบ่งเงิน ${fmtB(c.amt)} บาท</p>
+        <div class="pie"><canvas id="oppie" width="300" height="300" style="width:150px;height:150px"></canvas>
+          <div class="pie-leg">
+            <div><i style="background:#3478f6"></i>FIXEDSP ${wp}%<b>${fmtB(c.amt * c.w)} บาท</b><small>ขายคืนได้เงิน T+2</small></div>
+            <div><i style="background:#9aa3b2"></i>Cash Balance ${100 - wp}%<b>${fmtB(c.amt * (1 - c.w))} บาท</b><small>ใช้ซื้อหุ้นได้ทันที</small></div>
+          </div></div>
+        <div class="box"><div class="hd">ดอกผลเมื่อพักเงิน ${mt}</div>
+          <div class="r"><span>Cash Balance ทั้งหมด</span><b>${fmtB(base)} บาท</b></div>
+          <div class="r"><span>แบ่ง ${wp}% ไป FIXEDSP</span><b>${fmtB(mix)} บาท</b></div>
+          <div class="r sum"><span>ได้เพิ่มขึ้น</span><b>+${fmtB(mix - base)} บาท</b></div>
+        </div>
       </div>
     </div>
     <div class="op-foot">${noteText(c)}</div>`;
   const lines = drawChart($("opcv"), c, { w: 690, h: 250, dpr: 2, fs: 11.5, L: 78, R: 96 });
   $("opcv").style.width = "690px"; $("opcv").style.height = "250px";
+  drawPie($("oppie"), c.w);
+  // ย่อ One Page ให้พอดีการ์ด (ขนาดจริง A4 แนวนอน 1123 x 794)
+  const wrap = document.querySelector(".op-wrap"), k = Math.min(1, wrap.clientWidth / 1123);
+  $("op").style.transform = k < 1 ? `scale(${k})` : ""; wrap.style.height = 794 * k + "px";
   $("opleg").innerHTML = lines.map(l => `<span><i style="background:${l.col}"></i>${l.name}</span>`).join("");
 }
 
