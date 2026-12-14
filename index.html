@@ -55,7 +55,7 @@
   <div class="cats">
     <div class="cat">
       <a class="cat-h" href="atf/">
-        <div class="top"><span data-art="portfolio"></span></div>
+        <div class="top"><span data-art="portfolio"></span><span class="go" data-i="arrow"></span></div>
         <div><h2>Auto Top Funds</h2><div class="tag" id="atfTag"></div></div>
       </a>
       <ul>
@@ -67,7 +67,7 @@
     </div>
     <div class="cat">
       <a class="cat-h" href="funds/">
-        <div class="top"><span data-art="factsheet"></span></div>
+        <div class="top"><span data-art="factsheet"></span><span class="go" data-i="arrow"></span></div>
         <div><h2>รายกองทุน</h2><div class="tag" id="fundsTag"></div></div>
       </a>
       <ul>
@@ -81,17 +81,19 @@
   <footer class="foot">UTFIT</footer>
 </main>
 <script>
-// แต่ละหมวดโชว์เครื่องมือไม่เกิน 3 อัน ที่เหลือรวมเป็น "ดูทั้งหมด" ไปหน้าหมวด หน้าแรกจะได้พอดีจอเสมอ
-const MAX_SUB = 3;
-document.querySelectorAll(".cat").forEach(cat => {
-  const lis = [...cat.querySelectorAll("ul > li")];
-  if (lis.length <= MAX_SUB) return;
-  lis.slice(MAX_SUB - 1).forEach(li => li.hidden = true);
-  const href = cat.querySelector(".cat-h").getAttribute("href");
-  cat.querySelector("ul").insertAdjacentHTML("beforeend", `<li class="more"><a href="${href}">ดูทั้งหมด ${lis.length} เครื่องมือ<span data-i="arrow"></span></a></li>`);
-});
 document.querySelectorAll("[data-i]").forEach(e => e.innerHTML = UI.icon(e.dataset.i));
 document.querySelectorAll("[data-art]").forEach(e => e.outerHTML = UI.art(e.dataset.art));
+// รายการเครื่องมือในการ์ดแสดงครบ สูงสุดประมาณ 3 แถวครึ่งแล้วเลื่อนได้ (แถวที่โผล่ครึ่งเดียวจางลงให้รู้ว่ายังมีต่อ)
+function fitLists() {
+  document.querySelectorAll(".cat ul").forEach(u => {
+    const lis = u.children, h = lis[0]?.offsetHeight || 0;
+    u.classList.toggle("scroll", lis.length > 3);
+    u.style.maxHeight = lis.length > 3 ? h * 3.5 + "px" : "";
+    u.classList.toggle("end", u.scrollTop + u.clientHeight >= u.scrollHeight - 2);
+  });
+}
+document.querySelectorAll(".cat ul").forEach(u => u.addEventListener("scroll", () => u.classList.toggle("end", u.scrollTop + u.clientHeight >= u.scrollHeight - 2)));
+addEventListener("resize", fitLists); fitLists();
 (async () => {
   const $ = id => document.getElementById(id);
   const [nav, wk, file] = await Promise.all([UI.navIndex(""), UI.weekly(""), UI.atfFile()]);
