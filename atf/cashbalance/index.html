@@ -178,7 +178,7 @@
     <p class="dlnote"><span id="dlMsg"></span></p>
     <div class="op1row">
       <aside class="fundrow" id="fundSide">
-        <div class="fundhead"><b>เพิ่มเส้นกองทุน</b><span class="fundnote">แสดงบนหน้าเว็บเท่านั้น ไม่อยู่ในไฟล์ดาวน์โหลด เลือกได้สูงสุด 5 กอง</span></div>
+        <div class="fundhead"><b>เพิ่มเส้นกองทุน</b><span class="fundnote">เลือกได้สูงสุด 5 กอง</span></div>
         <div class="fundsel" id="fundChips"></div>
         <p class="fundmsg" id="fundMsg"></p>
         <input type="search" id="fundQ" placeholder="ค้นหาชื่อกองทุน">
@@ -380,7 +380,7 @@ function drawLine(cv, c, o = {}) {
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const F = (wt, s) => `${wt} ${s}px "IBM Plex Sans Thai", system-ui, sans-serif`;
-  const extra = o.extra || [];             // เส้นกองทุนเปรียบเทียบ (บนหน้าเว็บเท่านั้น) [{name, col, vals:[% หรือ null]}]
+  const extra = o.extra || fundExtra(c);   // เส้นกองทุนเปรียบเทียบที่เลือก [{name, col, vals:[% หรือ null]}]
   const L = 58, R = 70, T = 16, B = 32, all = pts.flatMap(p => [p.fx, p.cash, p.mix]).concat(extra.flatMap(e => e.vals.filter(v => v != null)));
   const hi = Math.max(...all, 0.1), lo = Math.min(0, ...all);
   const step = niceStep((hi - lo) / 5), top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step;
@@ -425,7 +425,7 @@ const T = (c) => ({
   barT: `ผลตอบแทน${c.past ? "ย้อนหลัง" : "คาดหวัง"}ตามระยะเวลาพักเงิน (บาท)`,
   sumV: `${sgn(c.rows.at(-1).add)} บาท`,
   notes: [
-    "* FIXEDSP ขายคืนแล้วได้รับเงิน T+2",
+    "* FIXEDSP ชำระเงินค่าขายคืนภายใน T+2 (2 วันทำการถัดจากวันที่ทำรายการขายคืน)",
   ],
   lineT: `ผลตอบแทนสะสม${c.past ? "ย้อนหลัง" : "คาดหวัง"} 1 ปี (%)`,
   title2: "ผลตอบแทนส่วนเพิ่มจากการแบ่งเงินลงทุนใน FIXEDSP",
@@ -441,6 +441,7 @@ const say = (t, bad) => { const el = $("dlMsg"); el.textContent = t || ""; el.cl
 async function cashSlidePptx(c, kind) {
   if (!window.PptxGenJS) await loadScript(PPTX_URL);
   const t = T(c), NAVY = "0F1A3C", MUTE = "6B7280", GREEN = "0F8A4B", I = (v) => v / 96;
+  const fl = fundExtra(c).map(e => [e.col.slice(1).toUpperCase(), e.name]), gap = fl.length > 2 ? "    " : "      ";
   const HB = "BLS Bold", TX = "BLS Text", TB = "BLS Text Bold";
   const pptx = new PptxGenJS(); pptx.layout = "LAYOUT_WIDE";
   const s = pptx.addSlide();
@@ -451,13 +452,13 @@ async function cashSlidePptx(c, kind) {
   const chart = (fn, b) => { const cv = document.createElement("canvas"); fn(cv, c, { w: b.w, h: b.h, dpr: 3 }); s.addImage({ data: cv.toDataURL("image/png"), x: I(b.x), y: I(b.y), w: I(b.w), h: I(b.h) }); };
   const legend = (items, x, y, w) => s.addText(items.flatMap(([col, txt, green], i) => [
       ...(col ? [{ text: "■ ", options: { color: col } }] : []),
-      { text: txt + (i < items.length - 1 ? "      " : ""), options: green ? { color: GREEN, fontFace: TB } : {} }]),
+      { text: txt + (i < items.length - 1 ? gap : ""), options: green ? { color: GREEN, fontFace: TB } : {} }]),
     { x: I(x), y: I(y), w: I(w), h: I(24), fontFace: TX, fontSize: 11, color: "1F2937", align: "center", margin: 0 });
   s.addText(t.sub, { x: I(43), y: I(LAY.subY), w: I(1194), h: I(28), fontFace: TX, fontSize: 13, color: "1F2937", margin: 0 });
   if (kind === "a") {
     const L = LAY.a;
     sec(t.lineT, L.sec); chart(drawLine, L.chart);
-    legend([["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName]], L.chart.x, L.legY, L.chart.w);
+    legend([["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName], ...fl], L.chart.x, L.legY, L.chart.w);
   } else {
     const L = LAY.b;
     sec("การจัดสรรเงิน", L.left);
@@ -629,6 +630,7 @@ const saveAs = (blob, name) => {
 async function onePagePptx(c) {
   if (!window.PptxGenJS) await loadScript(PPTX_URL);
   const t = T(c), NAVY = "0F1A3C", MUTE = "6B7280", GREEN = "0F8A4B", INK = "1F2937", I = (v) => v / 96;
+  const fl = fundExtra(c).map(e => [e.col.slice(1).toUpperCase(), e.name]), gap = "     ";
   const XB = "BLS ExtraBold", HB = "BLS Bold", TX = "BLS Text", TB = "BLS Text Bold";
   const pptx = new PptxGenJS(); pptx.defineLayout({ name: "A4P", width: 8.27, height: 11.69 }); pptx.layout = "A4P";
   const s = pptx.addSlide(), X0 = 40, W = 714;
@@ -642,11 +644,12 @@ async function onePagePptx(c) {
   const chart = (fn, y, h) => { const cv = document.createElement("canvas"); fn(cv, c, { w: W, h, dpr: 3 }); s.addImage({ data: cv.toDataURL("image/png"), x: I(X0), y: I(y), w: I(W), h: I(h) }); };
   const legend = (items, y) => s.addText(items.flatMap(([col, txt, green], i) => [
       ...(col ? [{ text: "■ ", options: { color: col } }] : []),
-      { text: txt + (i < items.length - 1 ? "     " : ""), options: green ? { color: GREEN, fontFace: TB } : {} }]),
+      { text: txt + (i < items.length - 1 ? gap : ""), options: green ? { color: GREEN, fontFace: TB } : {} }]),
     { x: I(X0), y: I(y), w: I(W), h: I(20), fontFace: TX, fontSize: 9.5, color: INK, align: "center", margin: 0 });
   // กราฟเส้น %
   sec(t.lineT, 124); chart(drawLine, 164, 300);
-  legend([["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName]], 470);
+  if (fl.length > 2) { legend([["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName]], 468); legend(fl, 486); }
+  else legend([["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName], ...fl], 470);
   // การจัดสรรเงิน + ผลตอบแทนส่วนเพิ่ม
   sec("การจัดสรรเงิน", 510);
   const pie = document.createElement("canvas"); drawPie(pie, c.w, 400);
