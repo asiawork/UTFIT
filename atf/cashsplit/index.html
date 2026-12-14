@@ -5,489 +5,217 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FIXEDSP + Cash Balance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   @font-face { font-family: "BLSHead"; src: local("BLS Bold"), local("BLS-Bold"), local("BLSBold"); }
   @font-face { font-family: "BLSBody"; src: local("BLS Text"), local("BLS-Text"), local("BLSText"), local("BLS Text Regular"); }
   :root {
     --font-text: "BLSBody", "BLS Text", "IBM Plex Sans Thai", system-ui, sans-serif;
     --font-head: "BLSHead", "BLS Bold", "IBM Plex Sans Thai", system-ui, sans-serif;
-    --navy: #0f1a3c; --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --bg: #f4f6f9;
-    --fx: #3478f6; --mix: #0f1a3c; --cash: #9aa3b2; --pos: #0f8a4b; --gold: #b8892b;
+    --navy: #0f1a3c; --ink: #1f2937; --muted: #6b7280; --bg: #f4f6f9;
+    --fx: #3478f6; --cash: #9aa3b2; --pos: #0f8a4b;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 15px; }
-  h1, h2, h3, th, .btn { font-family: var(--font-head); font-weight: 700; }
+  h1, h2, h3, th { font-family: var(--font-head); font-weight: 700; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
   header { padding: 22px 16px 10px; }
-  header .wrap { padding: 0; display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; }
+  header .wrap { padding: 0; }
   header h1 { margin: 0; font-size: 24px; color: var(--navy); }
   header p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
-  .hdrbtn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--font-text); padding: 10px 16px; border-radius: 12px;
-            background: #fff; color: var(--navy); border: 1px solid #e7e9f2; cursor: pointer; }
-  .hdrbtn:hover { border-color: var(--navy); }
-  .hdrbtn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
-  .hdrbtn.has { background: #e7f7ef; color: #0b6b3a; border-color: #bfe8d2; }
-  .hdrbtn svg { width: 17px; height: 17px; }
-  .hdr-right { display: flex; gap: 10px; flex-wrap: wrap; }
   main { padding: 10px 0 48px; }
   .card { background: #fff; border: 1px solid #e7e9f2; border-radius: 20px; box-shadow: 0 10px 30px rgba(15,26,60,.06); padding: 22px 24px; margin-bottom: 18px; }
   .card h2 { margin: 0 0 14px; font-size: 18px; color: var(--navy); }
-  .empty { text-align: center; padding: 48px 20px; color: var(--muted); }
-  .empty b { color: var(--navy); }
 
   /* ช่องกรอก */
-  .inputs { display: grid; grid-template-columns: 1fr 1.25fr auto .75fr auto; gap: 22px; align-items: start; }
+  .inputs { display: grid; grid-template-columns: 1fr 1.3fr .8fr .8fr; gap: 22px; align-items: start; }
   .fld label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 7px; }
   .fld .box { display: flex; align-items: center; border: 1px solid #d6dbe6; border-radius: 12px; padding: 0 14px; background: #fff; height: 48px; }
   .fld .box:focus-within { border-color: var(--navy); }
   .fld input[type=text] { border: 0; outline: 0; font: 600 20px var(--font-text); color: var(--navy); width: 100%; min-width: 0; background: transparent; }
   .fld .unit { color: var(--muted); font-size: 14px; white-space: nowrap; margin-left: 8px; }
-  .split-row { display: flex; align-items: center; gap: 14px; height: 48px; }
+  .split-row { display: flex; align-items: center; height: 48px; }
   .split-row input[type=range] { flex: 1; accent-color: var(--fx); }
   .split-lab { display: flex; justify-content: space-between; font-size: 13px; margin-top: 2px; }
   .split-lab .c { color: #6b7686; } .split-lab .f { color: var(--fx); font-weight: 600; }
-  .seg { display: inline-flex; background: #f1f3f8; border-radius: 12px; padding: 4px; height: 48px; }
-  .seg button { border: 0; background: transparent; font: 600 14px var(--font-text); color: var(--muted); padding: 0 11px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
-  .seg button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(15,26,60,.12); }
-
-  /* ตัวเลขหลัก */
-  .kpis { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 16px; margin-top: 22px; }
-  .kpi { border: 1px solid #e7e9f2; border-radius: 16px; padding: 16px 18px; }
-  .kpi .t { font-size: 13.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
-  .kpi .t i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-  .kpi .v { font: 700 26px var(--font-head); color: var(--navy); margin-top: 6px; }
-  .kpi .s { font-size: 13px; color: var(--muted); margin-top: 2px; }
-  .kpi.gain { background: #f1f9f4; border-color: #cfe9da; }
-  .kpi.gain .v { color: var(--pos); font-size: 30px; }
-
-  /* กราฟ */
-  .chart-wrap { position: relative; }
-  canvas { width: 100%; display: block; }
-  .legend { display: flex; gap: 22px; justify-content: center; font-size: 13.5px; margin-top: 8px; flex-wrap: wrap; }
-  .legend span { display: inline-flex; align-items: center; gap: 8px; }
-  .legend i { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
-
-  /* ตาราง */
-  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-  th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid #eef0f5; white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; }
-  thead th { font-size: 13px; color: var(--muted); font-weight: 600; font-family: var(--font-text); border-bottom: 1px solid #dfe3ec; }
-  tr.cur td { background: #f3f7ff; font-weight: 600; }
-  td.gain { color: var(--pos); font-weight: 600; }
-  .tbl-scroll { overflow-x: auto; }
-  .note { font-size: 12.5px; color: var(--muted); margin: 14px 0 0; line-height: 1.7; }
 
   /* One Page (A4 แนวนอน 1123 x 794) */
   .op-wrap { overflow: hidden; }
-  #op { transform-origin: 0 0; }
-  #op { width: 1123px; height: 794px; background: #fff; position: relative; font-family: var(--font-text); color: var(--ink); border: 1px solid #e7e9f2; }
-  #op .op-top { height: 92px; background: var(--navy); color: #fff; padding: 22px 40px; display: flex; justify-content: space-between; align-items: center; }
-  #op .op-top h3 { margin: 0; font-size: 28px; font-family: var(--font-head); }
-  #op .op-top p { margin: 4px 0 0; font-size: 14px; opacity: .8; }
-  #op .op-top .brand { font: 700 16px var(--font-head); letter-spacing: .08em; opacity: .9; }
-  #op .op-body { padding: 22px 40px 0; display: grid; grid-template-columns: 1fr 330px; gap: 26px; }
-  #op .op-sec { font: 700 15px var(--font-head); color: var(--navy); margin: 0 0 8px; }
-  #op .pie { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
-  #op .pie-leg { font-size: 13px; line-height: 1.5; }
-  #op .pie-leg div { margin-bottom: 10px; }
-  #op .pie-leg i { width: 11px; height: 11px; display: inline-block; margin-right: 7px; vertical-align: -1px; }
-  #op .pie-leg b { display: block; font: 700 17px var(--font-head); color: var(--navy); margin-left: 18px; }
-  #op .pie-leg small { display: block; color: var(--muted); margin-left: 18px; font-size: 11.5px; }
-  #op .box { border: 1px solid #c9d0de; }
-  #op .box .hd { background: var(--navy); color: #fff; font: 700 14px var(--font-head); padding: 8px 14px; }
-  #op .box .r { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; border-top: 1px solid #e3e7ef; font-size: 13.5px; }
-  #op .box .r:first-of-type { border-top: 0; }
-  #op .box .r b { font: 700 17px var(--font-head); color: var(--navy); }
-  #op .box .r.sum { background: #f4f6fa; }
-  #op .box .r.sum b { color: var(--pos); font-size: 22px; }
-  #op .op-cap { font: 700 15px var(--font-head); color: var(--navy); margin: 0 0 6px; }
-  #op table { font-size: 13px; }
-  #op th, #op td { padding: 7px 9px; }
-  #op .op-foot { position: absolute; left: 40px; right: 40px; bottom: 18px; font-size: 10.5px; color: var(--muted); line-height: 1.6; border-top: 1px solid #eef0f5; padding-top: 8px; }
+  #op { width: 1123px; height: 794px; background: #fff; position: relative; font-family: var(--font-text); color: var(--ink); border: 1px solid #e7e9f2; transform-origin: 0 0; }
+  #op .op-top { height: 96px; background: var(--navy); color: #fff; padding: 20px 40px; }
+  #op .op-top h3 { margin: 0; font-size: 25px; font-family: var(--font-head); line-height: 1.3; }
+  #op .op-top p { margin: 4px 0 0; font-size: 14px; opacity: .85; }
+  #op .op-body { padding: 20px 40px 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 30px; }
+  #op .sec { font: 700 15px var(--font-head); color: var(--navy); margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--navy); }
+  #op .alloc { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+  #op .alloc-leg { display: grid; gap: 10px; font-size: 13.5px; white-space: nowrap; }
+  #op .alloc-leg i { width: 11px; height: 11px; display: inline-block; margin-right: 7px; vertical-align: -1px; }
+  #op .alloc-leg b { font: 700 16px var(--font-head); color: var(--navy); margin-left: 10px; }
+  #op .sum { margin-left: auto; border: 1px solid #c9d0de; padding: 8px 12px; text-align: right; }
+  #op .sum .t { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  #op .sum .v { font: 700 24px var(--font-head); color: var(--pos); }
+  #op table.info { width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1px solid #c9d0de; }
+  #op table.info th { background: var(--navy); color: #fff; text-align: left; font-size: 13.5px; padding: 8px 12px; }
+  #op table.info td { padding: 6.5px 12px; border-top: 1px solid #e3e7ef; vertical-align: top; }
+  #op table.info td:first-child { color: var(--muted); width: 46%; }
+  #op table.info td:last-child { color: var(--navy); font-weight: 600; }
+  #op .op-foot { position: absolute; left: 40px; right: 40px; bottom: 16px; font-size: 10.5px; color: var(--muted); line-height: 1.6; border-top: 1px solid #eef0f5; padding-top: 8px; }
 
-  @media (max-width: 900px) {
-    .inputs { grid-template-columns: 1fr 1fr; }
-    .kpis { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 900px) { .inputs { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .inputs { grid-template-columns: 1fr; } }
 </style>
-<script src="../../shared/atf-store.js"></script>
 <script src="../../shared/nav.js" data-section="atf" data-title="FIXEDSP + Cash Balance"></script>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div>
-      <h1>FIXEDSP + Cash Balance</h1>
-      <p id="asof">พักเงินรอซื้อหุ้นบางส่วนใน FIXEDSP ส่วนที่เหลือเก็บใน Cash Balance ไว้ใช้ได้ทันที</p>
-    </div>
-    <div class="hdr-right">
-      <input type="file" id="csvFile" accept=".csv,.txt,text/csv" hidden>
-      <button class="hdrbtn" id="csvBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6.5 7.5 10 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fxLabel">อัปโหลดข้อมูล Auto Top Funds</span></button>
-    </div>
+    <h1>FIXEDSP + Cash Balance</h1>
+    <p>เปรียบเทียบผลตอบแทนระหว่างพักเงินรอซื้อหุ้นใน Cash Balance กับการแบ่งเงินบางส่วนไปลงทุนใน FIXEDSP</p>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="card empty" id="empty">
-    <p><b>ยังไม่มีข้อมูล FIXEDSP ในเครื่องนี้</b></p>
-    <p>อัปโหลดไฟล์ Model Performance จาก Tableau ที่มี FIXEDSP ไฟล์เดียวกับที่ใช้ในหน้า Auto Top Funds</p>
+  <section class="card">
+    <div class="inputs">
+      <div class="fld">
+        <label for="amt">เงินพักรอซื้อหุ้น</label>
+        <div class="box"><input type="text" id="amt" inputmode="numeric" value="1,000,000"><span class="unit">บาท</span></div>
+      </div>
+      <div class="fld">
+        <label for="w">สัดส่วนที่ลงทุนใน FIXEDSP</label>
+        <div class="split-row"><input type="range" id="w" min="0" max="100" step="5" value="70"></div>
+        <div class="split-lab"><span class="c" id="wCash"></span><span class="f" id="wFx"></span></div>
+      </div>
+      <div class="fld">
+        <label for="rate">ดอกเบี้ย Cash Balance</label>
+        <div class="box"><input type="text" id="rate" inputmode="decimal" value="0.40"><span class="unit">% ต่อปี</span></div>
+      </div>
+      <div class="fld">
+        <label for="fxr">ผลตอบแทนคาดหวัง FIXEDSP</label>
+        <div class="box"><input type="text" id="fxr" inputmode="decimal" value="1.00"><span class="unit">% ต่อปี</span></div>
+      </div>
+    </div>
   </section>
 
-  <div id="app" hidden>
-    <section class="card">
-      <div class="inputs">
-        <div class="fld">
-          <label for="amt">เงินที่พักรอซื้อหุ้น</label>
-          <div class="box"><input type="text" id="amt" inputmode="numeric" value="1,000,000"><span class="unit">บาท</span></div>
-        </div>
-        <div class="fld">
-          <label for="w">สัดส่วนที่ย้ายไป FIXEDSP</label>
-          <div class="split-row"><input type="range" id="w" min="0" max="100" step="5" value="70"></div>
-          <div class="split-lab"><span class="c" id="wCash"></span><span class="f" id="wFx"></span></div>
-        </div>
-        <div class="fld">
-          <label>ระยะเวลาที่พักเงิน</label>
-          <div class="seg" id="mon"><button data-m="1" class="on">1 เดือน</button><button data-m="3">3 เดือน</button><button data-m="6">6 เดือน</button><button data-m="12">1 ปี</button></div>
-        </div>
-        <div class="fld">
-          <label for="rate">ดอกเบี้ย Cash Balance</label>
-          <div class="box"><input type="text" id="rate" inputmode="decimal" value="0.40"><span class="unit">% ต่อปี</span></div>
-        </div>
-        <div class="fld">
-          <label>อิงผลตอบแทน FIXEDSP</label>
-          <div class="seg" id="per"><button data-y="1">1 ปี</button><button data-y="3" class="on">3 ปี</button><button data-y="0">ทั้งหมด</button></div>
-        </div>
-      </div>
-      <div class="kpis">
-        <div class="kpi"><div class="t"><i style="background:var(--cash)"></i>พักใน Cash Balance</div><div class="v" id="kCash"></div><div class="s" id="kCashS"></div></div>
-        <div class="kpi"><div class="t"><i style="background:var(--mix)"></i><span id="kMixT"></span></div><div class="v" id="kMix"></div><div class="s" id="kMixS"></div></div>
-        <div class="kpi gain"><div class="t" id="kGainT"></div><div class="v" id="kGain"></div><div class="s" id="kGainS"></div></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 id="chTitle">มูลค่าเงิน</h2>
-      <div class="chart-wrap"><canvas id="cv" height="340"></canvas></div>
-      <div class="legend" id="legend"></div>
-    </section>
-
-    <section class="card">
-      <h2 id="tbTitle">เทียบสัดส่วน</h2>
-      <div class="tbl-scroll"><table id="tb"></table></div>
-      <p class="note" id="note"></p>
-    </section>
-
-    <section class="card">
-      <h2>One Page</h2>
-      <div class="op-wrap"><div id="op"></div></div>
-    </section>
-  </div>
+  <section class="card">
+    <h2>One Page</h2>
+    <div class="op-wrap"><div id="op"></div></div>
+  </section>
 </main>
 
 <script>
-/* ---------- CSV (เหมือนหน้า Auto Top Funds vs รายกอง) */
-const isoOf = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
-/* ---------- CSV */
-const MON_EN = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
-// order: "dmy" (ค่าเริ่มต้นแบบไทย) หรือ "mdy" (แบบอเมริกัน เช่นไฟล์ที่ export จาก Tableau)
-function parseDateCell(s, order = "dmy") {
-  s = String(s).trim().replace(/^"|"$/g, "");
-  if (!s) return null;
-  if (/^\d{5}(\.\d+)?$/.test(s)) { const n = Math.floor(+s); if (n > 20000 && n < 80000) return isoOf(n - 25569); } // Excel serial
-  let y, m, d, x;
-  if ((x = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) { y = +x[1]; m = +x[2]; d = +x[3]; }
-  else if ((x = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/))) { [d, m] = order === "mdy" ? [+x[2], +x[1]] : [+x[1], +x[2]]; y = +x[3]; }
-  else if ((x = s.match(/^(\d{1,2})[- ]([A-Za-z]{3})[A-Za-z]*\.?[- ,]+(\d{2,4})/))) { d = +x[1]; m = MON_EN.indexOf(x[2].toLowerCase()) + 1; y = +x[3]; }
-  else if ((x = s.match(/^([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{1,2}),?\s+(\d{2,4})/))) { m = MON_EN.indexOf(x[1].toLowerCase()) + 1; d = +x[2]; y = +x[3]; } // April 1, 2019
-  else return null;
-  if (!m) return null;
-  if (y < 100) { const nowYY = new Date().getFullYear() % 100; y = y > nowYY + 5 ? 2500 + y - 543 : 2000 + y; }
-  if (y > 2400) y -= 543;
-  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-}
-// ดูทั้งคอลัมน์ว่าเป็น วัน/เดือน หรือ เดือน/วัน
-function dateOrder(cells) {
-  let dmy = false, mdy = false;
-  for (const c of cells) {
-    const x = String(c).trim().match(/^(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}/); if (!x) continue;
-    if (+x[1] > 12) dmy = true;
-    if (+x[2] > 12) mdy = true;
-  }
-  return mdy && !dmy ? "mdy" : "dmy";
-}
-// แยก CSV แบบรองรับเครื่องหมายคำพูด (เช่น "April 1, 2019")
-function csvSplit(text, delim) {
-  const out = []; let row = [], cur = "", q = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (q) { if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
-    else if (ch === '"') q = true;
-    else if (ch === delim) { row.push(cur.trim()); cur = ""; }
-    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cur.trim()); if (row.some(c => c)) out.push(row); row = []; cur = ""; }
-    else cur += ch;
-  }
-  row.push(cur.trim()); if (row.some(c => c)) out.push(row);
-  return out;
-}
-const numCell = (c) => { const t = String(c ?? "").replace(/[,%\s]/g, ""); if (!/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(t)) return null; const v = +t; return isFinite(v) ? v : null; };
-// คืนรายการเส้น [{name, d, v, mode}] — ถ้าไฟล์มีคอลัมน์ชื่อพอร์ต/โมเดลหลายค่า จะได้หลายเส้น
-function parseCSV(text) {
-  text = text.replace(/^﻿/, "");
-  const first = text.split(/\r?\n/, 1)[0];
-  const delim = [",", ";", "\t"].sort((a, b) => first.split(b).length - first.split(a).length)[0];
-  let rows = csvSplit(text, delim);
-  if (rows.length < 2) throw new Error("ไฟล์มีข้อมูลน้อยเกินไป");
-  let header = null;
-  if (!parseDateCell(rows[0][0], "dmy") && !parseDateCell(rows[0][0], "mdy") && rows[0].some(c => numCell(c) == null)) header = rows.shift();
-  const ncol = Math.max(...rows.slice(0, 50).map(r => r.length));
-  const col = (c) => rows.map(r => r[c] ?? "");
-  // คอลัมน์วันที่ = คอลัมน์ที่อ่านเป็นวันที่ได้และมีวันที่ต่างกันมากที่สุด (ข้ามคอลัมน์อย่าง "Max Date" ที่ค่าเดียวทั้งไฟล์)
-  let dc = -1, best = 1, order = "dmy";
-  for (let c = 0; c < ncol; c++) {
-    const cells = col(c), o = dateOrder(cells), set = new Set();
-    let ok = 0; for (const x of cells) { const d = parseDateCell(x, o); if (d) { ok++; set.add(d); } }
-    if (ok >= rows.length * 0.8 && set.size > best) { best = set.size; dc = c; order = o; }
-  }
-  if (dc < 0) throw new Error("หาคอลัมน์วันที่ไม่เจอ");
-  // คอลัมน์ค่า: หัวคอลัมน์ที่บอกว่าเป็น NAV / % / ผลตอบแทน ก่อน ไม่งั้นใช้คอลัมน์ตัวเลขขวาสุด
-  const numericCol = (c) => c !== dc && col(c).filter(x => numCell(x) != null).length >= rows.length * 0.8;
-  let vc = header ? header.findIndex((h, i) => numericCol(i) && /nav|index|value|ราคา|มูลค่า|%|return|ผลตอบแทน|difference|change/i.test(h)) : -1;
-  if (vc < 0) for (let c = ncol - 1; c >= 0; c--) if (numericCol(c)) { vc = c; break; }
-  if (vc < 0) throw new Error("หาคอลัมน์ตัวเลขไม่เจอ");
-  const hdr = header ? header[vc] : "";
-  const pctFlag = /%|return|ผลตอบแทน|change|difference/i.test(hdr) || col(vc).slice(0, 20).some(x => /%/.test(x));
-  // คอลัมน์ชื่อพอร์ต/โมเดล (ถ้ามี) แยกเป็นหลายเส้น
-  let nc = header ? header.findIndex((h, i) => i !== dc && i !== vc && /model|portfolio|port|name|ชื่อ|กองทุน|fund/i.test(h)) : -1;
-  if (nc >= 0) { const names = new Set(col(nc).filter(Boolean)); if (names.size < 1 || names.size > 20 || [...names].every(n => parseDateCell(n))) nc = -1; }
-  const groups = new Map();
-  for (const r of rows) {
-    const d = parseDateCell(r[dc] ?? "", order), v = numCell(r[vc]);
-    if (!d || v == null) continue;
-    const g = nc >= 0 ? (r[nc] || "").trim() : "";
-    if (!groups.has(g)) groups.set(g, new Map());
-    groups.get(g).set(d, v);
-  }
-  const out = [];
-  for (const [g, pts] of groups) {
-    let d = [...pts.keys()].sort(), v = d.map(k => pts.get(k));
-    const isPct = pctFlag || Math.abs(v[0]) < 1e-9 || v.some(x => x <= 0);
-    if (isPct) v = v.map(x => 100 * (1 + x / 100));          // % สะสม → ดัชนีฐาน 100
-    // ตัดช่วงต้นที่ค่าไม่ขยับ (ก่อนพอร์ตเริ่มลงทุน) เหลือจุดสุดท้ายของช่วงนั้นไว้เป็นฐาน
-    let k = 0; while (k < v.length - 2 && v[k + 1] === v[0]) k++;
-    if (k > 5) { d = d.slice(k); v = v.slice(k); }
-    if (d.length >= 2) out.push({ name: g, d, v, mode: isPct ? "% สะสม" : "NAV/index" });
-  }
-  if (!out.length) throw new Error("อ่านได้น้อยกว่า 2 วัน");
-  return out;
-}
-
-/* ---------- ข้อมูล */
 const $ = (id) => document.getElementById(id);
-const DAY = 864e5;
-const toD = (s) => new Date(s + "T00:00:00Z");
-const TH_MON = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-const thDate = (s) => { const d = toD(s); return `${d.getUTCDate()} ${TH_MON[d.getUTCMonth()]} ${String(d.getUTCFullYear() + 543).slice(2)}`; };
 const fmtB = (x) => Math.round(x).toLocaleString("en-US");
-const fmtP = (x, n = 2) => (x * 100).toFixed(n) + "%";
-const SPLITS = [0, 30, 50, 70, 100];
-let FX = null;                    // {d:[iso], v:[nav]}
-let years = 3, months = 1;
+const num = (el) => Math.max(0, +String(el.value).replace(/[^\d.]/g, "") || 0);
+const MONTHS = [1, 3, 6, 12];
+const monTxt = (m) => m === 12 ? "1 ปี" : m + " เดือน";
+const grow = (a, r, m) => a * (Math.pow(1 + r, m / 12) - 1);       // ผลตอบแทนเป็นบาท ทบต้นรายปี
 
-async function loadFx() {
-  const s = await UTFIT_ATF.get();
-  FX = null;
-  if (s) {
-    try {
-      const all = parseCSV(s.text);
-      FX = all.find(x => /^FIXEDSP$/i.test(x.name)) || (all.length === 1 ? all[0] : null);
-    } catch (e) { FX = null; }
-    $("fxLabel").textContent = FX ? "ข้อมูล FIXEDSP ถึง " + thDate(FX.d.at(-1)) : "ไฟล์นี้ไม่มี FIXEDSP";
-    $("csvBtn").classList.toggle("has", !!FX);
-  }
-  $("empty").hidden = !!FX; $("app").hidden = !FX;
-  if (FX) update();
-}
-$("csvBtn").onclick = () => $("csvFile").click();
-$("csvFile").onchange = async (e) => {
-  const f = e.target.files[0]; if (!f) return;
-  await UTFIT_ATF.set(await f.text(), f.name);
-  e.target.value = ""; loadFx();
-};
-
-/* ช่วงข้อมูล: ย้อนหลัง N ปีจากวันล่าสุด (0 = ทั้งหมด) */
-function window_() {
-  const end = FX.d.length - 1;
-  let i0 = 0;
-  if (years) {
-    const t = toD(FX.d[end]); t.setUTCFullYear(t.getUTCFullYear() - years);
-    const iso = t.toISOString().slice(0, 10);
-    i0 = Math.max(0, FX.d.findIndex(d => d >= iso));
-  }
-  return { i0, i1: end };
-}
+/* ข้อมูลพอร์ต FIXEDSP ตามสไลด์รายละเอียดพอร์ตใน Ver. SP Only (ค่าธรรมเนียมตาม FIXEDSP_INFO ในหน้าเปรียบเทียบ) */
+const FX_INFO = [
+  ["เป้าหมายการลงทุน", "คาดหวังไม่ให้พอร์ตติดลบรายสัปดาห์และรายเดือน"],
+  ["ระดับความเสี่ยง", "ต่ำ"],
+  ["ระยะเวลาลงทุนที่เหมาะสม", "1 เดือนขึ้นไป"],
+  ["ผลตอบแทนคาดหวัง (% ต่อปี)**", null],
+  ["ระยะเวลารับเงินค่าขายคืน", "T+2"],
+  ["ค่าธรรมเนียมขาย (Front-End Fee)", "ไม่มี"],
+  ["ค่าธรรมเนียมการจัดการและอื่น ๆ", "0.32%"],
+  ["อายุเฉลี่ยตราสาร", "ประมาณ 2 ถึง 3 เดือน"],
+  ["อันดับความน่าเชื่อถือเฉลี่ย", "AA"],
+  ["ป้องกันความเสี่ยงอัตราแลกเปลี่ยน", "ป้องกันทั้งหมดหรือเกือบทั้งหมด"],
+  ["การบริหารพอร์ต", "ทีมผู้เชี่ยวชาญปรับพอร์ตให้สอดคล้องกับภาวะดอกเบี้ยและสถานการณ์การลงทุน"],
+];
 
 function calc() {
-  const amt = Math.max(0, +String($("amt").value).replace(/[^\d.]/g, "") || 0);
-  const rate = Math.max(0, +String($("rate").value).replace(/[^\d.]/g, "") || 0) / 100;
-  const w = +$("w").value / 100;
-  const { i0, i1 } = window_();
-  const yrs = (toD(FX.d[i1]) - toD(FX.d[i0])) / DAY / 365.25;
-  const fxTot = FX.v[i1] / FX.v[i0] - 1;
-  const fxAnn = yrs > 0 ? Math.pow(1 + fxTot, 1 / yrs) - 1 : 0;
-  const ann = (p) => p * fxAnn + (1 - p) * rate;          // ผลตอบแทนต่อปีของพอร์ตที่แบ่ง
-  // มูลค่าเงินตามวันจริง (ซื้อครั้งเดียวแล้วถือ)
-  const days = FX.d.slice(i0, i1 + 1);
-  const path = (p) => days.map((d, k) => {
-    const t = (toD(d) - toD(days[0])) / DAY / 365.25;
-    return amt * (p * FX.v[i0 + k] / FX.v[i0] + (1 - p) * Math.pow(1 + rate, t));
+  const amt = num($("amt")), rate = num($("rate")) / 100, fxr = num($("fxr")) / 100, w = +$("w").value / 100;
+  const rows = MONTHS.map(m => {
+    const cash = grow(amt, rate, m), mix = grow(amt * w, fxr, m) + grow(amt * (1 - w), rate, m);
+    return { m, cash, mix, add: mix - cash };
   });
-  // ดอกผลเป็นบาทถ้าพักเงิน m เดือน
-  const earn = (p, m) => c0(amt * p, fxAnn, m) + c0(amt * (1 - p), rate, m);
-  return { amt, rate, w, i0, i1, yrs, fxAnn, ann, days, path, earn };
+  return { amt, rate, fxr, w, wp: Math.round(w * 100), rows };
 }
 
-/* ---------- วาดกราฟ */
-function drawChart(cv, c, opts = {}) {
-  const W = opts.w || cv.clientWidth || 1000, H = opts.h || 340, dpr = opts.dpr || window.devicePixelRatio || 1;
-  cv.width = W * dpr; cv.height = H * dpr; if (!opts.w) cv.style.height = H + "px";
+/* กราฟแท่งคู่: Cash Balance เทียบกับแบ่งลงทุน ป้ายผลตอบแทนส่วนเพิ่มอยู่เหนือแต่ละคู่ */
+function drawBars(cv, c) {
+  const W = 620, H = 300, dpr = 2;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const fs = opts.fs || 12.5, font = (wt) => `${wt} ${fs}px "IBM Plex Sans Thai", system-ui, sans-serif`;
-  const lines = [
-    { p: 0, col: "#9aa3b2", lw: 2.2, name: "Cash Balance" },
-    { p: c.w, col: "#0f1a3c", lw: 3.6, name: `Cash Balance ${100 - Math.round(c.w * 100)}% FIXEDSP ${Math.round(c.w * 100)}%` },
-    { p: 1, col: "#3478f6", lw: 2.2, name: "FIXEDSP" },
-  ].filter((l, i, a) => i !== 1 || (l.p > 0 && l.p < 1));
-  lines.forEach(l => { l.y = c.path(l.p); });
-  const all = lines.flatMap(l => l.y);
-  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.08 || c.amt * 0.01; lo -= pad; hi += pad;
-  const L = opts.L || 92, R = opts.R || 150, T = 14, B = 30, n = c.days.length;
-  const X = (k) => L + (W - L - R) * k / Math.max(1, n - 1), Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
-  // แกน Y
-  const step = niceStep((hi - lo) / 5);
-  g.font = font(400); g.fillStyle = "#8a93a3"; g.strokeStyle = "#eef0f5"; g.lineWidth = 1; g.textAlign = "right"; g.textBaseline = "middle";
-  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
-    g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke();
-    g.fillText(fmtB(v), L - 10, Y(v));
-  }
-  // แกน X: ต้นปี
-  g.textAlign = "center"; g.textBaseline = "top";
-  let lastY = null;
-  c.days.forEach((d, k) => { const y = d.slice(0, 4); if (y !== lastY) { if (lastY && k > n * 0.03) { g.fillText(String(+y + 543), X(k), H - B + 9); g.beginPath(); g.moveTo(X(k), H - B); g.lineTo(X(k), H - B + 5); g.strokeStyle = "#c9ced8"; g.stroke(); } lastY = y; } });
-  g.strokeStyle = "#c9ced8"; g.beginPath(); g.moveTo(L, H - B); g.lineTo(W - R, H - B); g.stroke();
-  // เส้น
-  for (const l of lines) {
-    g.strokeStyle = l.col; g.lineWidth = l.lw; g.lineJoin = "round"; g.beginPath();
-    l.y.forEach((v, k) => k ? g.lineTo(X(k), Y(v)) : g.moveTo(X(k), Y(v))); g.stroke();
-  }
-  // ป้ายท้ายเส้น (ไม่ให้ทับกัน)
-  const tags = lines.map(l => ({ l, y: Y(l.y.at(-1)) })).sort((a, b) => a.y - b.y);
-  for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < fs * 1.5) tags[i].y = tags[i - 1].y + fs * 1.5;
-  g.textAlign = "left"; g.textBaseline = "middle";
-  for (const t of tags) {
-    g.fillStyle = t.l.col; g.beginPath(); g.arc(X(n - 1), Y(t.l.y.at(-1)), 3.5, 0, 7); g.fill();
-    g.font = font(700); g.fillText(fmtB(t.l.y.at(-1)), X(n - 1) + 10, t.y);
-  }
-  return lines;
+  const F = (wt, s) => `${wt} ${s}px "IBM Plex Sans Thai", system-ui, sans-serif`;
+  const L = 64, R = 8, T = 34, B = 30, max = Math.max(...c.rows.map(r => r.mix), 1) * 1.12;
+  const step = niceStep(max / 4), top = Math.ceil(max / step) * step;
+  const Y = (v) => T + (H - T - B) * (1 - v / top);
+  g.font = F(400, 11.5); g.fillStyle = "#8a93a3"; g.textAlign = "right"; g.textBaseline = "middle"; g.strokeStyle = "#eef0f5";
+  for (let v = 0; v <= top + 1e-9; v += step) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(fmtB(v), L - 8, Y(v)); }
+  const gw = (W - L - R) / c.rows.length, bw = Math.min(46, gw * 0.3);
+  c.rows.forEach((r, i) => {
+    const cx = L + gw * (i + 0.5);
+    [[r.cash, "#9aa3b2", cx - bw - 3], [r.mix, "#0f1a3c", cx + 3]].forEach(([v, col, x]) => {
+      g.fillStyle = col; g.fillRect(x, Y(v), bw, Y(0) - Y(v));
+      g.fillStyle = "#4b5563"; g.font = F(500, 11); g.textAlign = "center"; g.textBaseline = "bottom";
+      g.fillText(fmtB(v), x + bw / 2, Y(v) - 3);
+    });
+    g.fillStyle = "#0f8a4b"; g.font = F(700, 13.5); g.textBaseline = "bottom";
+    g.fillText("+" + fmtB(r.add) + " บาท", cx, Y(r.mix) - 19);
+    g.fillStyle = "#1f2937"; g.font = F(600, 12.5); g.textBaseline = "top";
+    g.fillText(monTxt(r.m), cx, Y(0) + 8);
+  });
+  g.strokeStyle = "#c9ced8"; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(W - R, Y(0)); g.stroke();
 }
-const c0 = (a, r, m) => a * (Math.pow(1 + r, m / 12) - 1);
-const monTxt = (m) => m === 12 ? "1 ปี" : m % 12 === 0 ? m / 12 + " ปี" : m + " เดือน";
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x || 1))); const m = x / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
 function drawPie(cv, w) {
-  const g = cv.getContext("2d"), S = cv.width, r = S / 2, ri = r * 0.58;
-  g.clearRect(0, 0, S, S);
-  const seg = [[w, "#3478f6"], [1 - w, "#9aa3b2"]]; let a = -Math.PI / 2;
-  for (const [f, col] of seg) { if (f <= 0) continue; g.beginPath(); g.moveTo(r, r); g.arc(r, r, r - 2, a, a + f * 2 * Math.PI); g.closePath(); g.fillStyle = col; g.fill(); a += f * 2 * Math.PI; }
-  g.beginPath(); g.arc(r, r, ri, 0, 7); g.fillStyle = "#fff"; g.fill();
-}
-function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))); const m = x / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
-
-/* ---------- แสดงผล */
-function rowsHTML(c) {
-  const ms = [...new Set([1, 3, 6, 12, months])].sort((a, b) => a - b), wp = Math.round(c.w * 100);
-  const head = `<thead><tr><th>ระยะเวลาพักเงิน</th><th>Cash Balance</th><th>Cash Balance ${100 - wp}%<br>FIXEDSP ${wp}%</th><th>ผลตอบแทนส่วนเพิ่ม</th></tr></thead>`;
-  const body = ms.map(m => {
-    const a = c.earn(0, m), b = c.earn(c.w, m);
-    return `<tr${m === months ? ' class="cur"' : ""}><td>${monTxt(m)}</td><td>${fmtB(a)} บาท</td><td>${fmtB(b)} บาท</td><td class="gain">+${fmtB(b - a)} บาท</td></tr>`;
-  }).join("");
-  return head + "<tbody>" + body + "</tbody>";
-}
-function noteText(c) {
-  return `ผลตอบแทน FIXEDSP คิดจากผลตอบแทนเฉลี่ยต่อปีย้อนหลัง ${thDate(FX.d[c.i0])} ถึง ${thDate(FX.d[c.i1])} ` +
-    `ส่วนที่อยู่ใน Cash Balance คิดดอกเบี้ย ${(c.rate * 100).toFixed(2)}% ต่อปี ตัวเลขเป็นการประมาณการ ` +
-    `ผลตอบแทนในอดีตไม่ได้เป็นสิ่งยืนยันผลตอบแทนในอนาคต`;
+  const S = 220; cv.width = S; cv.height = S; cv.style.width = "110px"; cv.style.height = "110px";
+  const g = cv.getContext("2d"), r = S / 2; g.clearRect(0, 0, S, S);
+  let a = -Math.PI / 2;
+  for (const [f, col] of [[w, "#3478f6"], [1 - w, "#9aa3b2"]]) { if (f <= 0) continue; g.beginPath(); g.moveTo(r, r); g.arc(r, r, r - 2, a, a + f * 2 * Math.PI); g.closePath(); g.fillStyle = col; g.fill(); a += f * 2 * Math.PI; }
+  g.beginPath(); g.arc(r, r, r * 0.58, 0, 7); g.fillStyle = "#fff"; g.fill();
 }
 
-function update() {
-  if (!FX) return;
-  const c = calc(), wp = Math.round(c.w * 100);
-  $("wCash").textContent = `Cash Balance ${100 - wp}%`; $("wFx").textContent = `FIXEDSP ${wp}%`;
-  const base = c.earn(0, months), mix = c.earn(c.w, months), mt = monTxt(months);
-  $("kCash").textContent = fmtB(base) + " บาท"; $("kCashS").textContent = `ดอกผล ${mt} ที่ ${fmtP(c.rate)} ต่อปี`;
-  $("kMixT").textContent = `Cash Balance ${100 - wp}% FIXEDSP ${wp}%`;
-  $("kMix").textContent = fmtB(mix) + " บาท"; $("kMixS").textContent = `ดอกผล ${mt} ผลตอบแทนประมาณ ${fmtP(c.ann(c.w))} ต่อปี`;
-  $("kGainT").textContent = `พัก ${mt} ได้ดอกผลเพิ่มขึ้น`;
-  $("kGain").textContent = "+" + fmtB(mix - base) + " บาท";
-  $("kGainS").textContent = `ยังมีเงินใช้ซื้อหุ้นได้ทันที ${fmtB(c.amt * (1 - c.w))} บาท`;
-  $("chTitle").textContent = `ถ้าพักเงิน ${fmtB(c.amt)} บาท ตั้งแต่ ${thDate(FX.d[c.i0])}`;
-  const lines = drawChart($("cv"), c);
-  $("legend").innerHTML = lines.map(l => `<span><i style="background:${l.col};height:${l.lw > 3 ? 4 : 3}px"></i>${l.name}</span>`).join("");
-  $("tbTitle").textContent = `ผลตอบแทนคาดหวังของเงิน ${fmtB(c.amt)} บาท`;
-  $("tb").innerHTML = rowsHTML(c);
-  $("note").textContent = noteText(c);
-  renderOP(c);
-}
-
-function renderOP(c) {
-  const wp = Math.round(c.w * 100), base = c.earn(0, months), mix = c.earn(c.w, months), mt = monTxt(months);
+function render() {
+  const c = calc(), r1 = c.rows[0];
+  $("wCash").textContent = `Cash Balance ${100 - c.wp}%`; $("wFx").textContent = `FIXEDSP ${c.wp}%`;
+  const info = FX_INFO.map(([k, v]) => `<tr><td>${k}</td><td>${v ?? (c.fxr * 100).toFixed(2) + "% (โดยประมาณ)"}</td></tr>`).join("");
   $("op").innerHTML = `
-    <div class="op-top"><div><h3>เปรียบเทียบผลตอบแทนระหว่างพักเงินรอซื้อหุ้น</h3><p>แบ่ง ${wp}% ของเงิน ${fmtB(c.amt)} บาท จาก Cash Balance ไปพักใน FIXEDSP</p></div></div>
+    <div class="op-top"><h3>เพิ่มโอกาสรับผลตอบแทนจากเงินพักรอซื้อหุ้น ด้วย FIXEDSP</h3>
+      <p>ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน Cash Balance ${100 - c.wp}%</p></div>
     <div class="op-body">
-      <div><p class="op-cap">มูลค่าเงิน ${fmtB(c.amt)} บาท ตั้งแต่ ${thDate(FX.d[c.i0])}</p><canvas id="opcv"></canvas><div class="legend" id="opleg" style="font-size:12px;margin-top:2px"></div>
-        <p class="op-cap" style="margin-top:12px">ผลตอบแทนคาดหวัง</p><table>${rowsHTML(c)}</table></div>
       <div>
-        <p class="op-sec">แบ่งเงิน ${fmtB(c.amt)} บาท</p>
-        <div class="pie"><canvas id="oppie" width="300" height="300" style="width:150px;height:150px"></canvas>
-          <div class="pie-leg">
-            <div><i style="background:#3478f6"></i>FIXEDSP ${wp}%*<b>${fmtB(c.amt * c.w)} บาท</b></div>
-            <div><i style="background:#9aa3b2"></i>Cash Balance ${100 - wp}%<b>${fmtB(c.amt * (1 - c.w))} บาท</b></div>
-          </div></div>
-        <div class="box"><div class="hd">ผลตอบแทนคาดหวัง พักเงิน ${mt}</div>
-          <div class="r"><span>Cash Balance</span><b>${fmtB(base)} บาท</b></div>
-          <div class="r"><span>Cash Balance ${100 - wp}%<br>FIXEDSP ${wp}%</span><b>${fmtB(mix)} บาท</b></div>
-          <div class="r sum"><span>ผลตอบแทนส่วนเพิ่ม</span><b>+${fmtB(mix - base)} บาท</b></div>
+        <p class="sec">การจัดสรรเงิน</p>
+        <div class="alloc"><canvas id="oppie"></canvas>
+          <div class="alloc-leg">
+            <div><i style="background:#3478f6"></i>FIXEDSP ${c.wp}%*<b>${fmtB(c.amt * c.w)} บาท</b></div>
+            <div><i style="background:#9aa3b2"></i>Cash Balance ${100 - c.wp}%<b>${fmtB(c.amt * (1 - c.w))} บาท</b></div>
+          </div>
+          <div class="sum"><div class="t">ผลตอบแทนส่วนเพิ่มโดยประมาณ ${monTxt(r1.m)}</div><div class="v">+${fmtB(r1.add)} บาท</div></div>
+        </div>
+        <p class="sec">ผลตอบแทนคาดหวังตามระยะเวลาพักเงิน (บาท)</p>
+        <canvas id="opbar"></canvas>
+        <div style="display:flex;gap:22px;justify-content:center;font-size:12.5px;margin-top:4px">
+          <span><i style="display:inline-block;width:11px;height:11px;background:#9aa3b2;margin-right:6px;vertical-align:-1px"></i>Cash Balance</span>
+          <span><i style="display:inline-block;width:11px;height:11px;background:#0f1a3c;margin-right:6px;vertical-align:-1px"></i>Cash Balance ${100 - c.wp}% FIXEDSP ${c.wp}%</span>
+          <span style="color:#0f8a4b;font-weight:600">+ ผลตอบแทนส่วนเพิ่ม</span>
         </div>
       </div>
+      <div>
+        <p class="sec">ข้อมูลพอร์ต FIXEDSP</p>
+        <table class="info"><tbody>${info}</tbody></table>
+      </div>
     </div>
-    <div class="op-foot">* FIXEDSP ขายคืนแล้วได้เงิน T+2<br>${noteText(c)}</div>`;
-  const lines = drawChart($("opcv"), c, { w: 690, h: 250, dpr: 2, fs: 11.5, L: 78, R: 96 });
-  $("opcv").style.width = "690px"; $("opcv").style.height = "250px";
+    <div class="op-foot">* FIXEDSP ขายคืนแล้วได้รับเงิน T+2<br>
+      ** ผลตอบแทนคาดหวังของ FIXEDSP ${(c.fxr * 100).toFixed(2)}% ต่อปี เป็นเพียงการประมาณการ ไม่ใช่การรับประกันผลตอบแทน และอาจเปลี่ยนแปลงได้ตามสถานการณ์การลงทุน
+      Cash Balance คำนวณที่อัตราดอกเบี้ย ${(c.rate * 100).toFixed(2)}% ต่อปี ผู้ลงทุนควรศึกษาข้อมูลก่อนตัดสินใจลงทุน</div>`;
   drawPie($("oppie"), c.w);
-  // ย่อ One Page ให้พอดีการ์ด (ขนาดจริง A4 แนวนอน 1123 x 794)
+  drawBars($("opbar"), c);
   const wrap = document.querySelector(".op-wrap"), k = Math.min(1, wrap.clientWidth / 1123);
   $("op").style.transform = k < 1 ? `scale(${k})` : ""; wrap.style.height = 794 * k + "px";
-  $("opleg").innerHTML = lines.map(l => `<span><i style="background:${l.col}"></i>${l.name}</span>`).join("");
 }
 
-/* ---------- ช่องกรอก */
 $("amt").addEventListener("input", (e) => {
   const n = String(e.target.value).replace(/[^\d]/g, "");
-  e.target.value = n ? (+n).toLocaleString("en-US") : ""; update();
+  e.target.value = n ? (+n).toLocaleString("en-US") : ""; render();
 });
-$("rate").addEventListener("input", update);
-$("w").addEventListener("input", update);
-$("mon").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  months = +b.dataset.m; [...$("mon").children].forEach(x => x.classList.toggle("on", x === b)); update();
-});
-$("per").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  years = +b.dataset.y; [...$("per").children].forEach(x => x.classList.toggle("on", x === b)); update();
-});
-window.addEventListener("resize", () => { if (FX) update(); });
-UTFIT_ATF.onChange(() => loadFx());
-loadFx();
+["rate", "fxr", "w"].forEach(id => $(id).addEventListener("input", render));
+window.addEventListener("resize", render);
+render();
 </script>
 </body>
 </html>
