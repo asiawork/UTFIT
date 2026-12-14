@@ -28,15 +28,13 @@
   .card h2 { margin: 0 0 14px; font-size: 18px; color: var(--navy); }
 
   /* ช่องกรอก */
-  .inputs { display: grid; grid-template-columns: 1fr 1.6fr; gap: 22px; align-items: start; }
+  .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
   .fld label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 7px; }
   .fld .box { display: flex; align-items: center; border: 1px solid #d6dbe6; border-radius: 12px; padding: 0 14px; background: #fff; height: 48px; }
   .fld .box:focus-within { border-color: var(--navy); }
   .fld input[type=text] { border: 0; outline: 0; font: 600 20px var(--font-text); color: var(--navy); width: 100%; min-width: 0; background: transparent; }
   .fld .unit { color: var(--muted); font-size: 14px; white-space: nowrap; margin-left: 8px; }
-  .split-row { display: flex; align-items: center; height: 48px; }
-  .split-row input[type=range] { flex: 1; accent-color: var(--fx); }
-  .split-lab { display: flex; justify-content: space-between; font-size: 13px; margin-top: 2px; }
+  .split-lab { display: flex; justify-content: space-between; font-size: 13px; margin-top: 7px; }
   .split-lab .c { color: #6b7686; } .split-lab .f { color: var(--fx); font-weight: 600; }
 
   /* One Page (A4 แนวนอน 1123 x 794) */
@@ -93,11 +91,11 @@
     <div class="inputs">
       <div class="fld">
         <label for="amt">เงินพักรอซื้อหุ้น</label>
-        <div class="box"><input type="text" id="amt" inputmode="numeric" value="1,000,000"><span class="unit">บาท</span></div>
+        <div class="box"><input type="text" id="amt" inputmode="numeric" value="10,000,000"><span class="unit">บาท</span></div>
       </div>
       <div class="fld">
         <label for="w">สัดส่วนที่ลงทุนใน FIXEDSP</label>
-        <div class="split-row"><input type="range" id="w" min="0" max="100" step="5" value="70"></div>
+        <div class="box"><input type="text" id="w" inputmode="numeric" maxlength="3" value="70"><span class="unit">%</span></div>
         <div class="split-lab"><span class="c" id="wCash"></span><span class="f" id="wFx"></span></div>
       </div>
     </div>
@@ -140,8 +138,13 @@ const FX_INFO = [
   ["การบริหารพอร์ต", "ทีมผู้เชี่ยวชาญปรับพอร์ตให้สอดคล้องกับภาวะดอกเบี้ยและสถานการณ์การลงทุน"],
 ];
 
+function fxPct() {
+  const v = parseFloat(String($("w").value).replace(/[^\d.]/g, ""));
+  return isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 0;
+}
+
 function calc() {
-  const amt = num($("amt")), rate = CASH_RATE, fxr = FX_RATE, w = +$("w").value / 100;
+  const amt = num($("amt")), rate = CASH_RATE, fxr = FX_RATE, w = fxPct() / 100;
   const rows = MONTHS.map(m => {
     const cash = grow(amt, rate, m), mix = grow(amt * w, fxr, m) + grow(amt * (1 - w), rate, m);
     return { m, cash, mix, add: mix - cash };
@@ -358,7 +361,7 @@ fileStatus();
 
 function render() {
   const c = calc(), r1 = c.rows.at(-1);
-  $("wCash").textContent = `Cash Balance ${100 - c.wp}%`; $("wFx").textContent = `FIXEDSP ${c.wp}%`;
+  $("wCash").textContent = `Cash Balance ${100 - c.wp}% (${fmtB(c.amt * (1 - c.w))} บาท)`; $("wFx").textContent = `FIXEDSP ${c.wp}% (${fmtB(c.amt * c.w)} บาท)`;
   const info = FX_INFO.map(([k, v]) => `<tr><td>${k}</td><td>${v ?? (c.fxr * 100).toFixed(2) + "% (โดยประมาณ)"}</td></tr>`).join("");
   $("op").innerHTML = `
     <div class="op-top"><h3>${T(c).title}</h3>
@@ -399,7 +402,8 @@ $("amt").addEventListener("input", (e) => {
   const n = String(e.target.value).replace(/[^\d]/g, "");
   e.target.value = n ? (+n).toLocaleString("en-US") : ""; render();
 });
-["w"].forEach(id => $(id).addEventListener("input", render));
+$("w").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); if (+e.target.value > 100) e.target.value = "100"; render(); });
+$("w").addEventListener("blur", (e) => { e.target.value = fxPct(); });
 window.addEventListener("resize", render);
 render();
 </script>
