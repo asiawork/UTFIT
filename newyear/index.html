@@ -31,29 +31,45 @@ nav a.on{background:var(--card);box-shadow:var(--shadow)}
 main{max-width:1240px;margin:auto;padding:20px}
 section[data-v]{display:none}section[data-v].show{display:block}
 /* draw */
-.pbar{display:grid;grid-template-columns:160px minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:22px;padding:14px}
-.pimg{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--line)}
+.st{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.bw{position:relative}
+.box{position:relative;aspect-ratio:5/4;border-radius:22px;background:linear-gradient(#eef2fb,#dfe6f5);border:2px solid #c3cbe2;box-shadow:var(--shadow);overflow:hidden}
+.box.shake{animation:shk .16s linear infinite}
+@keyframes shk{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,2px) rotate(-1deg)}50%{transform:translate(5px,-3px) rotate(1deg)}75%{transform:translate(-3px,3px) rotate(-.5deg)}}
+.lid{position:absolute;left:0;right:0;top:0;height:42px;background:#0f1a3c;z-index:3;display:grid;place-items:center}
+.hole{width:34%;height:16px;border-radius:99px;background:#050b22;box-shadow:inset 0 3px 6px rgba(0,0,0,.6)}
+.glass{position:absolute;inset:42px 0 0;pointer-events:none;z-index:2;background:linear-gradient(115deg,rgba(255,255,255,.55) 0 8%,transparent 8% 14%,rgba(255,255,255,.25) 14% 17%,transparent 17%)}
+.in{position:absolute;inset:42px 0 0}
+.sl{position:absolute;left:0;top:0;width:var(--sw);height:calc(var(--sw)*1.2);margin:calc(var(--sw)*-.6) 0 0 calc(var(--sw)*-.5);background:#fff;border-radius:8px;box-shadow:0 2px 6px rgba(15,26,60,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;will-change:transform;transition:opacity .4s}
+.sl.gone{opacity:0}
+.sl span{font:600 calc(var(--sw)*.15)/1.1 var(--body);color:#0f1a3c;text-align:center;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fc{border-radius:50%;background:#2f56ff center/cover;color:#fff;display:grid;place-items:center;font:700 14px var(--head);flex:none;font-style:normal}
+.sl .fc{width:calc(var(--sw)*.62);height:calc(var(--sw)*.62);font-size:calc(var(--sw)*.22)}
+.side{display:grid;gap:16px}
+.pcard{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:22px;padding:16px;display:grid;gap:8px}
+.pimg{aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:var(--line)}
 .pimg img,.wcard img{width:100%;height:100%;object-fit:cover;display:block}
-.pinfo .no{font:700 15px var(--body);color:var(--acc)}
-.pinfo h2{font-size:clamp(24px,3vw,36px)}
-#spin{font-size:22px;min-height:64px;border-radius:16px;padding:0 36px}
+.pcard .no{font:700 15px var(--body);color:var(--acc);margin-top:6px}
+.pcard h2{font-size:clamp(24px,2.6vw,34px)}
+#spin{font-size:22px;min-height:64px;border-radius:16px;margin-top:8px}
 #spin:disabled{opacity:.45;cursor:default}
 .hint{font-size:14px;color:var(--mute)}
-.bstat{display:flex;gap:22px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin:18px 2px 12px}
+.bstat{display:flex;gap:22px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin:14px 2px 0}
 .bstat b{color:var(--ink);font-size:18px}
-.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,170px),1fr));gap:10px}
-.tile{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;transition:transform .12s,background .12s,opacity .35s,border-color .12s}
-.tile .n{font:700 var(--tf,17px)/1.25 var(--head)}
-.tile .s{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;margin-top:4px}
-.tile .s b{color:var(--acc)}
-.tile.on{background:#2f56ff;border-color:#2f56ff;color:#fff;transform:scale(1.06);z-index:1}
-.tile.on .s,.tile.on .s b{color:#dfe6ff}
-.tile.out{opacity:.18}
-.tile.win{background:#18b886;border-color:#18b886;color:#fff;transform:scale(1.08);z-index:1}
-.tile.win .s,.tile.win .s b{color:#e7fff6}
-.tile.done{opacity:.45;background:var(--soft)}
-.tile .tg{position:absolute;right:8px;top:-9px;background:#18b886;color:#fff;font:700 12px var(--body);padding:1px 8px;border-radius:99px}
-@media(max-width:700px){.pbar{grid-template-columns:96px minmax(0,1fr)}#spin{grid-column:1/-1}}
+.tray{margin-top:0}
+.tray .rw{background:var(--card);border:1px solid var(--line)}
+#pull{position:fixed;z-index:9;left:0;top:0;width:260px;height:320px;margin:-160px 0 0 -130px;perspective:900px;pointer-events:none;display:none}
+#pull.show{display:block}
+#pull .cd{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+#pull.open .cd{transform:rotateY(180deg)}
+#pull .f,#pull .b{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;box-shadow:0 20px 60px rgba(5,11,34,.45)}
+#pull .b{background:#fff repeating-linear-gradient(0deg,transparent 0 22px,#e7e9f2 22px 23px);display:grid;place-items:center;font:700 72px var(--head);color:#c3cbe2}
+#pull .f{background:#fff;transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center}
+#pull .f .fc{width:130px;height:130px;font-size:44px;border:4px solid #18b886}
+#pull .f .nm{font:700 26px/1.15 var(--head);color:#0f1a3c}
+#pull .f .tm{font-size:14px;color:#868ca6}
+#pull .f .k{font:700 13px var(--body);color:#2f56ff}
+@media(max-width:860px){.st{grid-template-columns:minmax(0,1fr)}}
 /* reveal */
 #reveal{position:fixed;inset:0;background:rgba(5,11,34,.8);display:none;place-items:center;padding:16px;z-index:5}
 #reveal.show{display:grid}
@@ -68,6 +84,8 @@ section[data-v]{display:none}section[data-v].show{display:block}
 .rl{display:grid;gap:10px;margin-top:14px;text-align:left}
 .rw{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 14px}
 .rw .k{font:700 14px var(--body);color:var(--acc);min-width:84px}
+.rw .fc{width:52px;height:52px;font-size:18px}
+.rl.one .rw .fc{width:120px;height:120px;font-size:40px;border:4px solid #18b886}
 .rw .nm{font:700 clamp(22px,3.4vw,32px)/1.15 var(--head)}
 .rw .tm{font-size:15px;color:var(--mute)}
 .rw .x{margin-left:auto;min-height:40px;font-size:14px}
@@ -125,17 +143,19 @@ td.n{text-align:right}
 <body>
 <header><div class="top">
 <h1><small>ยอดขายทุก 10 ล้านบาท = 1 สิทธิ์ลุ้นรางวัล</small>จับฉลาก<span>ปีใหม่</span></h1>
-<nav><a href="#draw" data-n="draw">จับรางวัล</a><a href="#winners" data-n="winners">ผู้ได้รางวัล</a><a href="#setup" data-n="setup">ตั้งค่า</a></nav>
+<nav><a href="#draw" data-n="draw">จับฉลาก</a><a href="#winners" data-n="winners">ผู้ได้รางวัล</a><a href="#setup" data-n="setup">ตั้งค่า</a></nav>
 </div></header>
 <main>
 <section data-v="draw">
-<div class="pbar">
-<div class="pimg"><img id="cImg" alt=""></div>
-<div class="pinfo"><div class="no" id="cNo"></div><h2 id="cName"></h2><div class="hint" id="cHint"></div></div>
-<button id="spin" class="gold">เริ่มจับ</button>
+<div class="st">
+<div class="bw"><div class="box" id="box"><div class="lid"><span class="hole"></span></div><div class="in" id="boxin"></div><div class="glass"></div></div>
+<div class="bstat"><span>ฉลากในกล่อง <b id="sT">0</b> ใบ</span><span>ผู้มีสิทธิ์ <b id="sP">0</b> คน</span><span>เหลือ <b id="sR">0</b> รางวัล</span><span id="srcline"></span></div></div>
+<aside class="side">
+<div class="pcard"><div class="pimg"><img id="cImg" alt=""></div><div class="no" id="cNo"></div><h2 id="cName"></h2><div class="hint" id="cHint"></div>
+<button id="spin" class="gold">จับฉลาก</button></div>
+<div class="tray rl" id="tray"></div>
+</aside>
 </div>
-<div class="bstat"><span>ผู้มีสิทธิ์ <b id="sP">0</b> คน</span><span>รวม <b id="sT">0</b> สิทธิ์</span><span>เหลือ <b id="sR">0</b> รางวัล</span><span id="srcline"></span></div>
-<div class="board" id="board"></div>
 </section>
 <section data-v="winners">
 <div class="whead"><h2>รายชื่อผู้ได้รางวัล</h2><button class="gold" id="saveX" hidden>บันทึกผล (Excel)</button><button class="btn" id="copyW">คัดลอกรายชื่อ</button></div>
@@ -170,6 +190,7 @@ td.n{text-align:right}
 <div id="reveal"><div class="rv"><div class="ph"><img id="rImg" alt=""></div><div class="bd"><div class="no" id="rNo"></div><div id="rList"></div>
 <div class="acts" id="rActs"><button class="gold" id="ok">จับรางวัลถัดไป</button></div></div></div></div>
 <div id="dlg"><div><p id="dMsg"></p><div class="row" style="margin:0"><button class="gold" id="dYes">ยืนยัน</button><button class="btn" id="dNo">ยกเลิก</button></div></div></div>
+<div id="pull"><div class="cd"><div class="b">?</div><div class="f" id="pullf"></div></div></div>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 <script>
@@ -182,7 +203,6 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let S;
 function fresh(){return{photos:{},raw:SAMPLE,col3:'t',people:parse(SAMPLE,'t'),prizes:PRIZES.map(([no,name,img])=>({no,name,img:IMG[img]})),order:'desc',wins:[]}}
 function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.prizes)S=fresh();S.photos=S.photos||{}}
-function av(id,s){const u=S.photos[id];return u?`<img class="av" src="${u}" alt="" style="width:${s}px;height:${s}px">`:''}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('บันทึกในเบราว์เซอร์ไม่ได้ (รูปอาจใหญ่เกิน)')}}
 function parse(txt,c3){return txt.split(/\r?\n/).map(l=>l.split(l.includes('\t')?'\t':/\s{2,}/)).map(a=>a.length>=3?a:l2(a)).filter(a=>a&&a.length>=3).map(a=>{const four=a.length>=4&&String(a[3]).trim()!=='';let v=+String(four?a[3]:a[2]).replace(/[^\d.]/g,'')||0;const t=(c3==='s'&&!four)?Math.floor(v/1e7):Math.floor(v);return{name:a[0].trim(),id:a[1].trim(),t}}).filter(p=>p.name&&p.t>0)}
 function l2(a){const s=a.join(' ').trim().split(/\s+/);if(s.length<3)return null;const t=s.pop(),id=s.pop();return[s.join(' '),id,t]}
@@ -198,9 +218,9 @@ function render(){
 const np=nextPrize(),p=pool();
 $('sT').textContent=p.reduce((s,x)=>s+x.t,0).toLocaleString();$('sP').textContent=p.length;$('sR').textContent=S.prizes.length-S.wins.length;
 const g=group();
-if(g.length){const a=g[0],z=g[g.length-1];$('cImg').src=a.img||'';$('cNo').textContent=g.length>1?`รางวัลที่ ${Math.min(a.no,z.no)} ถึง ${Math.max(a.no,z.no)}`:'รางวัลที่ '+a.no;$('cName').textContent=a.name;$('cHint').textContent=g.length>1?`จับครั้งเดียวได้ ${Math.min(g.length,p.length)} คน`:'';$('spin').disabled=busy||!p.length;$('spin').textContent=p.length?'เริ่มจับ':'ไม่มีผู้มีสิทธิ์เหลือ'}
+if(g.length){const a=g[0],z=g[g.length-1];$('cImg').src=a.img||'';$('cNo').textContent=g.length>1?`รางวัลที่ ${Math.min(a.no,z.no)} ถึง ${Math.max(a.no,z.no)}`:'รางวัลที่ '+a.no;$('cName').textContent=a.name;$('cHint').textContent=g.length>1?`จับครั้งเดียว ${Math.min(g.length,p.length)} ใบ`:'';$('spin').disabled=busy||!p.length;$('spin').textContent=p.length?'จับฉลาก':'ไม่มีผู้มีสิทธิ์เหลือ'}
 else{$('cImg').src='';$('cNo').textContent='';$('cName').textContent='จับครบทุกรางวัลแล้ว';$('cHint').textContent='';$('spin').disabled=true;$('spin').textContent='จับครบแล้ว'}
-if(!busy)board();
+if(!busy){fill();$('tray').innerHTML=''}
 const wm=new Map(S.wins.map(w=>[w.no,w]));
 $('wgrid').innerHTML=[...S.prizes].sort((a,b)=>a.no-b.no).map(pr=>{const w=wm.get(pr.no);return`<div class="wcard${w?'':' empty'}"><div class="ph">${pr.img?`<img src="${pr.img}" alt="">`:''}<span class="tag">รางวัลที่ ${pr.no}</span></div><div class="bd"><div class="pn">${esc(pr.name)}</div><div class="wp">${w?av(w.id,48):''}<div><div class="wn">${w?esc(w.name):'รอจับรางวัล'}</div><div class="wi">${w?'รหัส '+esc(w.id)+(w.team?'  '+esc(w.team):''):'&nbsp;'}</div></div></div></div></div>`}).join('');
 $('ptab').innerHTML=S.people.map(x=>`<tr><td>${av(x.id,32)}</td><td>${esc(x.name)}</td><td>${esc(x.id)}</td><td>${esc(x.team||'')}</td><td class="n">${x.t}</td></tr>`).join('');
@@ -222,7 +242,7 @@ if(!rows){$('xlsum').textContent='ไม่พบคอลัมน์ Marketing
 const nk=Object.keys(rows[0]).find(k=>/^Net\(deposit/i.test(k));const names=new Map([...S.people,...(S.names||[])].map(p=>[p.id,p.name]));
 const ids=new Set();const ppl=[];let dates=new Set();
 for(const r of rows){const id=String(r['Marketing ID']).trim();if(!id||ids.has(id))continue;ids.add(id);const n=tick(r[nk]);if(r['Day of Max Ref Date'])dates.add(String(r['Day of Max Ref Date']));if(n>0)ppl.push({id,name:names.get(id)||('รหัส '+id),team:String(r['Team Name']||''),dept:String(r['Department']||''),net:+r[nk]||0,t:n})}
-ppl.sort((a,b)=>b.t-a.t);S.names=[...names].map(([id,name])=>({id,name})).filter(x=>!/^รหัส /.test(x.name));S.people=ppl;S.src={file:f.name,date:[...dates].join(', '),rows:rows.length,at:Date.now()};save();render();
+ppl.sort((a,b)=>b.t-a.t);S.names=[...names].map(([id,name])=>({id,name})).filter(x=>!/^รหัส /.test(x.name));S.people=ppl;fill.sig=null;S.src={file:f.name,date:[...dates].join(', '),rows:rows.length,at:Date.now()};save();render();
 toast(`ดึง ${ppl.length} คนที่มีสิทธิ์ จาก ${rows.length} รหัส`)}catch(err){$('xlsum').textContent='อ่านไฟล์ไม่ได้: '+err.message}e.target.value=''};
 let DL=null;const INART=!!(window.claude&&window.claude.use);$('saveX').hidden=INART;if(INART)$('tpl').replaceWith('ไฟล์ template');$('bk').hidden=INART;if(INART)(async()=>{try{DL=await window.claude.use('downloads')}catch(e){}if(DL){$('saveX').hidden=false;$('bk').hidden=false}})();
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`};
@@ -233,51 +253,64 @@ const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(rows.length?row
 const ws2=XLSX.utils.json_to_sheet(S.people.map(p=>({'ชื่อ':p.name,'เลขพนักงาน':p.id,'ทีม':p.team||'','ยอด Net':p.net??'','สิทธิ์':p.t})));XLSX.utils.book_append_sheet(wb,ws2,'ผู้มีสิทธิ์');
 await dl(`ผลจับฉลากปีใหม่-${stamp()}.xlsx`,XLSX.write(wb,{type:'array',bookType:'xlsx'}))};
 $('saveJ').onclick=()=>dl(`จับฉลาก-สำรอง-${stamp()}.json`,JSON.stringify(S));
-$('loadJ').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.prizes||!d.people)throw 0;if(!await ask(`โหลดข้อมูลสำรอง (${d.people.length} คน, จับแล้ว ${d.wins.length} รางวัล) แทนข้อมูลปัจจุบัน?`))return;S=d;S.photos=S.photos||{};save();$('plist').innerHTML='';$('raw').value=S.raw||'';render();toast('โหลดข้อมูลแล้ว')}catch(err){toast('ไฟล์นี้ไม่ใช่ข้อมูลสำรองของหน้านี้')}};
-$('apply').onclick=()=>{const p=parse($('raw').value,$('col3').value);if(!p.length){toast('อ่านรายชื่อไม่ได้ ลองวางจาก Excel 3 คอลัมน์');return}const ids=new Set();for(const x of p){if(ids.has(x.id)){toast('เลขพนักงานซ้ำ: '+x.id);return}ids.add(x.id)}S.raw=$('raw').value;S.col3=$('col3').value;S.people=p;S.src=null;save();render();toast('ใช้รายชื่อ '+p.length+' คนแล้ว')};
+$('loadJ').onchange=async e=>{fill.sig=null;const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.prizes||!d.people)throw 0;if(!await ask(`โหลดข้อมูลสำรอง (${d.people.length} คน, จับแล้ว ${d.wins.length} รางวัล) แทนข้อมูลปัจจุบัน?`))return;S=d;S.photos=S.photos||{};save();$('plist').innerHTML='';$('raw').value=S.raw||'';render();toast('โหลดข้อมูลแล้ว')}catch(err){toast('ไฟล์นี้ไม่ใช่ข้อมูลสำรองของหน้านี้')}};
+$('apply').onclick=()=>{const p=parse($('raw').value,$('col3').value);if(!p.length){toast('อ่านรายชื่อไม่ได้ ลองวางจาก Excel 3 คอลัมน์');return}const ids=new Set();for(const x of p){if(ids.has(x.id)){toast('เลขพนักงานซ้ำ: '+x.id);return}ids.add(x.id)}S.raw=$('raw').value;S.col3=$('col3').value;S.people=p;S.src=null;fill.sig=null;save();render();toast('ใช้รายชื่อ '+p.length+' คนแล้ว')};
 $('order').onchange=e=>{S.order=e.target.value;save();render()};
 $('undo').onclick=async()=>{if(!S.wins.length)return;const w=S.wins[S.wins.length-1];if(await ask(`ย้อนรางวัลที่ ${w.no} (${w.name}) ใช่ไหม`)){S.wins.pop();save();render()}};
 $('reset').onclick=async()=>{if(await ask('ล้างผลการจับทั้งหมด? รายชื่อและของรางวัลยังอยู่')){S.wins=[];save();render()}};
 $('copyW').onclick=()=>{const m=new Map(S.prizes.map(p=>[p.no,p.name]));const t='รางวัล\tของรางวัล\tชื่อ\tเลขพนักงาน\tทีม\n'+[...S.wins].sort((a,b)=>a.no-b.no).map(w=>`${w.no}\t${m.get(w.no)}\t${w.name}\t${w.id}\t${w.team||''}`).join('\n');navigator.clipboard.writeText(t).then(()=>toast('คัดลอกแล้ว วางใน Excel ได้เลย'),()=>toast('คัดลอกไม่ได้'))};
-/* board */
+/* box */
 let busy=false;const COLS=['#2f56ff','#3ec6f2','#18b886','#0f1a3c','#7d93d6','#9cc6ff'];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function group(){const n=nextPrize();if(!n)return[];const done=new Set(S.wins.map(w=>w.no));const l=[...S.prizes].sort((a,b)=>S.order==='desc'?b.no-a.no:a.no-b.no).filter(p=>!done.has(p.no));const g=[];for(const p of l){if(p.name.trim()!==n.name.trim())break;g.push(p)}return g.sort((a,b)=>a.no-b.no)}
-const TL=new Map();
-function board(){const wm=new Map(S.wins.map(w=>[w.id,w.no]));const all=[...S.people].sort((a,b)=>(wm.has(a.id)-wm.has(b.id))||b.t-a.t||String(a.id).localeCompare(String(b.id)));
-const n=all.length,bd=$('board');bd.style.setProperty('--tw',n<=12?'230px':n<=30?'190px':n<=80?'160px':'130px');bd.style.setProperty('--tf',n<=12?'24px':n<=30?'19px':n<=80?'16px':'14px');
-bd.innerHTML=all.map(x=>`<div class="tile${wm.has(x.id)?' done':''}" data-id="${esc(x.id)}">${wm.has(x.id)?`<span class="tg">รางวัลที่ ${wm.get(x.id)}</span>`:''}<div class="n">${esc(x.name)}</div><div class="s"><span>${esc(x.team||x.id)}</span><b>${x.t} สิทธิ์</b></div></div>`).join('');
-TL.clear();for(const el of bd.children)TL.set(el.dataset.id,el)}
+const hue=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%997;return COLS[h%5]};
+const ini=x=>{const n=String(x.name||'').replace(/^รหัส\s*/,'');return /^\d+$/.test(n)?n.slice(-2):n.trim().slice(0,2)};
+function face(x){const u=S.photos[x.id];return u?`<i class="fc" style="background-image:url('${u}')"></i>`:`<i class="fc" style="background-color:${hue(x.id)}">${esc(ini(x))}</i>`}
+function av(id,s){const x=S.people.find(p=>p.id===id)||S.wins.find(w=>w.id===id)||{id,name:''};const u=S.photos[id];return u?`<img class="av" src="${u}" alt="" style="width:${s}px;height:${s}px">`:`<i class="fc" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.36)}px;background-color:${hue(id)}">${esc(ini(x))}</i>`}
+const MAXS=150;let SL=[],BW=0,BH=0,shake=0;
+function fill(){const p=pool(),tot=p.reduce((s,x)=>s+x.t,0),k=Math.min(1,MAXS/Math.max(1,tot));const list=[];for(const x of p){const n=Math.max(1,Math.round(x.t*k));for(let i=0;i<n;i++)list.push(x)}
+const sig=list.map(x=>x.id).join()+'|'+Object.keys(S.photos).length;if(fill.sig===sig)return;fill.sig=sig;
+const box=$('boxin');const n=list.length,sw=n<=20?92:n<=45?74:n<=90?58:46;box.style.setProperty('--sw',sw+'px');
+box.innerHTML=list.map(x=>`<div class="sl">${face(x)}<span>${esc(String(x.name).replace(/^รหัส /,''))}</span></div>`).join('');
+measure();SL=[...box.children].map((el,i)=>({el,p:list[i],x:BW*(.1+.8*Math.random()),y:BH*(.2+.7*Math.random()),vx:0,vy:0,a:(Math.random()-.5)*60,va:0,r:sw*.58,out:false}))}
+function measure(){const r=$('boxin').getBoundingClientRect();BW=r.width;BH=r.height}
+const rob=new ResizeObserver(measure);rob.observe($('boxin'));
+function step(){if(!BW)return;for(const s of SL){if(s.out)continue;s.vy+=.35;if(shake){s.vx+=(Math.random()-.5)*shake;s.vy+=(Math.random()-.75)*shake;s.va+=(Math.random()-.5)*shake*2}
+s.x+=s.vx;s.y+=s.vy;s.a+=s.va;s.vx*=.98;s.vy*=.98;s.va*=.92;
+if(s.x<s.r){s.x=s.r;s.vx=Math.abs(s.vx)*.5}if(s.x>BW-s.r){s.x=BW-s.r;s.vx=-Math.abs(s.vx)*.5}if(s.y>BH-s.r){s.y=BH-s.r;s.vy=-Math.abs(s.vy)*.3;s.vx*=.9;s.va+=s.vx*.1}if(s.y<s.r){s.y=s.r;s.vy=Math.abs(s.vy)*.5}}
+for(let i=0;i<SL.length;i++){const a=SL[i];if(a.out)continue;for(let j=i+1;j<SL.length;j++){const b=SL[j];if(b.out)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=(a.r+b.r)*.8;if(d<m&&d>0){const o=(m-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx*.5;a.vy+=rv*ny*.5;b.vx-=rv*nx*.5;b.vy-=rv*ny*.5}}}}
+for(const s of SL)if(!s.out)s.el.style.transform=`translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) rotate(${s.a.toFixed(1)}deg)`}
+(function loop(){step();requestAnimationFrame(loop)})();
 function pickFrom(p){const tot=p.reduce((s,x)=>s+x.t,0);if(!tot)return null;const r=new Uint32Array(1);crypto.getRandomValues(r);let k=r[0]%tot;for(const x of p){if(k<x.t)return x;k-=x.t}}
-const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-async function chase(cands,win){chase.n=chase.n||0;
-const el=id=>TL.get(String(id));let cur=null;const on=x=>{if(cur)cur.classList.remove('on');cur=el(x.id);if(cur){cur.classList.add('on');cur.scrollIntoView({block:'nearest'})}};
-if(RM||cands.length<2){if(cur)cur.classList.remove('on');return}
-let alive=[...cands];const rnd=()=>alive[(Math.random()*alive.length)|0];
-const fast=chase.n++>0;let t0=performance.now();while(performance.now()-t0<(fast?900:2000)){on(rnd());await wait(70)}
-const keep=Math.max(2,Math.min(4,Math.ceil(cands.length/4)));const losers=shuf(alive.filter(x=>x.id!==win.id));const drop=losers.slice(0,Math.max(0,alive.length-keep));
-const per=Math.max(30,Math.min(fast?120:260,(fast?1200:2600)/Math.max(1,drop.length)));
-for(const d of drop){el(d.id)?.classList.add('out');alive=alive.filter(x=>x!==d);on(rnd());await wait(per)}
-let gap=fast?150:180;const hops=(fast?4:6)+((Math.random()*(fast?3:4))|0);for(let i=0;i<hops;i++){let x;do{x=rnd()}while(alive.length>1&&el(x.id)===cur);on(x);await wait(gap);gap*=1.22}
-if(cur&&cur!==el(win.id)){on(win);await wait(gap)}else on(win);
-cur.classList.remove('on');cur.classList.add('win');await wait(900)}
 let G=null;
-async function drawSlot(i){const g=G;const taken=new Set(g.res.filter((r,k)=>r&&k!==i).map(r=>r.id));const p=pool().filter(x=>!taken.has(x.id)&&!g.skip.has(x.id));const w=pickFrom(p);g.res[i]=w;
-for(const [id,e] of TL){e.classList.remove('on','out','win');if(taken.has(id))e.classList.add('win')}
-if(w)await chase(p,w);if(w)TL.get(String(w.id))?.classList.add('win')}
+async function pull(w,prize,fast){
+$('box').classList.add('shake');shake=RM?0:2.2;await wait(RM?0:fast?1300:2800);shake=0;$('box').classList.remove('shake');await wait(RM?0:500);
+let s=SL.find(x=>!x.out&&x.p.id===w.id)||SL.find(x=>!x.out);
+const br=$('boxin').getBoundingClientRect();const sx=br.left+(s?s.x:BW/2),sy=br.top+(s?s.y:BH/2);if(s){s.out=true;s.el.classList.add('gone')}
+const pl=$('pull'),hx=br.left+BW/2,hy=br.top-20,cx=innerWidth/2,cy=innerHeight/2;
+$('pullf').innerHTML=`<span class="k">รางวัลที่ ${prize.no}</span>${face(w)}<div class="nm">${esc(w.name)}</div><div class="tm">${esc(w.team||('รหัส '+w.id))}</div>`;
+pl.classList.remove('open');pl.style.transition='none';pl.style.transform=`translate(${sx}px,${sy}px) scale(.25)`;pl.classList.add('show');await wait(30);
+pl.style.transition=`transform ${RM?0:.7}s ease-in`;pl.style.transform=`translate(${hx}px,${hy}px) scale(.3)`;await wait(RM?0:750);
+pl.style.transition=`transform ${RM?0:.7}s cubic-bezier(.2,.9,.3,1.2)`;pl.style.transform=`translate(${cx}px,${cy}px) scale(1.25)`;await wait(RM?0:900);
+await wait(RM?0:fast?300:900);pl.classList.add('open');await wait(RM?0:1800);
+for(const x of SL)if(!x.out&&x.p.id===w.id){x.out=true;x.el.classList.add('gone')}}
+function hidePull(){$('pull').classList.remove('show','open')}
+async function drawSlot(i,fast){const g=G;const taken=new Set(g.res.filter((r,k)=>r&&k!==i).map(r=>r.id));const p=pool().filter(x=>!taken.has(x.id)&&!g.skip.has(x.id));const w=pickFrom(p);g.res[i]=w;
+if(w){await pull(w,g.prizes[i],fast);hidePull();tray()}}
+function tray(){$('tray').innerHTML=G?G.prizes.map((p,i)=>{const w=G.res[i];return w?`<div class="rw"><span class="k">รางวัลที่ ${p.no}</span>${av(w.id,44)}<div><div class="nm" style="font-size:20px">${esc(w.name)}</div><div class="tm">${esc(w.team||'')}</div></div></div>`:''}).join(''):''}
 async function spin(){
-if(busy)return;const g=group();if(!g.length||!pool().length)return;busy=true;render();chase.n=0;
+if(busy)return;const g=group();if(!g.length||!pool().length)return;busy=true;render();
 G={prizes:g.slice(0,pool().length),res:[],skip:new Set()};
-for(let i=0;i<G.prizes.length;i++){await drawSlot(i);await wait(400)}
+for(let i=0;i<G.prizes.length;i++){await drawSlot(i,i>0)}
 showReveal()}
 function showReveal(){const g=G,a=g.prizes[0];$('rImg').src=a.img||'';$('rNo').textContent=g.prizes.length>1?`รางวัลที่ ${a.no} ถึง ${g.prizes[g.prizes.length-1].no}  ${a.name}`:`รางวัลที่ ${a.no}  ${a.name}`;
 const one=g.prizes.length===1;$('rList').className='rl'+(one?' one':'');
 $('rList').innerHTML=g.prizes.map((p,i)=>{const w=g.res[i];return`<div class="rw">${one?'':`<span class="k">รางวัลที่ ${p.no}</span>`}${w?av(w.id,one?120:52):''}<div><div class="nm">${w?esc(w.name):'ไม่มีผู้มีสิทธิ์'}</div><div class="tm">${w?esc(w.team||('รหัส '+w.id)):''}</div></div>${w?`<button class="btn x" data-i="${i}">ไม่อยู่ จับใหม่</button>`:''}</div>`}).join('');
 const d=new Set(S.wins.map(w=>w.no));g.prizes.forEach(p=>d.add(p.no));$('ok').textContent=S.prizes.every(x=>d.has(x.no))?'จบการจับรางวัล':'จับรางวัลถัดไป';
 $('reveal').classList.add('show');$('ok').focus();if(!RM)confetti()}
-$('rList').onclick=async e=>{const b=e.target.closest('button.x');if(!b)return;const i=+b.dataset.i,w=G.res[i];if(!await ask(`${w.name} ไม่อยู่ จับรางวัลที่ ${G.prizes[i].no} ใหม่ใช่ไหม (${w.name} ยังมีสิทธิ์ลุ้นรางวัลถัดไป)`))return;G.skip.add(w.id);$('reveal').classList.remove('show');await drawSlot(i);await wait(300);showReveal()};
-$('ok').onclick=()=>{G.prizes.forEach((p,i)=>{const w=G.res[i];if(w)S.wins.push({no:p.no,name:w.name,id:w.id,team:w.team||'',at:Date.now()})});save();G=null;$('reveal').classList.remove('show');busy=false;render();if(!nextPrize())setTimeout(()=>toast('จับครบทุกรางวัลแล้ว'),800)};
+$('rList').onclick=async e=>{const b=e.target.closest('button.x');if(!b)return;const i=+b.dataset.i,w=G.res[i];if(!await ask(`${w.name} ไม่อยู่ จับรางวัลที่ ${G.prizes[i].no} ใหม่ใช่ไหม (${w.name} ยังมีสิทธิ์ลุ้นรางวัลถัดไป)`))return;G.skip.add(w.id);$('reveal').classList.remove('show');for(const x of SL)if(x.p.id===w.id){x.out=true;x.el.classList.add('gone')}await drawSlot(i,true);showReveal()};
+$('ok').onclick=()=>{G.prizes.forEach((p,i)=>{const w=G.res[i];if(w)S.wins.push({no:p.no,name:w.name,id:w.id,team:w.team||'',at:Date.now()})});save();G=null;$('reveal').classList.remove('show');busy=false;fill.sig=null;render();if(!nextPrize())setTimeout(()=>toast('จับครบทุกรางวัลแล้ว'),800)};
 $('spin').onclick=spin;
 addEventListener('keydown',e=>{if(e.code==='Space'&&(location.hash||'#draw')==='#draw'&&!busy&&!$('dlg').classList.contains('show')&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();spin()}});
 /* confetti */
