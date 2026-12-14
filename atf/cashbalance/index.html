@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FIXEDSP + Cash Balance</title>
+<title>FIXEDSP &amp; Cash Balance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -78,12 +78,12 @@
   @media (max-width: 560px) { .inputs { grid-template-columns: 1fr; } }
 </style>
 <script src="../../shared/atf-store.js"></script>
-<script src="../../shared/nav.js" data-section="atf" data-title="FIXEDSP + Cash Balance"></script>
+<script src="../../shared/nav.js" data-section="atf" data-title="FIXEDSP &amp; Cash Balance"></script>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1>FIXEDSP + Cash Balance</h1>
+    <h1>FIXEDSP &amp; Cash Balance</h1>
     <p>เปรียบเทียบผลตอบแทนระหว่างพักเงินรอซื้อหุ้นใน Cash Balance กับการแบ่งเงินบางส่วนไปลงทุนใน FIXEDSP</p>
   </div>
 </header>
@@ -185,7 +185,7 @@ function drawPie(cv, w, S = 220) {
 }
 
 const T = (c) => ({
-  title: "เพิ่มผลตอบแทนให้เงินพักรอซื้อหุ้นด้วย FIXEDSP",
+  title: "FIXEDSP & Cash Balance",
   sub: `ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน Cash Balance ${100 - c.wp}%`,
   sumT: `ผลตอบแทนส่วนเพิ่มโดยประมาณ ${monTxt(c.rows.at(-1).m)}`,
   sumV: `+${fmtB(c.rows.at(-1).add)} บาท`,
