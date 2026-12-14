@@ -442,7 +442,7 @@ function update() {
 function renderOP(c) {
   const wp = Math.round(c.w * 100), base = c.earn(0, months), mix = c.earn(c.w, months), mt = monTxt(months);
   $("op").innerHTML = `
-    <div class="op-top"><div><h3>พักเงินรอซื้อหุ้นให้งอกเงย</h3><p>แบ่ง ${wp}% ของเงิน ${fmtB(c.amt)} บาท จาก Cash Balance ไปพักใน FIXEDSP</p></div></div>
+    <div class="op-top"><div><h3>เปรียบเทียบผลตอบแทนระหว่างพักเงินรอซื้อหุ้น</h3><p>แบ่ง ${wp}% ของเงิน ${fmtB(c.amt)} บาท จาก Cash Balance ไปพักใน FIXEDSP</p></div></div>
     <div class="op-body">
       <div><p class="op-cap">มูลค่าเงิน ${fmtB(c.amt)} บาท ตั้งแต่ ${thDate(FX.d[c.i0])}</p><canvas id="opcv"></canvas><div class="legend" id="opleg" style="font-size:12px;margin-top:2px"></div>
         <p class="op-cap" style="margin-top:12px">ดอกผลตามระยะเวลาที่พัก</p><table>${rowsHTML(c)}</table></div>
