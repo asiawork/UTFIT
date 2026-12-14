@@ -93,6 +93,22 @@
   .modal ul { margin: 0 0 16px; padding-left: 20px; line-height: 1.7; }
   .modal li a { color: var(--navy); cursor: pointer; text-decoration: underline; }
   .modal-act { display: flex; justify-content: flex-end; gap: 8px; }
+  .fundrow { margin-top: 14px; border-top: 1px solid #eef0f5; padding-top: 12px; font-size: 13.5px; }
+  .fundhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; color: var(--navy); }
+  .fundnote { color: var(--muted); font-size: 12.5px; }
+  .fundsel { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d6dbe6; border-radius: 999px; padding: 4px 6px 4px 10px; background: #fff; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .chip button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; padding: 0 4px; }
+  .addfund { border: 1px dashed #b9c1d1; border-radius: 999px; padding: 4px 12px; background: #fff; color: var(--navy); font: 600 13px var(--font-text); cursor: pointer; }
+  .fundpick { margin-top: 10px; border: 1px solid #e3e7ef; border-radius: 12px; padding: 10px 12px; max-height: 320px; overflow-y: auto; }
+  .fundpick input[type=search] { width: 100%; box-sizing: border-box; font: inherit; padding: 7px 10px; border: 1px solid #d6dbe6; border-radius: 8px; margin-bottom: 6px; }
+  .fundpick summary { cursor: pointer; padding: 6px 0; color: var(--navy); font-weight: 600; }
+  .fundpick summary small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .fundpick label { display: flex; gap: 8px; align-items: center; padding: 3px 0 3px 18px; cursor: pointer; }
+  .fundpick label span { color: var(--muted); font-size: 12px; }
+  .fundmsg { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+  .fundmsg:empty { display: none; }
   .dlgrp { display: inline-flex; align-items: stretch; border: 1px solid var(--navy); border-radius: 12px; overflow: hidden; }
   .dlgrp span { background: var(--navy); color: #fff; font: 600 14px var(--font-text); padding: 10px 14px; display: flex; align-items: center; }
   .dlgrp button { font: 600 14px var(--font-text); color: var(--navy); background: #fff; border: 0; border-left: 1px solid #d6dbe6; padding: 10px 14px; cursor: pointer; }
@@ -153,6 +169,15 @@
     <div class="peerrow"><label for="peerYtd">ค่าเฉลี่ยกลุ่ม Short Term General Bond YTD <span id="peerYear"></span></label>
       <span class="peerin"><input type="number" id="peerYtd" step="0.01" placeholder="เช่น 0.73"> %</span>
       <a href="https://tableau.sawasdee.brk1/#/views/FundResearch/BScore?:iid=3" target="_blank" rel="noopener">ดูข้อมูลค่าเฉลี่ยกลุ่มได้ที่ Tableau</a></div>
+    <div class="fundrow">
+      <div class="fundhead"><b>เพิ่มเส้นกองทุนในกราฟผลตอบแทนสะสม</b><span class="fundnote">แสดงบนหน้าเว็บเท่านั้น ไม่อยู่ในไฟล์ดาวน์โหลด เลือกได้สูงสุด 5 กอง</span></div>
+      <div class="fundsel" id="fundChips"></div>
+      <div class="fundpick" id="fundPick" hidden>
+        <input type="search" id="fundQ" placeholder="ค้นหาชื่อกองทุน">
+        <div id="fundGroups"></div>
+      </div>
+      <p class="fundmsg" id="fundMsg"></p>
+    </div>
     <p class="dlnote"><span id="dlMsg"></span></p>
     <div class="op-wrap"><div class="op" id="op1"></div></div>
     <div class="op-wrap"><div class="op" id="op2"></div></div>
@@ -349,7 +374,8 @@ function drawLine(cv, c, o = {}) {
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const F = (wt, s) => `${wt} ${s}px "IBM Plex Sans Thai", system-ui, sans-serif`;
-  const L = 58, R = 70, T = 16, B = 32, all = pts.flatMap(p => [p.fx, p.cash, p.mix]);
+  const extra = o.extra || [];             // เส้นกองทุนเปรียบเทียบ (บนหน้าเว็บเท่านั้น) [{name, col, vals:[% หรือ null]}]
+  const L = 58, R = 70, T = 16, B = 32, all = pts.flatMap(p => [p.fx, p.cash, p.mix]).concat(extra.flatMap(e => e.vals.filter(v => v != null)));
   const hi = Math.max(...all, 0.1), lo = Math.min(0, ...all);
   const step = niceStep((hi - lo) / 5), top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step;
   const Y = (v) => T + (H - T - B) * (top - v) / (top - bot), X = (x) => L + (W - L - R) * x;
@@ -362,10 +388,17 @@ function drawLine(cv, c, o = {}) {
     : [[0, "เริ่มต้น"], [0.25, "3 เดือน"], [0.5, "6 เดือน"], [0.75, "9 เดือน"], [1, "1 ปี"]];
   ticks.forEach(([x, t]) => { g.textAlign = x < 0.03 ? "left" : x > 0.97 ? "right" : "center"; g.fillText(t, X(x), Y(bot) + 9); });
   g.strokeStyle = "#c9ced8"; g.lineWidth = 1; g.beginPath(); g.moveTo(L, Y(bot)); g.lineTo(W - R, Y(bot)); g.stroke();
+  for (const e of extra) {
+    g.beginPath(); let on = false;
+    pts.forEach((p, i) => { const v = e.vals[i]; if (v == null) return; (on ? g.lineTo : g.moveTo).call(g, X(p.x), Y(v)); on = true; });
+    g.strokeStyle = e.col; g.lineWidth = 1.8; g.lineJoin = "round"; g.stroke();
+  }
   for (const [k, col, lw] of LINES) { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo : g.moveTo).call(g, X(p.x), Y(p[k]))); g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = "round"; g.stroke(); }
   g.lineWidth = 1;
   // ป้ายค่าปลายเส้น (กันทับกัน)
-  const e = pts.at(-1), labs = LINES.map(([k, col]) => ({ v: e[k], y: Y(e[k]), col })).sort((a, b) => a.y - b.y);
+  const e = pts.at(-1), labs = LINES.map(([k, col]) => ({ v: e[k], y: Y(e[k]), col }));
+  for (const x of extra) { let j = x.vals.length - 1; while (j >= 0 && x.vals[j] == null) j--; if (j >= 0) labs.push({ v: x.vals[j], y: Y(x.vals[j]), col: x.col }); }
+  labs.sort((a, b) => a.y - b.y);
   for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 17);
   g.font = F(700, 13.5); g.textAlign = "left"; g.textBaseline = "middle";
   labs.forEach(l => { g.fillStyle = l.col; g.fillText(l.v.toFixed(2) + "%", X(1) + 8, l.y); });
@@ -653,9 +686,65 @@ document.addEventListener("click", (e) => { if (!$("upPop").hidden && !e.target.
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") upPop(false); });
 $("upFile").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  await UTFIT_ATF.set(await UTFIT_ATF.readFile(f), f.name); e.target.value = ""; upPop(false); say(""); fileStatus(); await loadFx(); render();
+  await UTFIT_ATF.set(await UTFIT_ATF.readFile(f), f.name); e.target.value = ""; upPop(false); say(""); fileStatus(); await loadFx(); renderFunds(); render();
 };
 fileStatus();
+
+/* ---------- กองทุนเปรียบเทียบ (ข้อมูลชุดเดียวกับหน้า Auto Top Funds vs รายกอง) ความเสี่ยง 1–4 */
+const FUND_COLS = ["#e07a2e", "#2a9d8f", "#c0392b", "#8e5bb5", "#b8892b"], FUND_MAX = 5;
+let FIDX = null, FSEL = [];             // FSEL: [{name, col, d:[iso], v:[nav]}]
+const FCACHE = new Map();
+async function fundIndex() {
+  if (FIDX) return FIDX;
+  const X = await (await fetch("../compare/data/index.json?v=" + Date.now())).json(), C = Object.fromEntries(X.cols.map((k, i) => [k, i]));
+  const keep = X.groups.map((g, i) => /^ความเสี่ยง [1-4]\b/.test(g) ? i : -1).filter(i => i >= 0);
+  FIDX = { updated: X.updated, groups: keep.map(i => ({ name: X.groups[i], funds: X.funds.filter(r => r[C.group] === i && !r[C.ipo]).map(r => ({ name: r[C.name], file: r[C.file], th: r[C.proj_name_th] })) })) };
+  return FIDX;
+}
+async function fundData(f) {
+  if (!FCACHE.has(f.name)) FCACHE.set(f.name, fetch(`../compare/data/f/${encodeURIComponent(f.file)}.json?v=${FIDX.updated}`).then(r => r.json()).then(j => {
+    const d = []; if (j.s) { let t = Date.parse(j.s + "T00:00:00Z") / 864e5; d.push(j.s); for (const k of j.dd || []) { t += k; d.push(new Date(t * 864e5).toISOString().slice(0, 10)); } }
+    return { d: j.d || d, v: j.v };
+  }));
+  return FCACHE.get(f.name);
+}
+function fundExtra(c) {                  // ผลตอบแทนสะสม (%) ของกองที่เลือก ณ วันเดียวกับจุดบนกราฟ เริ่มนับวันแรกของกราฟ
+  if (!c.past) return [];
+  return FSEL.filter(f => f.d).map(f => {
+    let j = 0; const at = (iso) => { while (j + 1 < f.d.length && f.d[j + 1] <= iso) j++; return f.d[j] <= iso ? f.v[j] : null; };
+    const base = at(c.line[0].d); if (base == null) return { name: f.name, col: f.col, vals: c.line.map(() => null) };
+    const last = f.d.at(-1);
+    return { name: f.name, col: f.col, vals: c.line.map(p => p.d > last ? null : (at(p.d) / base - 1) * 100) };
+  });
+}
+function renderFunds() {
+  $("fundChips").innerHTML = FSEL.map((f, i) => `<span class="chip"><i style="background:${f.col}"></i>${f.name}<button data-rm="${i}" aria-label="เอาออก">×</button></span>`).join("") +
+    (FSEL.length < FUND_MAX ? `<button class="addfund" id="fundAdd">+ เลือกกองทุน</button>` : "");
+  const add = $("fundAdd"); if (add) add.onclick = async () => { const pk = $("fundPick"); pk.hidden = !pk.hidden; if (!pk.hidden) { await fundIndex(); drawGroups(); $("fundQ").focus(); } };
+  $("fundMsg").textContent = FSEL.length && !FX ? "เส้นกองทุนจะขึ้นเมื่ออัปโหลดไฟล์ Model Performance แล้ว เพราะกราฟต้องใช้ช่วงวันที่ของ FIXEDSP" : "";
+}
+function drawGroups() {
+  const q = $("fundQ").value.trim().toLowerCase(), on = new Set(FSEL.map(f => f.name));
+  $("fundGroups").innerHTML = FIDX.groups.map(g => {
+    const list = g.funds.filter(f => !q || f.name.toLowerCase().includes(q) || (f.th || "").toLowerCase().includes(q));
+    if (!list.length) return "";
+    return `<details${q ? " open" : ""}><summary>${g.name.replace(" · ", " ")}<small>${list.length}</small></summary>` +
+      list.map(f => `<label><input type="checkbox" data-f="${f.name}"${on.has(f.name) ? " checked" : ""}>${f.name}<span>${f.th || ""}</span></label>`).join("") + `</details>`;
+  }).join("") || `<p class="fundmsg">ไม่พบกองทุน</p>`;
+}
+$("fundQ").addEventListener("input", drawGroups);
+$("fundGroups").addEventListener("change", async (e) => {
+  const n = e.target.dataset.f; if (!n) return;
+  if (e.target.checked) {
+    if (FSEL.length >= FUND_MAX) { e.target.checked = false; return; }
+    const f = FIDX.groups.flatMap(g => g.funds).find(x => x.name === n), used = new Set(FSEL.map(x => x.col));
+    const o = { name: n, col: FUND_COLS.find(c => !used.has(c)) }; FSEL.push(o);
+    renderFunds(); try { Object.assign(o, await fundData(f)); } catch (er) { FSEL = FSEL.filter(x => x !== o); }
+  } else FSEL = FSEL.filter(x => x.name !== n);
+  renderFunds(); render(); if (FSEL.length >= FUND_MAX) $("fundPick").hidden = true;
+});
+$("fundChips").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; FSEL.splice(+b.dataset.rm, 1); renderFunds(); if (!$("fundPick").hidden) drawGroups(); render(); });
+renderFunds();
 
 function render() {
   const c = calc(), t = T(c), box = (b, h) => `left:${b.x}px;top:${b.y}px;width:${b.w}px${h ? `;height:${h}px` : ""}`;
@@ -665,11 +754,11 @@ function render() {
     `<span${green ? ' style="color:#0f8a4b;font-weight:600"' : ""}>${col ? `<i style="background:${col}"></i>` : ""}${txt}</span>`).join("")}</div>`;
   const head = (title) => `<div class="op-top"><h3>${title}</h3></div><p class="sub" style="left:43px;top:${LAY.subY}px">${t.sub}</p>`;
   const foot = `<div class="op-foot" style="left:43px;top:${LAY.noteY}px;width:1194px">${t.notes.join("<br>")}</div>`;
-  const A = LAY.a, B = LAY.b;
+  const A = LAY.a, B = LAY.b, ext = fundExtra(c);
   $("op1").innerHTML = head(t.title) + `
     <p class="sec" style="${box(A.sec)}">${t.lineT}</p>
     <canvas id="opline" style="left:${A.chart.x}px;top:${A.chart.y}px"></canvas>` +
-    leg([["#3478f6", "FIXEDSP"], ["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName]], A.chart.x, A.legY, A.chart.w) + foot;
+    leg([["#3478f6", "FIXEDSP"], ["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName], ...ext.map(e => [e.col, e.name])], A.chart.x, A.legY, A.chart.w) + foot;
   $("op2").innerHTML = head(t.title2) + `
     <p class="sec" style="${box(B.left)}">การจัดสรรเงิน</p>
     <canvas id="oppie" style="left:${B.left.x}px;top:${B.pie.y}px"></canvas>
@@ -681,7 +770,7 @@ function render() {
     <p class="sec" style="${box(B.bar)}">${t.barT}</p>
     <canvas id="opbar" style="left:${B.chart.x}px;top:${B.chart.y}px"></canvas>` +
     leg([["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่ม", true]], B.chart.x, B.legY, B.chart.w) + foot;
-  drawLine($("opline"), c, { w: A.chart.w, h: A.chart.h });
+  drawLine($("opline"), c, { w: A.chart.w, h: A.chart.h, extra: ext });
   drawPie($("oppie"), c.w); $("oppie").style.width = $("oppie").style.height = B.pie.s + "px";
   drawBars($("opbar"), c, { w: B.chart.w, h: B.chart.h });
   document.querySelectorAll(".op-wrap").forEach(wrap => {
