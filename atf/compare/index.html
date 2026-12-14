@@ -719,7 +719,7 @@ function ingestATF(text, fname) {
 }
 async function onCSV(file) {
   try {
-    const text = await file.text();
+    const text = await UTFIT_ATF.readFile(file);
     const added = ingestATF(text, file.name);
     UTFIT_ATF.set(text, file.name);   // ใช้ร่วมกับเครื่องมืออื่นในหมวด Auto Top Funds
     // เลือก FIXEDSP ให้อัตโนมัติ (ไม่มี FIXEDSP ในไฟล์ = เลือกโมเดลแรก) โมเดลอื่นติ๊กเพิ่มเองในกลุ่ม Auto Top Funds

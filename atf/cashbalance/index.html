@@ -653,7 +653,7 @@ document.addEventListener("click", (e) => { if (!$("upPop").hidden && !e.target.
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") upPop(false); });
 $("upFile").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  await UTFIT_ATF.set(await f.text(), f.name); e.target.value = ""; upPop(false); say(""); fileStatus(); await loadFx(); render();
+  await UTFIT_ATF.set(await UTFIT_ATF.readFile(f), f.name); e.target.value = ""; upPop(false); say(""); fileStatus(); await loadFx(); render();
 };
 fileStatus();
 

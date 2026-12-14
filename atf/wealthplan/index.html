@@ -886,7 +886,7 @@ async function handleFiles(files){
   if (!f) err = 'กรุณาเลือกไฟล์ Model Performance (.csv)';
   else {
     try{
-      const text = await f.text();
+      const text = await UTFIT_ATF.readFile(f);
       DATA = {csv: WP.parseModelCSV(text), csvName: f.name, savedAt: new Date().toISOString()};
       save(); prepare(); setPeriod(state.period || 'all'); state.view = 'input';
       UTFIT_ATF.set(text, f.name);   // ใช้ร่วมกับเครื่องมืออื่นในหมวด Auto Top Funds

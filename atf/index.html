@@ -130,7 +130,7 @@ function show(o, err) {
 
 async function take(file) {
   if (!file) return;
-  const text = await file.text();
+  const text = await UTFIT_ATF.readFile(file);
   try { summarize(text); } catch (e) { show(await UTFIT_ATF.get(), e.message); return; }
   show(await UTFIT_ATF.set(text, file.name));
 }
