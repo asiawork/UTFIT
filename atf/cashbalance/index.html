@@ -93,21 +93,27 @@
   .modal ul { margin: 0 0 16px; padding-left: 20px; line-height: 1.7; }
   .modal li a { color: var(--navy); cursor: pointer; text-decoration: underline; }
   .modal-act { display: flex; justify-content: flex-end; gap: 8px; }
-  .fundrow { margin-top: 14px; border-top: 1px solid #eef0f5; padding-top: 12px; font-size: 13.5px; }
-  .fundhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; color: var(--navy); }
-  .fundnote { color: var(--muted); font-size: 12.5px; }
-  .fundsel { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d6dbe6; border-radius: 999px; padding: 4px 6px 4px 10px; background: #fff; }
-  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .chip button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; padding: 0 4px; }
-  .addfund { border: 1px dashed #b9c1d1; border-radius: 999px; padding: 4px 12px; background: #fff; color: var(--navy); font: 600 13px var(--font-text); cursor: pointer; }
-  .fundpick { margin-top: 10px; border: 1px solid #e3e7ef; border-radius: 12px; padding: 10px 12px; max-height: 320px; overflow-y: auto; }
-  .fundpick input[type=search] { width: 100%; box-sizing: border-box; font: inherit; padding: 7px 10px; border: 1px solid #d6dbe6; border-radius: 8px; margin-bottom: 6px; }
-  .fundpick summary { cursor: pointer; padding: 6px 0; color: var(--navy); font-weight: 600; }
+  .op1row { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+  .op1row .op-wrap { margin-bottom: 0; }
+  .fundrow { display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid #e3e7ef; border-radius: 12px; padding: 12px; font-size: 13.5px; min-height: 0; }
+  .fundhead { display: flex; flex-direction: column; gap: 2px; color: var(--navy); }
+  .fundnote { color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .fundsel { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .fundsel:empty { display: none; }
+  .chip { display: flex; align-items: center; gap: 8px; border: 1px solid #d6dbe6; border-radius: 8px; padding: 4px 4px 4px 10px; background: #fff; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .chip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 6px; }
+  .fundrow input[type=search] { width: 100%; box-sizing: border-box; font: inherit; padding: 7px 10px; border: 1px solid #d6dbe6; border-radius: 8px; margin: 10px 0 4px; }
+  .fundpick { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+  .fundpick summary { cursor: pointer; padding: 6px 0; color: var(--navy); font-weight: 600; font-size: 13px; }
   .fundpick summary small { color: var(--muted); font-weight: 400; margin-left: 6px; }
-  .fundpick label { display: flex; gap: 8px; align-items: center; padding: 3px 0 3px 18px; cursor: pointer; }
-  .fundpick label span { color: var(--muted); font-size: 12px; }
-  .fundmsg { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+  .fundpick label { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0 3px 14px; cursor: pointer; line-height: 1.35; }
+  .fundpick label input { margin-top: 2px; flex: none; }
+  .fundpick label span { display: block; color: var(--muted); font-size: 11.5px; }
+  .fundpick label.off { opacity: .45; cursor: default; }
+  .fundmsg { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  @media (max-width: 900px) { .op1row { grid-template-columns: 1fr; } .fundrow { height: 340px !important; } }
   .fundmsg:empty { display: none; }
   .dlgrp { display: inline-flex; align-items: stretch; border: 1px solid var(--navy); border-radius: 12px; overflow: hidden; }
   .dlgrp span { background: var(--navy); color: #fff; font: 600 14px var(--font-text); padding: 10px 14px; display: flex; align-items: center; }
@@ -169,17 +175,17 @@
     <div class="peerrow"><label for="peerYtd">ค่าเฉลี่ยกลุ่ม Short Term General Bond YTD <span id="peerYear"></span></label>
       <span class="peerin"><input type="number" id="peerYtd" step="0.01" placeholder="เช่น 0.73"> %</span>
       <a href="https://tableau.sawasdee.brk1/#/views/FundResearch/BScore?:iid=3" target="_blank" rel="noopener">ดูข้อมูลค่าเฉลี่ยกลุ่มได้ที่ Tableau</a></div>
-    <div class="fundrow">
-      <div class="fundhead"><b>เพิ่มเส้นกองทุนในกราฟผลตอบแทนสะสม</b><span class="fundnote">แสดงบนหน้าเว็บเท่านั้น ไม่อยู่ในไฟล์ดาวน์โหลด เลือกได้สูงสุด 5 กอง</span></div>
-      <div class="fundsel" id="fundChips"></div>
-      <div class="fundpick" id="fundPick" hidden>
-        <input type="search" id="fundQ" placeholder="ค้นหาชื่อกองทุน">
-        <div id="fundGroups"></div>
-      </div>
-      <p class="fundmsg" id="fundMsg"></p>
-    </div>
     <p class="dlnote"><span id="dlMsg"></span></p>
-    <div class="op-wrap"><div class="op" id="op1"></div></div>
+    <div class="op1row">
+      <aside class="fundrow" id="fundSide">
+        <div class="fundhead"><b>เพิ่มเส้นกองทุน</b><span class="fundnote">แสดงบนหน้าเว็บเท่านั้น ไม่อยู่ในไฟล์ดาวน์โหลด เลือกได้สูงสุด 5 กอง</span></div>
+        <div class="fundsel" id="fundChips"></div>
+        <p class="fundmsg" id="fundMsg"></p>
+        <input type="search" id="fundQ" placeholder="ค้นหาชื่อกองทุน">
+        <div class="fundpick" id="fundGroups"></div>
+      </aside>
+      <div class="op-wrap"><div class="op" id="op1"></div></div>
+    </div>
     <div class="op-wrap"><div class="op" id="op2"></div></div>
   </section>
 </main>
@@ -718,18 +724,18 @@ function fundExtra(c) {                  // ผลตอบแทนสะสม
   });
 }
 function renderFunds() {
-  $("fundChips").innerHTML = FSEL.map((f, i) => `<span class="chip"><i style="background:${f.col}"></i>${f.name}<button data-rm="${i}" aria-label="เอาออก">×</button></span>`).join("") +
-    (FSEL.length < FUND_MAX ? `<button class="addfund" id="fundAdd">+ เลือกกองทุน</button>` : "");
-  const add = $("fundAdd"); if (add) add.onclick = async () => { const pk = $("fundPick"); pk.hidden = !pk.hidden; if (!pk.hidden) { await fundIndex(); drawGroups(); $("fundQ").focus(); } };
+  $("fundChips").innerHTML = FSEL.map((f, i) => `<div class="chip"><i style="background:${f.col}"></i><span>${f.name}</span><button data-rm="${i}" aria-label="เอาออก">×</button></div>`).join("");
   $("fundMsg").textContent = FSEL.length && !FX ? "เส้นกองทุนจะขึ้นเมื่ออัปโหลดไฟล์ Model Performance แล้ว เพราะกราฟต้องใช้ช่วงวันที่ของ FIXEDSP" : "";
 }
 function drawGroups() {
-  const q = $("fundQ").value.trim().toLowerCase(), on = new Set(FSEL.map(f => f.name));
+  if (!FIDX) return;
+  const full = FSEL.length >= FUND_MAX, q = $("fundQ").value.trim().toLowerCase(), on = new Set(FSEL.map(f => f.name));
   $("fundGroups").innerHTML = FIDX.groups.map(g => {
     const list = g.funds.filter(f => !q || f.name.toLowerCase().includes(q) || (f.th || "").toLowerCase().includes(q));
     if (!list.length) return "";
     return `<details${q ? " open" : ""}><summary>${g.name.replace(" · ", " ")}<small>${list.length}</small></summary>` +
-      list.map(f => `<label><input type="checkbox" data-f="${f.name}"${on.has(f.name) ? " checked" : ""}>${f.name}<span>${f.th || ""}</span></label>`).join("") + `</details>`;
+      list.map(f => { const c = on.has(f.name), off = full && !c;
+      return `<label${off ? ' class="off"' : ""}><input type="checkbox" data-f="${f.name}"${c ? " checked" : ""}${off ? " disabled" : ""}><div>${f.name}<span>${f.th || ""}</span></div></label>`; }).join("") + `</details>`;
   }).join("") || `<p class="fundmsg">ไม่พบกองทุน</p>`;
 }
 $("fundQ").addEventListener("input", drawGroups);
@@ -741,10 +747,10 @@ $("fundGroups").addEventListener("change", async (e) => {
     const o = { name: n, col: FUND_COLS.find(c => !used.has(c)) }; FSEL.push(o);
     renderFunds(); try { Object.assign(o, await fundData(f)); } catch (er) { FSEL = FSEL.filter(x => x !== o); }
   } else FSEL = FSEL.filter(x => x.name !== n);
-  renderFunds(); render(); if (FSEL.length >= FUND_MAX) $("fundPick").hidden = true;
+  renderFunds(); drawGroups(); render();
 });
-$("fundChips").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; FSEL.splice(+b.dataset.rm, 1); renderFunds(); if (!$("fundPick").hidden) drawGroups(); render(); });
-renderFunds();
+$("fundChips").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; FSEL.splice(+b.dataset.rm, 1); renderFunds(); drawGroups(); render(); });
+renderFunds(); fundIndex().then(drawGroups).catch(() => { $("fundGroups").innerHTML = `<p class="fundmsg">โหลดรายชื่อกองทุนไม่ได้</p>`; });
 
 function render() {
   const c = calc(), t = T(c), box = (b, h) => `left:${b.x}px;top:${b.y}px;width:${b.w}px${h ? `;height:${h}px` : ""}`;
@@ -777,6 +783,7 @@ function render() {
     const k = Math.min(1, wrap.clientWidth / 1280), op = wrap.firstElementChild;
     op.style.transform = k < 1 ? `scale(${k})` : ""; wrap.style.height = 720 * k + "px";
   });
+  if (innerWidth > 900) $("fundSide").style.height = $("op1").parentElement.style.height;
 }
 
 $("amt").addEventListener("input", (e) => {
