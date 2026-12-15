@@ -53,9 +53,13 @@ def blank(v):
 # 1) กองที่ยัง active
 profiles, _ = paged("general-info/profiles", {})
 print("profiles", len(profiles))
+TRIGGER_RE = re.compile(r"ทริกเกอร์|ทริคเกอร์|ทริกเกอ|trigger", re.I)
 funds = {}
 for x in profiles:
     if not blank(x.get("cancel_date")) or str(x.get("fund_status", "")).strip() not in ("Registered", "IPO"):
+        continue
+    # ไม่เอากอง trigger (asia 2026-12-15)
+    if TRIGGER_RE.search(f"{x.get('proj_name_th') or ''} {x.get('proj_name_en') or ''}"):
         continue
     pid = x["proj_id"]
     f = funds.setdefault(pid, {
