@@ -271,7 +271,7 @@ const ALL="data:image/webp;base64,UklGRoqqAgBXRUJQVlA4WAoAAAAQAAAAPwYAsAMAQUxQSM
 const rng=g=>g.length>1?`รางวัลที่ ${Math.min(g[0].no,g[g.length-1].no)} - ${Math.max(g[0].no,g[g.length-1].no)}`:'รางวัลที่ '+g[0].no;
 const baht=v=>v?`มูลค่า ${Number(v).toLocaleString('en-US')} บาท`:'';
 const pmeta=g=>[g.length>1?`<span class="cnt">${g.length} รางวัล</span>`:'',g[0].val?`<span class="val">${baht(g[0].val)}</span>`:''].join('');
-const mb=v=>v==null?'':(v/1e6).toLocaleString('en-US',{maximumFractionDigits:2})+'M';
+const mb=v=>v==null?'':Math.abs(v)<5e4?'-':(v/1e6).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'M';
 const disp=x=>x?String(x.id):'';
 const sub=x=>[x.nick,x.name,x.team].filter(Boolean).join('  ');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -291,7 +291,7 @@ else{$('cImg').src='';$('cNo').textContent='';$('cName').textContent='จับ�
 if(!busy){fill();$('tray').innerHTML=''}
 const wm=new Map(S.wins.map(w=>[w.no,w]));
 $('wgrid').innerHTML=[...S.prizes].sort((a,b)=>a.no-b.no).map(pr=>{const w=wm.get(pr.no);return`<div class="wcard${w?'':' empty'}"><div class="ph">${pr.img?`<img src="${pr.img}" alt="">`:''}<span class="tag">รางวัลที่ ${pr.no}</span></div><div class="bd"><div class="pn">${esc(pr.name)}</div>${pr.val?`<div class="pv">${baht(pr.val)}</div>`:''}<div class="wn">${w?esc(disp(w)):'รอจับรางวัล'}</div><div class="wi">${w?esc(sub(w)):'&nbsp;'}</div></div></div>`}).join('');
-$('ptab').innerHTML=S.people.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td><input class="ed" type="text" data-id="${esc(x.id)}" data-f="nick" value="${esc(x.nick||'')}" aria-label="ชื่อเล่น ${esc(x.id)}"></td><td><input class="ed" type="text" data-id="${esc(x.id)}" data-f="name" value="${esc(x.name||'')}" aria-label="ชื่อจริง ${esc(x.id)}"></td><td>${esc(x.team||'')}</td><td class="n">${mb(x.n1)}</td><td class="n">${mb(x.n5)}</td><td class="n">${x.n5==null?'':pts(x.n5,x.n1).toLocaleString('en-US',{maximumFractionDigits:2})}</td><td class="n">${x.t}</td></tr>`).join('');
+$('ptab').innerHTML=S.people.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td><input class="ed" type="text" data-id="${esc(x.id)}" data-f="nick" value="${esc(x.nick||'')}" aria-label="ชื่อเล่น ${esc(x.id)}"></td><td><input class="ed" type="text" data-id="${esc(x.id)}" data-f="name" value="${esc(x.name||'')}" aria-label="ชื่อจริง ${esc(x.id)}"></td><td>${esc(x.team||'')}</td><td class="n">${mb(x.n1)}</td><td class="n">${mb(x.n5)}</td><td class="n">${x.n5==null?'':pts(x.n5,x.n1).toLocaleString('en-US',{maximumFractionDigits:1})}</td><td class="n">${x.t}</td></tr>`).join('');
 $('sum').textContent=`${S.people.length} คน รวม ${S.people.reduce((s,x)=>s+x.t,0)} สิทธิ์`;$('xlsum').textContent=S.src&&S.src.sample?'ตอนนี้เป็นข้อมูลตัวอย่าง':S.src?`${S.src.file} ข้อมูลถึง ${S.src.date} ได้ ${S.people.length} คน รวม ${S.people.reduce((s,x)=>s+x.t,0)} สิทธิ์${S.people.length&&S.people.every(x=>x.n5==null)?' (รายชื่อนี้คิดสิทธิ์แบบเดิม ยังไม่มียอดแยกโมเดล อัปโหลดไฟล์อีกครั้งเพื่อคิดคะแนนแบบใหม่)':''}`:'';$('srcline').textContent=S.src&&S.src.sample?'ข้อมูลตัวอย่าง':'';
 $('order').value=S.order;
 if(!$('plist').children.length)renderPL();
