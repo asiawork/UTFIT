@@ -50,6 +50,10 @@
   .sr .bar i{display:block;height:100%;background:#9fb0cf;border-radius:4px}
   .sr.th .bar i{background:#d9b45a}
   .sr .g{color:var(--mute)}
+  .ov .sec{grid-column:1/-1;background:none;box-shadow:none;border:0;border-radius:0;display:flex;align-items:baseline;gap:10px;margin:14px 0 -2px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+  .ov .sec:first-child{margin-top:0}
+  .ov .sec b{font-family:var(--head);font-size:17px;color:var(--p)}
+  .ov .sec span{color:var(--mute);font-size:13px}
   .oc.rest .sr{grid-template-columns:1fr 34px}
   td .sg{margin-top:6px}
   td .sg .pill{font-size:12px;padding:1px 9px}
@@ -213,6 +217,19 @@ function card(title, total, rows, onHead, cls = "") {
   return `<div class="oc ${cls}"><h3 ${onHead}>${esc(title)}<span>${total.toLocaleString()}</span></h3>` +
     rows.map(r => `<div class="sr${r.th ? " th" : ""}${r.on ? " on" : ""}" ${r.click}><span${r.g ? ' class="g"' : ""}>${esc(r.name)}</span><span class="n">${r.n}</span><div class="bar"><i style="width:${(r.n / mx * 100).toFixed(1)}%"></i></div></div>`).join("") + "</div>";
 }
+// ลำดับกลุ่มบนหน้าภาพรวม (ตามประเภทสินทรัพย์ แล้วภูมิภาค)
+const SECS = [
+  ["หุ้นไทย", ["Equity Large Cap", "Equity General", "Equity Small - Mid Cap", "SET 50 Index Fund"]],
+  ["หุ้นต่างประเทศ ทั่วโลก", ["Global Equity", "Global Equity Fully FX Risk Hedge"]],
+  ["หุ้นต่างประเทศ รายภูมิภาคและประเทศ", ["US Equity", "European Equity", "Japan Equity", "Greater China Equity", "China Equity - A Shares", "Asia Pacific Ex Japan", "ASEAN Equity", "Vietnam Equity", "India Equity", "Emerging Market"]],
+  ["หุ้นต่างประเทศ รายอุตสาหกรรม", ["Technology Equity", "Health Care", "Other Global Sector Equity", "Global Equity - Infrastructure", "Global Equity - Consumer Goods and Services", "Global Equity - Alternative Energy", "Energy"]],
+  ["ตราสารหนี้ไทย", ["Money Market Government", "Money Market General", "Short Term Government Bond", "Short Term General Bond", "Mid Term Government Bond", "Mid Term General Bond", "Long Term General Bond"]],
+  ["ตราสารหนี้ต่างประเทศ", ["Global Bond Discretionary F/X Hedge or Unhedge", "Global Bond Fully F/X Hedge", "Emerging Market Bond Discretionary F/X Hedge or Unhedge", "High Yield Bond"]],
+  ["ผสม", ["Conservative Allocation", "Moderate Allocation", "Aggressive Allocation", "Foreign Investment Allocation"]],
+  ["อสังหาริมทรัพย์", ["Fund of Property Fund - Thai", "Fund of Property Fund - Foreign", "Fund of Property fund -Thai and Foreign"]],
+  ["สินค้าโภคภัณฑ์", ["Commodities Precious Metals", "Commodities Energy"]],
+  ["อื่นๆ", ["Miscellaneous"]],
+];
 function overview() {
   const ca = document.getElementById("aimc").value, cg = document.getElementById("sg").value;
   const q = s => esc(JSON.stringify(s));
@@ -221,16 +238,22 @@ function overview() {
     const A = {};
     D.forEach(f => { const a = f.aimc || NOAIMC; (A[a] ||= {}); A[a][f.sg] = (A[a][f.sg] || 0) + 1; });
     const tot = a => Object.values(A[a]).reduce((x, y) => x + y, 0);
-    const keys = Object.keys(A).sort((a, b) => tot(b) - tot(a));
-    const split = keys.filter(a => Object.keys(A[a]).length > 1), rest = keys.filter(a => Object.keys(A[a]).length <= 1);
-    html = split.map(a => {
+    const one = a => {
       const av = a === NOAIMC ? "" : a;
       const rows = Object.entries(A[a]).sort((x, y) => (["ทั่วไป", "ไม่มีดัชนี"].includes(x[0])) - (["ทั่วไป", "ไม่มีดัชนี"].includes(y[0])) || y[1] - x[1]).map(([g, n]) => ({
         name: g, n, g: g === "ทั่วไป" || g === "ไม่มีดัชนี", th: D.some(f => f.sg === g && f.sk === "ธีม"), on: ca === av && cg === g,
         click: `onclick='pick(${q(av)},${q(g)})'`}));
       return card(a, tot(a), rows, `onclick='pick(${q(av)},"")'`);
-    }).join("") + card("หมวดที่ยังไม่แบ่งย่อย", rest.reduce((x, a) => x + tot(a), 0),
-      rest.map(a => ({name: a, n: tot(a), on: ca === a && !cg, click: `onclick='pick(${q(a === NOAIMC ? "" : a)},"")'`})), "", "rest");
+    };
+    const used = new Set();
+    html = SECS.map(([name, list]) => {
+      const keys = list.filter(a => A[a]).concat(name === "อื่นๆ" ? Object.keys(A).filter(a => !SECS.some(s => s[1].includes(a))).sort((a, b) => tot(b) - tot(a)) : []);
+      if (!keys.length) return "";
+      const split = keys.filter(a => Object.keys(A[a]).length > 1), rest = keys.filter(a => Object.keys(A[a]).length <= 1);
+      return `<div class="sec"><b>${esc(name)}</b><span>${keys.reduce((x, a) => x + tot(a), 0).toLocaleString()} กอง</span></div>` +
+        split.map(one).join("") + (rest.length ? card(split.length ? "หมวดอื่นในกลุ่มนี้" : name, rest.reduce((x, a) => x + tot(a), 0),
+          rest.map(a => ({name: a, n: tot(a), on: ca === a && !cg, click: `onclick='pick(${q(a === NOAIMC ? "" : a)},"")'`})), "", "rest") : "");
+    }).join("");
   } else {
     const G = {};
     D.filter(f => f.sk === "ธีม").forEach(f => { (G[f.tg] ||= {}); G[f.tg][f.sg] = (G[f.tg][f.sg] || 0) + 1; });
