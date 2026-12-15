@@ -406,7 +406,7 @@ const lbl=n>1?`รางวัลที่ ${g.prizes[0].no} - ${g.prizes[n-1].n
 $('msg').textContent=`ลุ้น${lbl}`;
 const ramp=async(to,ms)=>{const a=om,t0=performance.now();while(performance.now()-t0<ms){om=a+(to-a)*(performance.now()-t0)/ms;await wait(16)}om=to};
 if(RM){om=.01}else{shk=0;await ramp(.12,slow?900:700);shk=slow?5:3;await wait(slow?1800:1300);shk=0;await ramp(.02,slow?1200:700);
-if(slow){const d=B.filter(x=>!x.out&&!taken.has(x.p.id));for(const x of d.sort(()=>Math.random()-.5).slice(0,2)){$('msg').textContent='เกือบแล้ว...';x.out={ph:'t',t:0};await wait(950)}}om=.01}
+if(slow){const d=B.filter(x=>!x.out&&!taken.has(x.p.id));for(const x of d.sort(()=>Math.random()-.5).slice(0,2)){x.out={ph:'t',t:0};await wait(950)}}om=.01}
 $('msg').textContent=`ลุ้น${lbl}`;
 const balls=[];for(let i=0;i<n;i++){const w=g.res[i];if(!w)continue;let b=B.find(x=>!x.out&&x.p.id===w.id);if(!b){b=B.find(x=>!x.out);b.p=w}b.out={ph:0,slot:i,n,slow,f:0};b.vx=b.vy=0;balls.push(b);await wait(RM?0:slow?900:350)}
 await new Promise(r=>{(function f(){if(balls.every(b=>b.out.ph>=3))r();else requestAnimationFrame(f)})()});
