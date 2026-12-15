@@ -298,14 +298,14 @@ const rng=g=>g.length>1?`รางวัลที่ ${Math.min(g[0].no,g[g.leng
 const baht=v=>v?`มูลค่า ${Number(v).toLocaleString('en-US')} บาท`:'';
 const pmeta=g=>[g.length>1?`<span class="cnt">${g.length} รางวัล</span>`:'',g[0].val?`<span class="val">${baht(g[0].val)}</span>`:''].join('');
 const mb=v=>v==null?'':Math.abs(v)<5e4?'-':(v/1e6).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'M';
-const DCOL=['#2f56ff','#e5485d','#18b886','#e69500','#8b5cf6','#0ea5c6','#ec4899','#65a30d','#b45309','#64748b','#f43f5e','#a3a3a3'];
-const dshort=d=>String(d||'ไม่ระบุ').replace(/\s*Department\s*/i,' ').replace(/\s+/g,' ').trim();
-const DEPTS=['NIB Department 1','NIB Department 2','NIB Department 3','NIB Department 4','NIB Department 5','NIB Department 6','Digital Business Department','Center Sales Department'];
-function deptColors(){const m=new Map(DEPTS.map((d,i)=>[d,DCOL[i]]));let k=DEPTS.length;for(const p of S.people){const d=p.dept||'';if(!m.has(d))m.set(d,DCOL[k++%DCOL.length])}return m}
-function legend(){const dc=deptColors(),c=new Map();for(const p of pool())c.set(p.dept||'',(c.get(p.dept||'')||0)+p.t);$('legend').innerHTML=[...dc].filter(([d])=>c.get(d)).map(([d,col])=>`<span style="--lc:${col}"><i></i>${esc(dshort(d))} <b>${c.get(d)}</b></span>`).join('')}
-function renderEntries(){const dc=deptColors(),by=new Map([...dc.keys()].map(d=>[d,[]]));for(const p of S.people)by.get(p.dept||'').push(p);const tot=S.people.reduce((s,x)=>s+x.t,0);
+const DCOL=['#2f56ff','#e5485d','#18b886','#e69500','#8b5cf6','#0ea5c6','#b45309','#65a30d','#ec4899','#64748b','#f43f5e','#a3a3a3'];
+const dshort=d=>{const t=String(d||'').replace(/\s*Department\s*/i,' ').replace(/\s+/g,' ').trim();if(!t)return'ไม่ระบุ';if(/^NIB (Other|Branch)$/i.test(t))return'NIB Branch';if(/^(Center Sales|CSD)$/i.test(t))return'CSD';if(/^Digital( Business)?$/i.test(t))return'Digital';return t};
+const DEPTS=['NIB 1','NIB 2','NIB 3','NIB 4','NIB 5','NIB 6','NIB Branch','CSD','Digital'];
+function deptColors(){const m=new Map(DEPTS.map((d,i)=>[d,DCOL[i]]));let k=DEPTS.length;for(const p of S.people){const d=dshort(p.dept);if(!m.has(d))m.set(d,DCOL[k++%DCOL.length])}return m}
+function legend(){const dc=deptColors(),c=new Map();for(const p of pool())c.set(dshort(p.dept),(c.get(dshort(p.dept))||0)+p.t);$('legend').innerHTML=[...dc].filter(([d])=>c.get(d)).map(([d,col])=>`<span style="--lc:${col}"><i></i>${esc(dshort(d))} <b>${c.get(d)}</b></span>`).join('')}
+function renderEntries(){const dc=deptColors(),by=new Map([...dc.keys()].map(d=>[d,[]]));for(const p of S.people)by.get(dshort(p.dept)).push(p);const tot=S.people.reduce((s,x)=>s+x.t,0);
 $('eSum').innerHTML=`<span>ผู้มีสิทธิ์ <b>${S.people.length}</b> คน</span><span>รวม <b>${tot.toLocaleString()}</b> สิทธิ์</span>${S.src&&S.src.sample?'<span>ข้อมูลตัวอย่าง</span>':S.src&&S.src.date?`<span>ข้อมูลถึง ${esc(S.src.date)}</span>`:''}`;
-$('egrid').innerHTML=[...by].filter(([d,l])=>l.length||DEPTS.includes(d)).sort((a,b)=>b[1].reduce((s,x)=>s+x.t,0)-a[1].reduce((s,x)=>s+x.t,0)).map(([d,l])=>{const e=l.reduce((s,x)=>s+x.t,0),pc=tot?e/tot*100:0;l.sort((a,b)=>b.t-a.t);return`<div class="ecard${l.length?'':' none'}" style="--c:${dc.get(d)}"><div class="eh"><i></i><b>${esc(dshort(d))}</b><span>${l.length} คน <strong>${e}</strong> สิทธิ์</span></div><div class="ebar"><div style="width:${pc.toFixed(1)}%"></div></div><div class="epc">โอกาส ${pc.toFixed(1)}% ของสิทธิ์ทั้งหมด</div>${l.length?`<ol>${l.map(p=>`<li><b>${esc(p.id)}</b><span>${esc([p.nick,p.name].filter(Boolean).join(' '))}</span><em>${p.t}</em></li>`).join('')}</ol>`:'<div class="enone">ยังไม่มีผู้มีสิทธิ์</div>'}</div>`}).join('')}
+$('egrid').innerHTML=[...by].filter(([d,l])=>l.length||DEPTS.includes(d)).map(([d,l])=>{const e=l.reduce((s,x)=>s+x.t,0),pc=tot?e/tot*100:0;l.sort((a,b)=>b.t-a.t);return`<div class="ecard${l.length?'':' none'}" style="--c:${dc.get(d)}"><div class="eh"><i></i><b>${esc(dshort(d))}</b><span>${l.length} คน <strong>${e}</strong> สิทธิ์</span></div><div class="ebar"><div style="width:${pc.toFixed(1)}%"></div></div><div class="epc">โอกาส ${pc.toFixed(1)}% ของสิทธิ์ทั้งหมด</div>${l.length?`<ol>${l.map(p=>`<li><b>${esc(p.id)}</b><span>${esc([p.nick,p.name].filter(Boolean).join(' '))}</span><em>${p.t}</em></li>`).join('')}</ol>`:'<div class="enone">ยังไม่มีผู้มีสิทธิ์</div>'}</div>`}).join('')}
 const disp=x=>x?String(x.id):'';
 const sub=x=>[x.nick,x.name,x.team].filter(Boolean).join('  ');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -373,7 +373,7 @@ const MAXB=120;let rr=.1;
 function fill(){const p=pool(),tot=p.reduce((s,x)=>s+x.t,0),k=Math.min(1,MAXB/Math.max(1,tot));const list=[];for(const x of p){const n=Math.max(1,Math.round(x.t*k));for(let i=0;i<n;i++)list.push(x)}
 const sig=list.map(x=>x.id).join();if(fill.sig===sig)return;fill.sig=sig;$('msg').textContent='';landed=[];
 const n=list.length;rr=Math.min(.17,Math.max(.075,.72/Math.sqrt(Math.max(n,1))));
-const dc=deptColors();B=list.map((x,i)=>({p:x,c:dc.get(x.dept||'')||'#c8962e',x:(Math.random()-.5)*.8,y:.1+Math.random()*.7,vx:0,vy:0,out:null}))}
+const dc=deptColors();B=list.map((x,i)=>({p:x,c:dc.get(dshort(x.dept))||'#c8962e',x:(Math.random()-.5)*.8,y:.1+Math.random()*.7,vx:0,vy:0,out:null}))}
 fill.sig=null;
 function geo(){const R=Math.min(MW*.33,MH*.39);return{R,cx0:MW/2,cy:MH*.42,ty:MH*.9,big:Math.min(MH*.075,MW*.06)}}
 function physics(){const{R}=geo();if(!R)return;ang+=om;const r=rr,lim=1-r;
