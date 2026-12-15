@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จัดประเภทกองทุน | UTFIT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/utfit.css">
+<script src="../../shared/nav.js" data-section="funds" data-title="จัดประเภทกองทุน"></script>
+<script src="../../shared/ui.js"></script>
+<style>
+  .wrap,.utfit-nav .in{max-width:1280px}
+  .ct-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:52px 0 0;flex-wrap:wrap}
+  .ct-h h1{font-size:44px;line-height:1.1;letter-spacing:-.03em}
+  .ct-h .asof{font-size:13.5px;color:var(--mute)}
+
+  .kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:26px}
+  .kpi button{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px 18px;cursor:pointer;color:var(--ink)}
+  .kpi button[aria-pressed=true]{border-color:var(--p);box-shadow:0 0 0 3px var(--p-50),var(--shadow)}
+  .kpi b{display:block;font-family:var(--head);font-size:28px;line-height:1.1}
+  .kpi span{color:var(--ink-2);font-size:14px}
+
+  .filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+  .filters input,.filters select{font:inherit;font-size:14.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0}
+  .filters input{flex:1 1 300px}
+  .filters select{flex:0 1 230px}
+  .filters input:focus,.filters select:focus{outline:2px solid var(--p);outline-offset:1px}
+  .dl{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:12px;padding:10px 16px;background:var(--p);color:#fff;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+  .dl:hover{background:var(--p-dk)}
+
+  .sec{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px 22px 8px}
+  .cnt{font-size:14px;color:var(--mute);padding:2px 2px 8px}
+  .tw{overflow:auto;max-height:calc(100vh - 160px)}
+  table{width:100%;border-collapse:separate;border-spacing:0;min-width:1100px}
+  th{position:sticky;top:0;background:var(--card);z-index:1;font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+  tbody tr:last-child td{border-bottom:0}
+  td .nm{font-weight:700;font-size:15px;white-space:nowrap}
+  td .th{font-size:13px;color:var(--ink-2);margin-top:2px;max-width:330px}
+  td .en{font-size:12.5px;color:var(--mute);margin-top:1px;max-width:330px}
+  td.amc{white-space:nowrap;color:var(--ink-2);font-size:13.5px}
+  td.aimc{color:var(--ink-2);max-width:190px}
+  td.ref{max-width:420px;color:var(--ink)}
+  td.ref .mi{font-size:12.5px;color:var(--mute);margin-top:4px}
+  td.ref .mi b{font-weight:600;color:var(--ink-2)}
+  .pill{display:inline-block;white-space:nowrap;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--p-50);color:var(--ink-2)}
+  .pill.m{background:#fbf1d6;color:#7a5a12}
+  .pill.x{background:#f1f2f6;color:var(--mute);font-weight:500}
+  .none{color:var(--mute)}
+  .more{display:block;margin:12px auto 14px;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 18px;cursor:pointer}
+  .empty{color:var(--mute);padding:14px 2px 18px}
+  .foot{color:var(--mute);font-size:13px;margin:28px 0 40px}
+  @media (max-width:820px){.filters select{flex:1 1 100%}.ct-h h1{font-size:34px}.kpi{grid-template-columns:repeat(3,1fr);gap:8px}.kpi button{padding:10px 12px}.kpi b{font-size:22px}.kpi span{font-size:12.5px}.sec{padding:12px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="ct-h"><h1>จัดประเภทกองทุน</h1><span class="asof" id="asof"></span></header>
+  <div class="kpi" id="kpi"></div>
+  <div class="filters">
+    <input id="q" type="search" autocomplete="off" placeholder="ค้นหา ชื่อกอง ดัชนี หรือกองทุนหลัก">
+    <select id="amc"></select>
+    <select id="aimc"></select>
+    <button class="dl" id="dl"><span data-i="file"></span>ดาวน์โหลด CSV</button>
+  </div>
+  <section class="sec">
+    <div class="cnt" id="cnt"></div>
+    <div class="tw"><table>
+      <thead><tr><th>Fund Code</th><th>AMC</th><th>AIMC Category</th><th>อ้างอิงแบบ</th><th>อ้างอิงตาม</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div id="foot"></div>
+  </section>
+  <footer class="foot">ดัชนีชี้วัดจาก SEC Open API ไม่รวมกอง Trigger และ Term Fund หมวด AIMC ไตรมาส 3/2569</footer>
+</main>
+<script>
+document.querySelectorAll("[data-i]").forEach(e => e.innerHTML = UI.icon(e.dataset.i));
+const TH_M = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TYPES = [
+  ["all", "ทั้งหมด"],
+  ["ดัชนี", "อ้างอิงดัชนี"],
+  ["กองทุนหลัก", "อ้างอิงกองทุนหลัก"],
+  ["ไม่มี", "ไม่มีดัชนี"],
+  ["noaimc", "AIMC ยังไม่มี"],
+];
+const PAGE = 200;
+let D = [], type = "all", shown = PAGE;
+const isMaster = f => f.t.includes("กองทุนหลัก");
+const isNone = f => f.t === "กองไม่มีดัชนีชี้วัด" || f.t === "ไม่มีข้อมูลใน SEC";
+const typeOf = f => isMaster(f) ? "กองทุนหลัก" : isNone(f) ? "ไม่มี" : "ดัชนี";
+const byType = (f, t) => t === "all" || (t === "noaimc" ? !f.aimc : typeOf(f) === t);
+
+function opts(sel, label, vals) {
+  sel.innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option>${esc(v)}</option>`).join("");
+}
+function filtered() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const a = document.getElementById("amc").value, c = document.getElementById("aimc").value;
+  return D.filter(f => byType(f, type) && (!a || f.amc === a) && (!c || f.aimc === c) &&
+    (!q || [f.c, f.th, f.en, f.ref, f.mi, f.mf].some(s => s && s.toLowerCase().includes(q))));
+}
+function pill(f) {
+  if (isMaster(f)) return `<span class="pill m">${esc(f.t)}</span>`;
+  if (isNone(f)) return `<span class="pill x">${f.t === "กองไม่มีดัชนีชี้วัด" ? "ไม่มีดัชนี" : "ไม่มีข้อมูล"}</span>`;
+  return `<span class="pill">ดัชนี</span>`;
+}
+function row(f) {
+  const mi = isMaster(f) ? `<div class="mi">ดัชนีของกองทุนหลัก <b>${f.mi ? esc(f.mi) : "ยังไม่มีข้อมูล"}</b></div>` : "";
+  return `<tr><td><div class="nm">${esc(f.c)}</div><div class="th">${esc(f.th)}</div><div class="en">${esc(f.en)}</div></td>
+    <td class="amc">${esc(f.amc)}</td>
+    <td class="aimc">${f.aimc ? esc(f.aimc) : '<span class="none">ยังไม่มี</span>'}</td>
+    <td>${pill(f)}</td>
+    <td class="ref">${f.ref ? esc(f.ref) : '<span class="none">-</span>'}${mi}</td></tr>`;
+}
+function kpi() {
+  document.getElementById("kpi").innerHTML = TYPES.map(([k, t]) =>
+    `<button data-k="${k}" aria-pressed="${k === type}"><b>${D.filter(f => byType(f, k)).length.toLocaleString()}</b><span>${t}</span></button>`).join("");
+  document.querySelectorAll("#kpi button").forEach(b => b.onclick = () => { type = b.dataset.k; shown = PAGE; kpi(); draw(); });
+}
+function draw() {
+  const L = filtered();
+  document.getElementById("cnt").textContent = `${L.length.toLocaleString()} กอง`;
+  document.getElementById("tb").innerHTML = L.slice(0, shown).map(row).join("");
+  const ft = document.getElementById("foot");
+  if (!L.length) ft.innerHTML = '<div class="empty">ไม่พบกองที่ตรงกับเงื่อนไข</div>';
+  else if (L.length > shown) {
+    ft.innerHTML = `<button class="more">แสดงเพิ่ม (เหลืออีก ${(L.length - shown).toLocaleString()} กอง)</button>`;
+    ft.querySelector("button").onclick = () => { shown += 500; draw(); };
+  } else ft.innerHTML = "";
+}
+function download() {
+  const H = ["Fund Code", "Fund Name (TH)", "Fund Name (EN)", "AMC", "AIMC Category", "อ้างอิงแบบ", "อ้างอิงตาม", "ดัชนีของกองทุนหลัก"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [H.map(q).join(",")].concat(filtered().map(f => [f.c, f.th, f.en, f.amc, f.aimc, f.t, f.ref, f.mi].map(q).join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}));
+  a.download = "จัดประเภทกองทุน.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+fetch("data.json?v=" + Date.now()).then(r => r.json()).then(J => {
+  D = J.funds;
+  const d = new Date(J.asof + "T00:00:00");
+  document.getElementById("asof").textContent = `ข้อมูล ณ ${d.getDate()} ${TH_M[d.getMonth()]} ${d.getFullYear() + 543}`;
+  opts(document.getElementById("amc"), "ทุก บลจ.", [...new Set(D.map(f => f.amc))].sort());
+  opts(document.getElementById("aimc"), "ทุกหมวด AIMC", [...new Set(D.map(f => f.aimc).filter(Boolean))].sort());
+  let t;
+  document.getElementById("q").oninput = () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; draw(); }, 150); };
+  document.getElementById("amc").onchange = document.getElementById("aimc").onchange = () => { shown = PAGE; draw(); };
+  document.getElementById("dl").onclick = download;
+  kpi(); draw();
+});
+</script>
+</body>
+</html>

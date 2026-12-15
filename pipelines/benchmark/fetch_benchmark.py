@@ -139,7 +139,7 @@ for pid, f in funds.items():
         last = max(str(b.get("start_date") or "") for b in bs)
         bs = [b for b in bs if str(b.get("start_date") or "") == last]
         bs.sort(key=lambda b: (b.get("group_seq") or 0))
-    parts, kinds, seen, n_master, n_none, master_idx = [], [], set(), 0, 0, []
+    parts_n, pcts, kinds, seen, n_master, n_none, master_idx = [], [], [], set(), 0, 0, []
     for b in bs:
         t = "" if blank(b.get("benchmark")) else norm(b["benchmark"])
         rm = "" if blank(b.get("benchmark_remark")) else norm(b["benchmark_remark"])
@@ -150,19 +150,30 @@ for pid, f in funds.items():
             continue
         is_m = bool(MASTER_RE.search(t))
         n_master += is_m
-        name = (f"กองทุนหลัก: {f['master_fund']}" if is_m and not blank(f["master_fund"]) else t)
+        mf = re.sub(r"^กองทุน\s*", "", str(f["master_fund"] or "").strip())
+        name = (f"กองทุนหลัก: {mf}" if is_m and mf else t)
         if is_m:
             mi = MIDX.get(P2M.get(pid) or "", "")
             if mi and mi not in master_idx:
                 master_idx.append(mi)
         m = PCT_RE.search(rm)
         pct = (m.group(1) or m.group(2)) if m else ""
-        key = (name, pct)
-        if key in seen:
+        # ชื่อเดียวกันหลายแถว (เช่น ส่วนที่ hedge กับไม่ hedge) รวมเป็นแถวเดียว บวกสัดส่วน
+        if name in seen:
+            i = parts_n.index(name)
+            try:
+                a, b2 = float(pcts[i]), float(pct)
+                v = a + b2 if a + b2 <= 100.01 else max(a, b2)  # แต่ละ class 100% ซ้ำกัน ไม่ใช่แบ่งสัดส่วน
+                pcts[i] = f"{v:g}"
+            except ValueError:
+                pcts[i] = pcts[i] or pct
             continue
-        seen.add(key)
-        parts.append(f"{name} ({pct}%)" if pct else name)
+        seen.add(name)
+        parts_n.append(name); pcts.append(pct)
         kinds.append(is_m)
+    if len(parts_n) == 1 and pcts[0] in ("100", ""):
+        pcts[0] = ""
+    parts = [f"{n} ({p}%)" if p else n for n, p in zip(parts_n, pcts)]
     if parts and all(kinds):
         kind = "อ้างอิงกองทุนหลัก"
     elif n_master:
@@ -188,6 +199,35 @@ for pid, f in funds.items():
         "benchmark_type": kind, "benchmark_use": " + ".join(parts), "benchmark_sec": raw, "benchmark_remark": rmk,
         "start_date": bs[0].get("start_date") if bs else "", "proj_id": pid})
 
+
+# หมวด AIMC (pipelines/benchmark/aimc_category.csv อัปโหลดใหม่ทุกไตรมาส) จับด้วยชื่อ class
+from collections import Counter, defaultdict
+NK = lambda t: re.sub(r"[\s\-_()#/.&]", "", str(t or "")).upper()
+KEY, RAW = {}, {}
+for r in rows:
+    names = [r["fund_code"]] + [c.strip() for c in r["classes"].split("|") if c.strip()]
+    for n in names:
+        KEY.setdefault(NK(n), r)
+        KEY.setdefault(NK(re.sub(r"-M$", "", n.strip())), r)
+    RAW[str(r["fund_code"]).upper()] = r
+cats = defaultdict(list)
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "aimc_category.csv"), encoding="utf-8-sig") as fp:
+    for a in csv.DictReader(fp):
+        code = a["fund_code"].strip()
+        r = KEY.get(NK(code))
+        if not r:  # class ที่ SEC ไม่มี: ชื่อกอง + ตัวคั่น + ส่วนท้าย
+            u, best = code.upper(), ""
+            for ab in RAW:
+                if u.startswith(ab) and len(u) > len(ab) and u[len(ab)] in "- (" and len(ab) > len(best):
+                    best = ab
+            r = RAW.get(best)
+        if r:
+            cats[id(r)].append(a["aimc_category"].strip())
+for r in rows:
+    c = Counter(cats.get(id(r), [])).most_common()
+    r["aimc"] = c[0][0] if c else ""
+print("AIMC map ได้", sum(1 for r in rows if r["aimc"]), "จาก", len(rows))
+
 rows.sort(key=lambda r: (r["amc_abbr"] or "", r["fund_code"] or ""))
 print("AMC ไม่มีตัวย่อ", sorted({r["amc_abbr"] for r in rows if " " in r["amc_abbr"]}))
 os.makedirs(OUT, exist_ok=True)
@@ -196,5 +236,13 @@ with open(os.path.join(OUT, "benchmarks.csv"), "w", encoding="utf-8-sig", newlin
     w.writeheader(); w.writerows(rows)
 with open(os.path.join(OUT, "benchmarks.json"), "w", encoding="utf-8") as fp:
     json.dump(rows, fp, ensure_ascii=False, indent=0)
-from collections import Counter
 print(Counter(r["benchmark_type"] for r in rows))
+
+# ข้อมูลหน้าเว็บ funds/category/ (จัดประเภทกองทุน)
+WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "funds", "category", "data.json")
+os.makedirs(os.path.dirname(WEB), exist_ok=True)
+with open(WEB, "w", encoding="utf-8") as fp:
+    json.dump({"asof": time.strftime("%Y-%m-%d"), "funds": [{
+        "c": r["fund_code"], "th": r["fund_name_th"] or "", "en": r["fund_name_en"], "amc": r["amc_abbr"],
+        "aimc": r["aimc"], "t": r["ref_type"], "ref": r["ref"].replace("กองทุนหลัก: ", ""),
+        "mi": r["master_index"], "mf": r["master_fund"]} for r in rows]}, fp, ensure_ascii=False, separators=(",", ":"))
