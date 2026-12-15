@@ -90,39 +90,70 @@ by = {}
 for b in bench:
     by.setdefault(b.get("proj_id"), []).append(b)
 
-MASTER_RE = re.compile(r"กองทุนหลัก|master\s*fund|กองทุนต่างประเทศที่(กองทุน)?ลงทุน|กองทุนปลายทาง", re.I)
-INDEX_RE = re.compile(r"ดัชนี|index|MSCI|S&P|FTSE|Bloomberg|SET|อัตราดอกเบี้ย|ผลตอบแทน(เฉลี่ย)?ของ(พันธบัตร|ตั๋ว)|ราคาทองคำ|gold|LBMA|Barclays|JP\s?Morgan|ICE|BofA|Nasdaq|Dow Jones|Russell|CSI|TOPIX|Nikkei|Hang Seng|STOXX|Euro", re.I)
+# กองที่ไม่มีใน latest ลองดึงทีละกองแบบไม่จำกัด latest (เอาชุดล่าสุดที่มี)
+miss = [pid for pid in funds if pid not in by]
+print("ไม่มีใน latest", len(miss), "ลองดึงทีละกอง")
+for i, pid in enumerate(miss):
+    r = get(f"{BASE}/factsheet/benchmarks", {"proj_id": pid, "page_size": "100"})
+    if r.status_code == 200:
+        its = r.json().get("items", [])
+        if its:
+            by[pid] = its
+    time.sleep(0.1)
+print("ยังไม่มี", sum(1 for pid in funds if pid not in by))
+
+MASTER_RE = re.compile(r"กองทุน\s*(รวม)?\s*(หลัก|ต่างประเทศที่(กองทุน)?ลงทุน|ปลายทาง)|master\s*fund|underlying\s*fund|target\s*fund", re.I)
+NONE_RE = re.compile(r"^\s*(ไม่มี|n/?a|none)\b", re.I)
+PCT_RE = re.compile(r"สัดส่วน\s*(?:ร้อยละ)?\s*([\d.]+)\s*%?|(?:weight|weighting)\s*([\d.]+)\s*%", re.I)
+
+
+def norm(t):
+    return " ".join(str(t).split())
+
 
 rows = []
 for pid, f in funds.items():
     bs = by.get(pid, [])
-    # ถ้ามีหลาย prospectus/start_date เอาอันล่าสุด
     if bs:
         last = max(str(b.get("start_date") or "") for b in bs)
         bs = [b for b in bs if str(b.get("start_date") or "") == last]
         bs.sort(key=lambda b: (b.get("group_seq") or 0))
-    texts = [str(b.get("benchmark")).strip() for b in bs if not blank(b.get("benchmark"))]
-    remarks = list(dict.fromkeys(str(b.get("benchmark_remark")).strip() for b in bs if not blank(b.get("benchmark_remark"))))
-    bm = " | ".join(dict.fromkeys(texts))
-    rm = " | ".join(remarks)
-    ref_master = bool(MASTER_RE.search(bm)) or (not bm and bool(MASTER_RE.search(rm)))
-    has_index = bool(INDEX_RE.search(re.sub(MASTER_RE, "", bm)))
-    if not bm:
-        kind = "ไม่มีข้อมูลใน SEC"
-    elif ref_master and not has_index:
-        kind = "อ้างอิงกองทุนหลัก (ไม่ระบุดัชนี)"
-    elif ref_master:
-        kind = "อ้างอิงกองทุนหลัก (มีชื่อดัชนี)"
-    else:
+    parts, seen, n_master, n_none = [], set(), 0, 0
+    for b in bs:
+        t = "" if blank(b.get("benchmark")) else norm(b["benchmark"])
+        rm = "" if blank(b.get("benchmark_remark")) else norm(b["benchmark_remark"])
+        if not t:
+            continue
+        if NONE_RE.search(t):
+            n_none += 1
+            continue
+        is_m = bool(MASTER_RE.search(t))
+        n_master += is_m
+        name = (f"กองทุนหลัก: {f['master_fund']}" if is_m and not blank(f["master_fund"]) else t)
+        m = PCT_RE.search(rm)
+        pct = (m.group(1) or m.group(2)) if m else ""
+        key = (name, pct)
+        if key in seen:
+            continue
+        seen.add(key)
+        parts.append(f"{name} ({pct}%)" if pct else name)
+    if parts and n_master and n_master == len([p for p in parts]):
+        kind = "อ้างอิงกองทุนหลัก"
+    elif n_master:
+        kind = "ผสม มีกองทุนหลัก"
+    elif parts:
         kind = "ดัชนีของกองเอง"
-    use = bm
-    if ref_master and not has_index and not blank(f["master_fund"]):
-        use = f"กองทุนหลัก: {f['master_fund']}"
+    elif n_none:
+        kind = "กองไม่มีดัชนีชี้วัด"
+    else:
+        kind = "ไม่มีข้อมูลใน SEC"
+    raw = " | ".join(dict.fromkeys(norm(b["benchmark"]) for b in bs if not blank(b.get("benchmark"))))
+    rmk = " | ".join(dict.fromkeys(norm(b["benchmark_remark"]) for b in bs if not blank(b.get("benchmark_remark"))))
     rows.append({
         "proj_abbr_name": f["abbr"], "proj_name_th": f["name_th"], "amc": f["amc"], "status": f["status"],
         "management_style": f["style"], "classes": " ".join(f["classes"]),
         "master_fund": f["master_fund"] or "", "master_country": f["master_country"] or "",
-        "benchmark_type": kind, "benchmark_use": use, "benchmark_sec": bm, "benchmark_remark": rm,
+        "benchmark_type": kind, "benchmark_use": " + ".join(parts), "benchmark_sec": raw, "benchmark_remark": rmk,
         "start_date": bs[0].get("start_date") if bs else "", "proj_id": pid})
 
 rows.sort(key=lambda r: (r["amc"] or "", r["proj_abbr_name"] or ""))
