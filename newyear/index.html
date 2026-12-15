@@ -148,7 +148,7 @@ a.gold{display:inline-flex;align-items:center;justify-content:center;text-decora
 .hero{display:grid;gap:22px;justify-items:center;padding:6px 0 24px}
 .hcard{background:#fff;border:3px solid #d6a640;border-radius:26px;padding:12px;width:100%;max-width:min(1000px,calc((100vh - 300px)*1.33));min-width:min(100%,480px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .hcard img{display:block;width:100%;height:auto;border-radius:16px}
-.hgo{display:grid;gap:14px;justify-items:center}.ego{display:flex;justify-content:center;margin:30px 0 10px}
+.hgo{display:grid;gap:14px;justify-items:center}nav.fnav{width:max-content;margin:40px 0 0 max(20px,calc((100vw - 1240px)/2 + 20px));gap:2px;padding:3px;border-radius:12px;background:rgba(8,14,40,.82);backdrop-filter:none;opacity:.6;transition:opacity .2s}nav.fnav:hover{opacity:1}.fbar{padding-bottom:28px}nav.fnav a{min-height:32px;padding:6px 11px;font-size:13px;border-radius:9px}.ego{display:flex;justify-content:center;margin:30px 0 10px}
 .hsum{color:#c6cde6;font-size:17px;display:flex;gap:22px;flex-wrap:wrap;justify-content:center}.hsum b{color:#fff;font-size:20px}
 .big{font-size:28px;min-height:76px;padding:0 64px;border-radius:20px}
 .top h1 em{display:block;margin-top:6px;font-style:normal;font-size:.48em;color:#fff;font-weight:600;letter-spacing:0;white-space:nowrap}
@@ -226,7 +226,7 @@ body[data-v=draw] #spin{font-size:26px;min-height:76px;box-shadow:0 0 0 4px rgba
 <body>
 <header><div class="top">
 <h1><small>ยอดลงทุน Auto Top Funds วันที่ 15 ถึง 25 ธ.ค. ทุก 10 คะแนน รับ 1 สิทธิ์ ลุ้นจับรางวัล</small>Top Funds <span>Lucky Draw 2027</span> <em>จับฉลากปีใหม่ กับทีมกองทุนรวม</em></h1>
-<nav><a href="#home" data-n="home">หน้าแรก</a><a href="#entries" data-n="entries">สรุปสิทธิ์</a><a href="#draw" data-n="draw">จับรางวัล</a><a href="#winners" data-n="winners">สรุปรางวัล</a><a href="#setup" data-n="setup">ตั้งค่า</a></nav>
+
 </div></header>
 <main>
 <section data-v="home">
@@ -274,6 +274,7 @@ body[data-v=draw] #spin{font-size:26px;min-height:76px;box-shadow:0 0 0 4px rgba
 </div>
 </section>
 </main>
+<footer class="fbar"><nav class="fnav"><a href="#home" data-n="home">หน้าแรก</a><a href="#entries" data-n="entries">สรุปสิทธิ์</a><a href="#draw" data-n="draw">จับรางวัล</a><a href="#winners" data-n="winners">สรุปรางวัล</a><a href="#setup" data-n="setup">ตั้งค่า</a></nav></footer>
 <div id="reveal"><div class="rv"><div class="ph"><img id="rImg" alt=""></div><div class="bd"><div class="no" id="rNo"></div><div class="rn" id="rName"></div><div class="pm" id="rMeta"></div><div id="rList"></div>
 <div class="acts" id="rActs"><button class="gold" id="ok">จับรางวัลถัดไป</button></div></div></div></div>
 <div id="dlg"><div><p id="dMsg"></p><div class="row" style="margin:0"><button class="gold" id="dYes">ยืนยัน</button><button class="btn" id="dNo">ยกเลิก</button></div></div></div>
@@ -431,7 +432,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&(location.hash||'#home')==='
 /* confetti */
 const fx=$('fx'),fc=fx.getContext('2d');
 function confetti(){if(RM)return;fx.width=innerWidth;fx.height=innerHeight;const ps=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,r:Math.random()*6.28,c:COLS[(Math.random()*COLS.length)|0]}));let n=0;(function f(){fc.clearRect(0,0,fx.width,fx.height);for(const p of ps){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=.2;fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-5,-3,10,6);fc.restore()}if(++n<150)requestAnimationFrame(f);else fc.clearRect(0,0,fx.width,fx.height)})()}
-load();addEventListener('hashchange',route);route();
+load();addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
 }
 </script>
 </body>
