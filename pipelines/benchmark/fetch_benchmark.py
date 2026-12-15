@@ -241,8 +241,17 @@ print(Counter(r["benchmark_type"] for r in rows))
 # ข้อมูลหน้าเว็บ funds/category/ (จัดประเภทกองทุน)
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "funds", "category", "data.json")
 os.makedirs(os.path.dirname(WEB), exist_ok=True)
+# วันที่เจอกองครั้งแรก (จำจากไฟล์เดิม) ไว้รีวิวเฉพาะกองใหม่ของแต่ละรอบ
+TODAY = time.strftime("%Y-%m-%d")
+try:
+    OLD = json.load(open(WEB, encoding="utf-8"))
+    SEEN = {x["c"]: x.get("new") or OLD.get("base") or "" for x in OLD["funds"]}
+    BASE = OLD.get("base") or OLD.get("asof") or TODAY
+except (OSError, ValueError, KeyError):
+    SEEN, BASE = {}, TODAY
 with open(WEB, "w", encoding="utf-8") as fp:
-    json.dump({"asof": time.strftime("%Y-%m-%d"), "funds": [{
+    json.dump({"asof": TODAY, "base": BASE, "funds": [{
+        "new": SEEN.get(r["fund_code"]) if r["fund_code"] in SEEN else (TODAY if SEEN else BASE),
         "c": r["fund_code"], "th": r["fund_name_th"] or "", "en": r["fund_name_en"], "amc": r["amc_abbr"],
         "aimc": r["aimc"], "t": r["ref_type"], "ref": r["ref"].replace("กองทุนหลัก: ", ""),
         "mi": r["master_index"], "mf": r["master_fund"]} for r in rows]}, fp, ensure_ascii=False, separators=(",", ":"))

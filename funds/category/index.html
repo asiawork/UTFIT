@@ -15,7 +15,7 @@
   .ct-h h1{font-size:44px;line-height:1.1;letter-spacing:-.03em}
   .ct-h .asof{font-size:13.5px;color:var(--mute)}
 
-  .kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:26px}
+  .kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:26px}
   .kpi button{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px 18px;cursor:pointer;color:var(--ink)}
   .kpi button[aria-pressed=true]{border-color:var(--p);box-shadow:0 0 0 3px var(--p-50),var(--shadow)}
   .kpi b{display:block;font-family:var(--head);font-size:28px;line-height:1.1}
@@ -46,6 +46,7 @@
   td.ref .mi b{font-weight:600;color:var(--ink-2)}
   .pill{display:inline-block;white-space:nowrap;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--p-50);color:var(--ink-2)}
   .pill.m{background:#fbf1d6;color:#7a5a12}
+  .pill.n{background:#e3f5ec;color:#16774a;vertical-align:2px;margin-left:4px}
   .pill.x{background:#f1f2f6;color:var(--mute);font-weight:500}
   .none{color:var(--mute)}
   .more{display:block;margin:12px auto 14px;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 18px;cursor:pointer}
@@ -77,6 +78,7 @@
 <script>
 document.querySelectorAll("[data-i]").forEach(e => e.innerHTML = UI.icon(e.dataset.i));
 const TH_M = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const thd = s => { const d = new Date(s + "T00:00:00"); return `${d.getDate()} ${TH_M[d.getMonth()]}`; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const TYPES = [
   ["all", "ทั้งหมด"],
@@ -84,13 +86,16 @@ const TYPES = [
   ["กองทุนหลัก", "อ้างอิงกองทุนหลัก"],
   ["ไม่มี", "ไม่มีดัชนี"],
   ["noaimc", "AIMC ยังไม่มี"],
+  ["new", "กองใหม่เดือนนี้"],
 ];
 const PAGE = 200;
-let D = [], type = "all", shown = PAGE;
+let D = [], type = "all", shown = PAGE, J0 = {};
+// กองใหม่ = เจอครั้งแรกหลังรอบแรก (base) และอยู่ในเดือนเดียวกับข้อมูลล่าสุด
+const isNew = f => f.new && f.new !== J0.base && f.new.slice(0, 7) === String(J0.asof).slice(0, 7);
 const isMaster = f => f.t.includes("กองทุนหลัก");
 const isNone = f => f.t === "กองไม่มีดัชนีชี้วัด" || f.t === "ไม่มีข้อมูลใน SEC";
 const typeOf = f => isMaster(f) ? "กองทุนหลัก" : isNone(f) ? "ไม่มี" : "ดัชนี";
-const byType = (f, t) => t === "all" || (t === "noaimc" ? !f.aimc : typeOf(f) === t);
+const byType = (f, t) => t === "all" || (t === "noaimc" ? !f.aimc : t === "new" ? isNew(f) : typeOf(f) === t);
 
 function opts(sel, label, vals) {
   sel.innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option>${esc(v)}</option>`).join("");
@@ -108,7 +113,7 @@ function pill(f) {
 }
 function row(f) {
   const mi = isMaster(f) ? `<div class="mi">ดัชนีของกองทุนหลัก <b>${f.mi ? esc(f.mi) : "ยังไม่มีข้อมูล"}</b></div>` : "";
-  return `<tr><td><div class="nm">${esc(f.c)}</div><div class="th">${esc(f.th)}</div><div class="en">${esc(f.en)}</div></td>
+  return `<tr><td><div class="nm">${esc(f.c)}${isNew(f) ? ` <span class="pill n">ใหม่ ${thd(f.new)}</span>` : ""}</div><div class="th">${esc(f.th)}</div><div class="en">${esc(f.en)}</div></td>
     <td class="amc">${esc(f.amc)}</td>
     <td class="aimc">${f.aimc ? esc(f.aimc) : '<span class="none">ยังไม่มี</span>'}</td>
     <td>${pill(f)}</td>
@@ -131,16 +136,16 @@ function draw() {
   } else ft.innerHTML = "";
 }
 function download() {
-  const H = ["Fund Code", "Fund Name (TH)", "Fund Name (EN)", "AMC", "AIMC Category", "อ้างอิงแบบ", "อ้างอิงตาม", "ดัชนีของกองทุนหลัก"];
+  const H = ["เจอครั้งแรก", "Fund Code", "Fund Name (TH)", "Fund Name (EN)", "AMC", "AIMC Category", "อ้างอิงแบบ", "อ้างอิงตาม", "ดัชนีของกองทุนหลัก"];
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [H.map(q).join(",")].concat(filtered().map(f => [f.c, f.th, f.en, f.amc, f.aimc, f.t, f.ref, f.mi].map(q).join(",")));
+  const lines = [H.map(q).join(",")].concat(filtered().map(f => [f.new, f.c, f.th, f.en, f.amc, f.aimc, f.t, f.ref, f.mi].map(q).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}));
   a.download = "จัดประเภทกองทุน.csv"; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 fetch("data.json?v=" + Date.now()).then(r => r.json()).then(J => {
-  D = J.funds;
+  D = J.funds; J0 = J;
   const d = new Date(J.asof + "T00:00:00");
   document.getElementById("asof").textContent = `ข้อมูล ณ ${d.getDate()} ${TH_M[d.getMonth()]} ${d.getFullYear() + 543}`;
   opts(document.getElementById("amc"), "ทุก บลจ.", [...new Set(D.map(f => f.amc))].sort());
