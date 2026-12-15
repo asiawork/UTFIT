@@ -143,7 +143,7 @@ body.capturing #rbFig{padding:14px 18px 16px}
 .rb-ddh{display:flex;align-items:center;gap:18px}
 .rb-med{display:inline-flex;align-items:center;gap:8px;color:var(--navy);font-weight:700}
 .rb-med i{display:inline-block;width:26px;border-top:2px dashed var(--navy)}
-.rb-avg{color:#b4532a}.rb-lv{color:#b7790f}.rb-lv i{border-top:2px dashed #e8a317}
+.rb-avg{color:#b4532a}.rb-hl{font-size:1.08em}.rb-hl i{border-top:3px dashed #b4532a!important}.rb-lv{color:#b7790f}.rb-lv i{border-top:2px dashed #e8a317}
 
 .rb-tbl td.rb-now{background:#f6f7f9;color:var(--muted)}.rb-tbl td.rb-now small{font-size:12px;color:var(--muted)}.rb-avg i{border-top:2px dotted #b4532a}
 .rb-big .eq-sub{font-size:16px;margin-top:12px}
@@ -1921,8 +1921,8 @@ function reboundInto(box, R){
   const svg2 = `<svg viewBox="0 0 ${W} ${H2b}" role="img" aria-label="Drawdown" id="rbS2">${bandsAll(H2b, false)}${grid(H2b, y2, tk(ddLo, 0, st2), st2)}
     <path d="${path(dd, y2)}L${x(n-1)},${y2(0)}L${x(0)},${y2(0)}Z" fill="rgba(227,25,27,.16)"/>
     <path d="${path(dd, y2)}" fill="none" stroke="var(--neg)" stroke-width="1.3"/>
-    <line x1="${padL}" x2="${W-padR}" y1="${medY}" y2="${medY}" stroke="var(--navy)" stroke-width="1.6" stroke-dasharray="7 4"/>
-    ${avgY != null ? `<line x1="${padL}" x2="${W-padR}" y1="${avgY}" y2="${avgY}" stroke="${AC}" stroke-width="1.6" stroke-dasharray="2 3"/><rect x="${padL - 62}" y="${avgLy - 11}" width="58" height="22" rx="4" fill="${AC}"/><text x="${padL - 33}" y="${avgLy + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pct(ddAvg)}</text>` : ''}${dots2}<rect x="${padL - 62}" y="${medY - 11}" width="58" height="22" rx="4" fill="var(--navy)"/><text x="${padL - 33}" y="${medY + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pct(med)}</text></svg>`;
+    <line x1="${padL}" x2="${W-padR}" y1="${medY}" y2="${medY}" stroke="var(--navy)" stroke-width="${isL ? 1.1 : 1.6}" stroke-dasharray="7 4" opacity="${isL ? .45 : 1}"/>
+    ${avgY != null ? `<line x1="${padL}" x2="${W-padR}" y1="${avgY}" y2="${avgY}" stroke="${AC}" stroke-width="${isL ? 2.6 : 1.6}" stroke-dasharray="${isL ? '8 4' : '2 3'}"/><rect x="${padL - 62}" y="${avgLy - 11}" width="58" height="22" rx="4" fill="${AC}"/><text x="${padL - 33}" y="${avgLy + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pct(ddAvg)}</text>` : ''}${dots2}<rect x="${padL - 62}" y="${medY - 11}" width="58" height="22" rx="4" fill="var(--navy)" opacity="${isL ? .45 : 1}"/><text x="${padL - 33}" y="${medY + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${pct(med)}</text></svg>`;
 
   // averages of the chosen episodes
   const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
@@ -1953,7 +1953,7 @@ function reboundInto(box, R){
     <div id="rbFig" class="rb-fig rb-big">
     <div class="eq-sub">ผลตอบแทนสะสม${R.title ? ' ' + esc(R.title) : ''}</div>
     <div class="eq-legend">${isM && pOn ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง ${TN}</span>` : ''}${isM || !pOn ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' ' + TN : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง ' + TN : 'จุดต่ำสุด'}</span>${pOn ? `<span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? TN : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>` : ''}${bLines.map(l => `<span><i class="thin" style="border-color:${l.b.c};border-top-width:2.5px"></i>${l.b.name}</span>`).join('')}</div>${svg1}
-    <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span>${isL ? `<span class="rb-med rb-avg"><i></i>${TN}</span>` : use.length ? `<span class="rb-med rb-avg"><i></i>Average ${pct(use.reduce((a, e) => a + e.dd, 0) / use.length)}</span>` : ''}</div>${svg2}
+    <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"${isL ? ' style="opacity:.55"' : ''}><i></i>Median ${pct(med)}</span>${isL ? `<span class="rb-med rb-avg rb-hl"><i></i>${TN}</span>` : use.length ? `<span class="rb-med rb-avg"><i></i>Average ${pct(use.reduce((a, e) => a + e.dd, 0) / use.length)}</span>` : ''}</div>${svg2}
     </div>
     ${tbl}`;
 
