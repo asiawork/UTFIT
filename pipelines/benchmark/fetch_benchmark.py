@@ -59,6 +59,11 @@ ABBR = {}
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "funds", "masterfund", "amc_abbr.csv"), encoding="utf-8-sig") as fp:
     for r in csv.DictReader(fp):
         ABBR[" ".join(r["name_th"].split())] = r["abbr"]
+# ดัชนีของกองทุนหลัก (เฉพาะที่ติด tag ไว้ในหน้า Master Fund ส่วนใหญ่เป็นกอง passive)
+_MF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "funds", "masterfund")
+P2M = {x["proj_id"]: x.get("Master_Fund_Search") for x in json.load(open(os.path.join(_MF, "funds_data.json"), encoding="utf-8"))}
+with open(os.path.join(_MF, "master_tags.csv"), encoding="utf-8-sig") as fp:
+    MIDX = {r["master_fund"]: (r.get("index") or "").strip() for r in csv.DictReader(fp)}
 TRIGGER_RE = re.compile(r"ทริกเกอร์|ทริคเกอร์|ทริกเกอ|trigger", re.I)
 funds = {}
 for x in profiles:
@@ -132,7 +137,7 @@ for pid, f in funds.items():
         last = max(str(b.get("start_date") or "") for b in bs)
         bs = [b for b in bs if str(b.get("start_date") or "") == last]
         bs.sort(key=lambda b: (b.get("group_seq") or 0))
-    parts, kinds, seen, n_master, n_none = [], [], set(), 0, 0
+    parts, kinds, seen, n_master, n_none, master_idx = [], [], set(), 0, 0, []
     for b in bs:
         t = "" if blank(b.get("benchmark")) else norm(b["benchmark"])
         rm = "" if blank(b.get("benchmark_remark")) else norm(b["benchmark_remark"])
@@ -144,6 +149,10 @@ for pid, f in funds.items():
         is_m = bool(MASTER_RE.search(t))
         n_master += is_m
         name = (f"กองทุนหลัก: {f['master_fund']}" if is_m and not blank(f["master_fund"]) else t)
+        if is_m:
+            mi = MIDX.get(P2M.get(pid) or "", "")
+            if mi and mi not in master_idx:
+                master_idx.append(mi)
         m = PCT_RE.search(rm)
         pct = (m.group(1) or m.group(2)) if m else ""
         key = (name, pct)
@@ -169,7 +178,7 @@ for pid, f in funds.items():
     rows.append({
         "fund_code": f["abbr"], "fund_name_th": f["name_th"], "fund_name_en": f["name_en"] or "",
         "amc_abbr": ABBR.get(" ".join(str(f["amc_th"] or "").split()), f["amc"] or ""),
-        "ref_type": ref, "ref": " + ".join(parts),
+        "ref_type": ref, "ref": " + ".join(parts), "master_index": " + ".join(master_idx),
         "proj_abbr_name": f["abbr"], "proj_name_th": f["name_th"], "amc": f["amc"], "status": f["status"],
         "management_style": f["style"], "classes": " ".join(f["classes"]),
         "master_fund": f["master_fund"] or "", "master_country": f["master_country"] or "",
