@@ -271,7 +271,7 @@ const ALL="data:image/webp;base64,UklGRoqqAgBXRUJQVlA4WAoAAAAQAAAAPwYAsAMAQUxQSM
 const rng=g=>g.length>1?`รางวัลที่ ${Math.min(g[0].no,g[g.length-1].no)} - ${Math.max(g[0].no,g[g.length-1].no)}`:'รางวัลที่ '+g[0].no;
 const baht=v=>v?`มูลค่า ${Number(v).toLocaleString('en-US')} บาท`:'';
 const pmeta=g=>[g.length>1?`<span class="cnt">${g.length} รางวัล</span>`:'',g[0].val?`<span class="val">${baht(g[0].val)}</span>`:''].join('');
-const mb=v=>v==null?'':Math.round(v).toLocaleString('en-US');
+const mb=v=>v==null?'':(v/1e6).toLocaleString('en-US',{maximumFractionDigits:2})+'M';
 const disp=x=>x?String(x.id):'';
 const sub=x=>[x.nick,x.name,x.team].filter(Boolean).join('  ');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
