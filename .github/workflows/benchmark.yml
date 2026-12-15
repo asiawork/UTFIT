@@ -34,6 +34,6 @@ jobs:
           git add pipelines/benchmark/out
           if ! git diff --staged --quiet; then
             git commit -q -m "Fund benchmarks $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
-            git pull --rebase origin main
+            git pull --rebase -X theirs origin main
             git push
           fi

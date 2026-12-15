@@ -59,6 +59,8 @@ ABBR = {}
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "funds", "masterfund", "amc_abbr.csv"), encoding="utf-8-sig") as fp:
     for r in csv.DictReader(fp):
         ABBR[" ".join(r["name_th"].split())] = r["abbr"]
+# บลจ. ที่ชื่อไทยใน SEC ไม่ตรงกับ amc_abbr.csv
+ABBR_EN = {"AIA INVESTMENT": "AIA", "BBL ASSET": "BBLAM", "FIRST PLUS": "FPAM", "TISCO ASSET": "TISCOASSET"}
 # ดัชนีของกองทุนหลัก (เฉพาะที่ติด tag ไว้ในหน้า Master Fund ส่วนใหญ่เป็นกอง passive)
 _MF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "funds", "masterfund")
 P2M = {x["proj_id"]: x.get("Master_Fund_Search") for x in json.load(open(os.path.join(_MF, "funds_data.json"), encoding="utf-8"))}
@@ -177,7 +179,8 @@ for pid, f in funds.items():
            "ดัชนีของกองเอง": "ดัชนี"}.get(kind, kind)
     rows.append({
         "fund_code": f["abbr"], "fund_name_th": f["name_th"], "fund_name_en": f["name_en"] or "",
-        "amc_abbr": ABBR.get(" ".join(str(f["amc_th"] or "").split()), f["amc"] or ""),
+        "amc_abbr": ABBR.get(" ".join(str(f["amc_th"] or "").split())) or next(
+            (v for k, v in ABBR_EN.items() if str(f["amc"] or "").upper().startswith(k)), f["amc"] or ""),
         "ref_type": ref, "ref": " + ".join(parts), "master_index": " + ".join(master_idx),
         "proj_abbr_name": f["abbr"], "proj_name_th": f["name_th"], "amc": f["amc"], "status": f["status"],
         "management_style": f["style"], "classes": " ".join(f["classes"]),
