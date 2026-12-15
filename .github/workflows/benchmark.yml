@@ -1,0 +1,39 @@
+name: Fund benchmarks
+
+# ดัชนีชี้วัดของทุกกองที่ active (pipelines/benchmark/fetch_benchmark.py) ผลอยู่ที่ pipelines/benchmark/out/
+on:
+  push:
+    branches: [main]
+    paths: ["pipelines/benchmark/fetch_benchmark.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: benchmark
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Fetch
+        env:
+          SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
+        run: python pipelines/benchmark/fetch_benchmark.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pipelines/benchmark/out
+          if ! git diff --staged --quiet; then
+            git commit -q -m "Fund benchmarks $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+            git pull --rebase origin main
+            git push
+          fi

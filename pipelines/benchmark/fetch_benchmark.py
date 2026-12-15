@@ -1,0 +1,136 @@
+"""ดัชนีชี้วัด (benchmark) ของทุกกองที่ยัง active จาก SEC Open API
+
+กองที่อ้างอิงผลการดำเนินงานของกองทุนหลัก ใส่ชื่อกองทุนหลัก (feederfund_master_fund) ให้ด้วย
+เขียน pipelines/benchmark/out/benchmarks.csv (เปิดใน Excel ได้) และ benchmarks.json
+"""
+import csv, json, os, re, sys, time
+import requests
+
+KEY = os.getenv("SEC_API_KEY") or sys.exit("ไม่พบ SEC_API_KEY")
+H = {"Ocp-Apim-Subscription-Key": KEY}
+BASE = "https://api.sec.or.th/v2/fund"
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
+
+
+def get(url, params, tries=5):
+    for i in range(tries):
+        try:
+            r = requests.get(url, headers=H, params=params, timeout=60)
+        except requests.RequestException as e:
+            print("  error", e); time.sleep(2 * (i + 1)); continue
+        if r.status_code == 429 or r.status_code >= 500:
+            time.sleep(float(r.headers.get("Retry-After") or 2 * (i + 1))); continue
+        return r
+    return r
+
+
+def paged(path, params):
+    items, cur, n = [], None, 0
+    while True:
+        p = dict(params, page_size="100")
+        if cur:
+            p["next_cursor"] = cur
+        r = get(f"{BASE}/{path}", p)
+        if r.status_code == 204:
+            break
+        if r.status_code != 200:
+            print(f"  {path} HTTP {r.status_code}: {r.text[:300]}")
+            return items, r.status_code
+        d = r.json()
+        items += d.get("items", [])
+        cur = d.get("next_cursor"); n += 1
+        if n % 10 == 0:
+            print(f"  {path} {len(items)}")
+        if not cur:
+            break
+    return items, 200
+
+
+def blank(v):
+    return v is None or str(v).strip() in ("", "None", "nan", "-")
+
+
+# 1) กองที่ยัง active
+profiles, _ = paged("general-info/profiles", {})
+print("profiles", len(profiles))
+funds = {}
+for x in profiles:
+    if not blank(x.get("cancel_date")) or str(x.get("fund_status", "")).strip() not in ("Registered", "IPO"):
+        continue
+    pid = x["proj_id"]
+    f = funds.setdefault(pid, {
+        "proj_id": pid, "abbr": x.get("proj_abbr_name"), "name_th": x.get("proj_name_th"),
+        "amc": x.get("comp_name_en"), "status": x.get("fund_status"), "style": x.get("management_style"),
+        "master_fund": None, "master_country": None, "classes": []})
+    if blank(f["master_fund"]) and not blank(x.get("feederfund_master_fund")):
+        f["master_fund"] = str(x["feederfund_master_fund"]).strip()
+        f["master_country"] = x.get("feederfund_country")
+    c = x.get("fund_class_name")
+    if not blank(c) and str(c).lower() != "main" and c not in f["classes"]:
+        f["classes"].append(c)
+print("active projects", len(funds))
+
+# 2) benchmark ล่าสุด ลองดึงทีเดียวทั้งหมดก่อน ถ้าไม่ได้ค่อยดึงทีละกอง
+bench, st = paged("factsheet/benchmarks", {"latest": "true"})
+if st != 200 or not bench:
+    print("ดึงรวมไม่ได้ ดึงทีละกอง")
+    bench = []
+    for i, pid in enumerate(funds):
+        r = get(f"{BASE}/factsheet/benchmarks", {"proj_id": pid, "latest": "true"})
+        if r.status_code == 200:
+            bench += r.json().get("items", []) if isinstance(r.json(), dict) else r.json()
+        if i % 200 == 0:
+            print(f"  {i}/{len(funds)} HTTP {r.status_code}")
+        time.sleep(0.1)
+print("benchmark rows", len(bench))
+for b in bench[:3]:
+    print(json.dumps(b, ensure_ascii=False)[:400])
+
+by = {}
+for b in bench:
+    by.setdefault(b.get("proj_id"), []).append(b)
+
+MASTER_RE = re.compile(r"กองทุนหลัก|master\s*fund|กองทุนต่างประเทศที่(กองทุน)?ลงทุน|กองทุนปลายทาง", re.I)
+INDEX_RE = re.compile(r"ดัชนี|index|MSCI|S&P|FTSE|Bloomberg|SET|อัตราดอกเบี้ย|ผลตอบแทน(เฉลี่ย)?ของ(พันธบัตร|ตั๋ว)|ราคาทองคำ|gold|LBMA|Barclays|JP\s?Morgan|ICE|BofA|Nasdaq|Dow Jones|Russell|CSI|TOPIX|Nikkei|Hang Seng|STOXX|Euro", re.I)
+
+rows = []
+for pid, f in funds.items():
+    bs = by.get(pid, [])
+    # ถ้ามีหลาย prospectus/start_date เอาอันล่าสุด
+    if bs:
+        last = max(str(b.get("start_date") or "") for b in bs)
+        bs = [b for b in bs if str(b.get("start_date") or "") == last]
+        bs.sort(key=lambda b: (b.get("group_seq") or 0))
+    texts = [str(b.get("benchmark")).strip() for b in bs if not blank(b.get("benchmark"))]
+    remarks = list(dict.fromkeys(str(b.get("benchmark_remark")).strip() for b in bs if not blank(b.get("benchmark_remark"))))
+    bm = " | ".join(dict.fromkeys(texts))
+    rm = " | ".join(remarks)
+    ref_master = bool(MASTER_RE.search(bm)) or (not bm and bool(MASTER_RE.search(rm)))
+    has_index = bool(INDEX_RE.search(re.sub(MASTER_RE, "", bm)))
+    if not bm:
+        kind = "ไม่มีข้อมูลใน SEC"
+    elif ref_master and not has_index:
+        kind = "อ้างอิงกองทุนหลัก (ไม่ระบุดัชนี)"
+    elif ref_master:
+        kind = "อ้างอิงกองทุนหลัก (มีชื่อดัชนี)"
+    else:
+        kind = "ดัชนีของกองเอง"
+    use = bm
+    if ref_master and not has_index and not blank(f["master_fund"]):
+        use = f"กองทุนหลัก: {f['master_fund']}"
+    rows.append({
+        "proj_abbr_name": f["abbr"], "proj_name_th": f["name_th"], "amc": f["amc"], "status": f["status"],
+        "management_style": f["style"], "classes": " ".join(f["classes"]),
+        "master_fund": f["master_fund"] or "", "master_country": f["master_country"] or "",
+        "benchmark_type": kind, "benchmark_use": use, "benchmark_sec": bm, "benchmark_remark": rm,
+        "start_date": bs[0].get("start_date") if bs else "", "proj_id": pid})
+
+rows.sort(key=lambda r: (r["amc"] or "", r["proj_abbr_name"] or ""))
+os.makedirs(OUT, exist_ok=True)
+with open(os.path.join(OUT, "benchmarks.csv"), "w", encoding="utf-8-sig", newline="") as fp:
+    w = csv.DictWriter(fp, fieldnames=list(rows[0].keys()))
+    w.writeheader(); w.writerows(rows)
+with open(os.path.join(OUT, "benchmarks.json"), "w", encoding="utf-8") as fp:
+    json.dump(rows, fp, ensure_ascii=False, indent=0)
+from collections import Counter
+print(Counter(r["benchmark_type"] for r in rows))
