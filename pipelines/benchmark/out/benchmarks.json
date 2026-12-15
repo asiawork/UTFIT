@@ -2176,22 +2176,6 @@
 "proj_id": "M0343_2566"
 },
 {
-"proj_abbr_name": "ASP-TRIGGER 6M3",
-"proj_name_th": "กองทุนเปิด แอสเซทพลัส ทริกเกอร์ 6เดือน3",
-"amc": "ASSET PLUS FUND MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "OT",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ดัชนีของกองเอง",
-"benchmark_use": "ดัชนี MSCI AC World Daily Total Return Net USD (100%)",
-"benchmark_sec": "ดัชนี MSCI AC World Daily Total Return Net USD",
-"benchmark_remark": "ดัชนี MSCI All Country World Index USD (Net) ในสัดส่วน 100% โดยปรับด้วยต้นทุนการป้องกันความเสี่ยงอัตราแลกเปลี่ยนเมื่อเทียบกับค่าสกุลเงินบาท ณ วันที่ลงทุน ในอัตราส่วน 90% และปรับด้วยอัตราแลกเปลี่ยนเพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน ในอัตราส่วน 10%",
-"start_date": "2026-10-30",
-"proj_id": "M0007_2564"
-},
-{
 "proj_abbr_name": "ASP-ThaiESG",
 "proj_name_th": "กองทุนเปิด แอสเซทพลัส หุ้นไทยเพื่อความยั่งยืน",
 "amc": "ASSET PLUS FUND MANAGEMENT COMPANY LIMITED",
@@ -6464,22 +6448,6 @@
 "proj_id": "M0327_2566"
 },
 {
-"proj_abbr_name": "DAOL-THAITRIG6M",
-"proj_name_th": "กองทุนเปิด ดาโอ ไทย ทริกเกอร์ 6M",
-"amc": "DAOL INVESTMENT MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "AM",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ดัชนีของกองเอง",
-"benchmark_use": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI) (100.00%)",
-"benchmark_sec": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI)",
-"benchmark_remark": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI) สัดส่วน 100.00%",
-"start_date": "2022-07-31",
-"proj_id": "M0162_2565"
-},
-{
 "proj_abbr_name": "DAOL-TRBOND",
 "proj_name_th": "กองทุนเปิด ดาโอ โทเทิล รีเทิร์น บอนด์",
 "amc": "DAOL INVESTMENT MANAGEMENT COMPANY LIMITED",
@@ -10016,22 +9984,6 @@
 "proj_id": "M0235_2550"
 },
 {
-"proj_abbr_name": "FP TTG6M1",
-"proj_name_th": "กองทุนเปิด เฟิร์ส พลัส ไทย ทริกเกอร์ ฟันด์ 6M1",
-"amc": "FIRST PLUS ASSET MANAGEMENT (THAILAND) COMPANY LIMITED",
-"status": "Registered",
-"management_style": "OT",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ดัชนีของกองเอง",
-"benchmark_use": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI) (100%)",
-"benchmark_sec": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI)",
-"benchmark_remark": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI) สัดส่วน 100%",
-"start_date": "2026-10-22",
-"proj_id": "M0092_2566"
-},
-{
 "proj_abbr_name": "FP ThaiESG",
 "proj_name_th": "กองทุนเปิด เฟิร์ส พลัส ไทยเพื่อความยั่งยืน",
 "amc": "FIRST PLUS ASSET MANAGEMENT (THAILAND) COMPANY LIMITED",
@@ -12430,22 +12382,6 @@
 "benchmark_remark": "วัตถุประสงค์ในการอ้างอิงดัชนีชี้วัด : เพื่อใช้กำหนดองค์ประกอบของพอร์ตโฟลิโอและเปรียบเทียบผลการดำเนินงานของกองทุน",
 "start_date": "2026-10-30",
 "proj_id": "M0161_2563"
-},
-{
-"proj_abbr_name": "K-TFT6",
-"proj_name_th": "กองทุนเปิดเค ไทย เฟล็กซิเบิ้ล ทริกเกอร์ 6",
-"amc": "KASIKORN ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "OT",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ดัชนีของกองเอง",
-"benchmark_use": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI)",
-"benchmark_sec": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI)",
-"benchmark_remark": "วัตถุประสงค์ในการอ้างอิงดัชนีชี้วัด : เพื่อใช้กำหนดองค์ประกอบของพอร์ตโฟลิโอและเปรียบเทียบผลการดำเนินงานของกองทุน",
-"start_date": "2026-10-30",
-"proj_id": "M0383_2566"
 },
 {
 "proj_abbr_name": "K-THAPE26A-UI",
@@ -16030,22 +15966,6 @@
 "benchmark_remark": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI)",
 "start_date": "2026-10-30",
 "proj_id": "M0583_2547"
-},
-{
-"proj_abbr_name": "KT-TRIGB1",
-"proj_name_th": "กองทุนเปิด KTAM Trigger Bond Fund1",
-"amc": "KRUNG THAI ASSET MANAGEMENT PUBLIC COMPANY LIMITED ",
-"status": "Registered",
-"management_style": "AM",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ไม่มีข้อมูลใน SEC",
-"benchmark_use": "",
-"benchmark_sec": "",
-"benchmark_remark": "",
-"start_date": "",
-"proj_id": "M0503_2564"
 },
 {
 "proj_abbr_name": "KT-US",
@@ -22784,22 +22704,6 @@
 "proj_id": "M0016_2565"
 },
 {
-"proj_abbr_name": "LHTRIG7M",
-"proj_name_th": "กองทุนเปิด แอล เอช ทริกเกอร์ 7M ฟันด์",
-"amc": "LAND AND HOUSES FUND MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "AM",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ดัชนีของกองเอง",
-"benchmark_use": "ดัชนีผลตอบแทนรวม SET 100 (SET100 TRI)",
-"benchmark_sec": "ดัชนีผลตอบแทนรวม SET 100 (SET100 TRI)",
-"benchmark_remark": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET Total Return Index) ร้อยละ 100",
-"start_date": "2023-03-20",
-"proj_id": "M0234_2565"
-},
-{
 "proj_abbr_name": "LHTWGHD",
 "proj_name_th": "กองทุนเปิด แอล เอช ไต้หวัน โกรท แอนด์ ไฮ ดิวิเดนด์",
 "amc": "LAND AND HOUSES FUND MANAGEMENT COMPANY LIMITED",
@@ -27120,22 +27024,6 @@
 "proj_id": "M0638_2560"
 },
 {
-"proj_abbr_name": "ONE-TRIG5M1",
-"proj_name_th": "กองทุนเปิด วรรณ ไทย ทริกเกอร์ 5M1",
-"amc": "ONE ASSET MANAGEMENT LIMITED",
-"status": "IPO",
-"management_style": "OT",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ไม่มีข้อมูลใน SEC",
-"benchmark_use": "",
-"benchmark_sec": "",
-"benchmark_remark": "",
-"start_date": "",
-"proj_id": "M0609_2563"
-},
-{
 "proj_abbr_name": "ONE-UB 3",
 "proj_name_th": "กองทุนเปิดสหธนาคารเอกปันผล 3",
 "amc": "ONE ASSET MANAGEMENT LIMITED",
@@ -28368,22 +28256,6 @@
 "proj_id": "M0412_2548"
 },
 {
-"proj_abbr_name": "PRINCIPAL THTG6M1",
-"proj_name_th": "กองทุนเปิดพรินซิเพิล ไทย ทริกเกอร์ 6M1",
-"amc": "PRINCIPAL ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "OT",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ดัชนีของกองเอง",
-"benchmark_use": "ดัชนีผลตอบแทนรวม SET 50 (SET50 TRI)",
-"benchmark_sec": "ดัชนีผลตอบแทนรวม SET 50 (SET50 TRI)",
-"benchmark_remark": "SET TRI Index",
-"start_date": "2026-10-30",
-"proj_id": "M0187_2565"
-},
-{
 "proj_abbr_name": "PRINCIPAL TREASURY",
 "proj_name_th": "กองทุนเปิดพรินซิเพิล เดลี่ ตราสารรัฐระยะสั้น",
 "amc": "PRINCIPAL ASSET MANAGEMENT COMPANY LIMITED",
@@ -28462,22 +28334,6 @@
 "benchmark_remark": "",
 "start_date": "",
 "proj_id": "M0517_2566"
-},
-{
-"proj_abbr_name": "PRINCIPAL VNTG7M1",
-"proj_name_th": "กองทุนเปิดพรินซิเพิล เวียดนาม ทริกเกอร์ 7M1",
-"amc": "PRINCIPAL ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "OT",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ดัชนีของกองเอง",
-"benchmark_use": "ดัชนี VN30 Total Return",
-"benchmark_sec": "ดัชนี VN30 Total Return",
-"benchmark_remark": "VN30TR Index (THB)",
-"start_date": "2026-10-30",
-"proj_id": "M0063_2565"
 },
 {
 "proj_abbr_name": "PRINCIPAL VTOPP",
@@ -29166,22 +29022,6 @@
 "benchmark_remark": "ปรับด้วยต้นทุนการป้องกันความเสี่ยงอัตราแลกเปลี่ยนเพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่ลงทุน (ในอัตราส่วน 80%) และปรับด้วยอัตราแลกเปลี่ยนเพื่อเทียบกับค่าสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน (ในอัตราส่วน 20%)",
 "start_date": "2026-10-31",
 "proj_id": "M0079_2564"
-},
-{
-"proj_abbr_name": "SCBCHTG2",
-"proj_name_th": "กองทุนเปิดไทยพาณิชย์ China Trigger 2",
-"amc": "SCB ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "AM",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ดัชนีของกองเอง",
-"benchmark_use": "JPMorgan EMBI Global, USD Hedged Index + S&P China All-Shares LargeMidCap (USD) NTR",
-"benchmark_sec": "JPMorgan EMBI Global, USD Hedged Index | S&P China All-Shares LargeMidCap (USD) NTR",
-"benchmark_remark": "ปรับด้วยอัตราแลกเปลี่ยนเพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท",
-"start_date": "2026-10-31",
-"proj_id": "M0116_2564"
 },
 {
 "proj_abbr_name": "SCBCIO",
@@ -32816,22 +32656,6 @@
 "proj_id": "M0729_2568"
 },
 {
-"proj_abbr_name": "SCBUSDBTA",
-"proj_name_th": "กองทุนเปิดไทยพาณิชย์ Bond Term Trigger USD A",
-"amc": "SCB ASSET MANAGEMENT COMPANY LIMITED",
-"status": "IPO",
-"management_style": "OT",
-"classes": "",
-"master_fund": "iSHARES iBONDS DEC 2035 TERM TREASURY ETF",
-"master_country": "สหรัฐอเมริกา",
-"benchmark_type": "กองไม่มีดัชนีชี้วัด",
-"benchmark_use": "",
-"benchmark_sec": "ไม่มี",
-"benchmark_remark": "เนื่องจากกองทุนมีการกำหนดมูลคาหน่วยลงทุนเป้าหมายภายในระยะเวลาที่กำหนด ดังนั้น กองทุนจึงกำหนดกลยุทธ์การลงทุนเพื่อให้บรรลุวัตถุประสงค์ดังกล่าว",
-"start_date": "2026-11-30",
-"proj_id": "M1179_2569"
-},
-{
 "proj_abbr_name": "SCBUSDGMCORE",
 "proj_name_th": "กองทุนเปิดไทยพาณิชย์ Global Multi-Asset Core Portfolio USD",
 "amc": "SCB ASSET MANAGEMENT COMPANY LIMITED",
@@ -34800,38 +34624,6 @@
 "proj_id": "M0042_2565"
 },
 {
-"proj_abbr_name": "TCHT5M2",
-"proj_name_th": "กองทุนเปิด ทิสโก้ ไชน่า อิควิตี้ ทริกเกอร์ 5M#2",
-"amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "OT",
-"classes": "",
-"master_fund": "กองทุน Hang Seng China Enterprises Index ETF",
-"master_country": "ฮ่องกง",
-"benchmark_type": "อ้างอิงกองทุนหลัก",
-"benchmark_use": "กองทุนหลัก: กองทุน Hang Seng China Enterprises Index ETF",
-"benchmark_sec": "ผลการดำเนินงานของกองทุนรวมหลัก",
-"benchmark_remark": "ปรับด้วยอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน | ปรับด้วยต้นทุนการป้องกันความเสี่ยงด้านอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน",
-"start_date": "2026-10-31",
-"proj_id": "M0624_2560"
-},
-{
-"proj_abbr_name": "TCHT5M4",
-"proj_name_th": "กองทุนเปิด ทิสโก้ ไชน่า อิควิตี้ ทริกเกอร์ 5M#4",
-"amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "OT",
-"classes": "",
-"master_fund": "กองทุน Hang Seng China Enterprises Index ETF",
-"master_country": "ฮ่องกง",
-"benchmark_type": "อ้างอิงกองทุนหลัก",
-"benchmark_use": "กองทุนหลัก: กองทุน Hang Seng China Enterprises Index ETF",
-"benchmark_sec": "ผลการดำเนินงานของกองทุนรวมหลัก",
-"benchmark_remark": "ปรับด้วยอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน | ปรับด้วยต้นทุนการป้องกันความเสี่ยงด้านอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน",
-"start_date": "2026-10-31",
-"proj_id": "M0514_2562"
-},
-{
 "proj_abbr_name": "TCHTECH",
 "proj_name_th": "กองทุนเปิด ทิสโก้ ไชน่า เทคโนโลยี อิควิตี้",
 "amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
@@ -35056,22 +34848,6 @@
 "proj_id": "M0703_2547"
 },
 {
-"proj_abbr_name": "TEQT5M15",
-"proj_name_th": "กองทุนเปิด ทิสโก้ ไทย อิควิตี้ ทริกเกอร์ 5M#15",
-"amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
-"status": "IPO",
-"management_style": "OT",
-"classes": "",
-"master_fund": "",
-"master_country": "",
-"benchmark_type": "ดัชนีของกองเอง",
-"benchmark_use": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI)",
-"benchmark_sec": "ดัชนีผลตอบแทนรวมตลาดหลักทรัพย์แห่งประเทศไทย (SET TRI)",
-"benchmark_remark": "",
-"start_date": "2026-12-14",
-"proj_id": "M0962_2569"
-},
-{
 "proj_abbr_name": "TEURMF",
 "proj_name_th": "กองทุนเปิด ทิสโก้ ยุโรป อิควิตี้ เพื่อการเลี้ยงชีพ",
 "amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
@@ -35278,22 +35054,6 @@
 "benchmark_remark": "ปรับด้วยอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนให้อยู่ในรูปสกุลเงินบาท",
 "start_date": "2026-10-31",
 "proj_id": "M1149_2568"
-},
-{
-"proj_abbr_name": "TGOLD5M2",
-"proj_name_th": "กองทุนเปิด ทิสโก้ โกลด์ ทริกเกอร์ 5M#2",
-"amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "OT",
-"classes": "",
-"master_fund": "กองทุน SPDR Gold Trust",
-"master_country": "สหรัฐอเมริกา",
-"benchmark_type": "อ้างอิงกองทุนหลัก",
-"benchmark_use": "กองทุนหลัก: กองทุน SPDR Gold Trust",
-"benchmark_sec": "ผลการดำเนินงานของกองทุนรวมหลัก",
-"benchmark_remark": "ปรับด้วยอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน | ปรับด้วยต้นทุนการป้องกันความเสี่ยงด้านอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน",
-"start_date": "2026-10-31",
-"proj_id": "M1072_2568"
 },
 {
 "proj_abbr_name": "TGOLDRMF",
@@ -35534,54 +35294,6 @@
 "benchmark_remark": "",
 "start_date": "2026-10-31",
 "proj_id": "M0203_2560"
-},
-{
-"proj_abbr_name": "TISCOC19",
-"proj_name_th": "กองทุนเปิด ทิสโก้ ไชน่า ทริกเกอร์ 8% #19",
-"amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "PN",
-"classes": "",
-"master_fund": "กองทุน Hang Seng China Enterprises Index ETF",
-"master_country": "ฮ่องกง",
-"benchmark_type": "อ้างอิงกองทุนหลัก",
-"benchmark_use": "กองทุนหลัก: กองทุน Hang Seng China Enterprises Index ETF",
-"benchmark_sec": "ผลการดำเนินงานของกองทุนรวมหลัก",
-"benchmark_remark": "ปรับด้วยอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน | ปรับด้วยต้นทุนการป้องกันความเสี่ยงด้านอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน",
-"start_date": "2026-10-31",
-"proj_id": "M0152_2558"
-},
-{
-"proj_abbr_name": "TISCOC20",
-"proj_name_th": "กองทุนเปิด ทิสโก้ ไชน่า ทริกเกอร์ 8% #20",
-"amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "PN",
-"classes": "",
-"master_fund": "กองทุน Hang Seng China Enterprises Index ETF",
-"master_country": "ฮ่องกง",
-"benchmark_type": "อ้างอิงกองทุนหลัก",
-"benchmark_use": "กองทุนหลัก: กองทุน Hang Seng China Enterprises Index ETF",
-"benchmark_sec": "ผลการดำเนินงานของกองทุนรวมหลัก",
-"benchmark_remark": "ปรับด้วยอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน | ปรับด้วยต้นทุนการป้องกันความเสี่ยงด้านอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน",
-"start_date": "2026-10-31",
-"proj_id": "M0291_2558"
-},
-{
-"proj_abbr_name": "TISCOC21",
-"proj_name_th": "กองทุนเปิด ทิสโก้ ไชน่า ทริกเกอร์ 8% #21",
-"amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "PN",
-"classes": "",
-"master_fund": "กองทุน Hang Seng China Enterprises Index ETF",
-"master_country": "ฮ่องกง",
-"benchmark_type": "อ้างอิงกองทุนหลัก",
-"benchmark_use": "กองทุนหลัก: กองทุน Hang Seng China Enterprises Index ETF",
-"benchmark_sec": "ผลการดำเนินงานของกองทุนรวมหลัก",
-"benchmark_remark": "ปรับด้วยอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน | ปรับด้วยต้นทุนการป้องกันความเสี่ยงด้านอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน",
-"start_date": "2026-10-31",
-"proj_id": "M0324_2558"
 },
 {
 "proj_abbr_name": "TISCOCH",
@@ -36016,22 +35728,6 @@
 "proj_id": "M0690_2556"
 },
 {
-"proj_abbr_name": "TJPT5M3",
-"proj_name_th": "กองทุนเปิด ทิสโก้ เจแปน อิควิตี้ ทริกเกอร์ 5M#3",
-"amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "OT",
-"classes": "",
-"master_fund": "กองทุน NEXT FUNDS Nikkei 225 Exchange Traded Fund",
-"master_country": "ญี่ปุ่น",
-"benchmark_type": "อ้างอิงกองทุนหลัก",
-"benchmark_use": "กองทุนหลัก: กองทุน NEXT FUNDS Nikkei 225 Exchange Traded Fund",
-"benchmark_sec": "ผลการดำเนินงานของกองทุนรวมหลัก",
-"benchmark_remark": "ปรับด้วยต้นทุนการป้องกันความเสี่ยงด้านอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน",
-"start_date": "2026-10-31",
-"proj_id": "M0122_2569"
-},
-{
 "proj_abbr_name": "TJREIT",
 "proj_name_th": "กองทุนเปิด ทิสโก้ เจแปน รีท",
 "amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
@@ -36110,22 +35806,6 @@
 "benchmark_remark": "ปรับด้วยอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน | ปรับด้วยต้นทุนการป้องกันความเสี่ยงด้านอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน",
 "start_date": "2026-10-31",
 "proj_id": "M0439_2566"
-},
-{
-"proj_abbr_name": "TNDQT5M6",
-"proj_name_th": "กองทุนเปิด ทิสโก้ ยูเอส แนสแดค ทริกเกอร์ 5M#6",
-"amc": "TISCO ASSET MANAGEMENT COMPANY LIMITED",
-"status": "Registered",
-"management_style": "OT",
-"classes": "",
-"master_fund": "กองทุน Invesco QQQ Trust, Series 1",
-"master_country": "สหรัฐอเมริกา",
-"benchmark_type": "อ้างอิงกองทุนหลัก",
-"benchmark_use": "กองทุนหลัก: กองทุน Invesco QQQ Trust, Series 1",
-"benchmark_sec": "ผลการดำเนินงานของกองทุนรวมหลัก",
-"benchmark_remark": "ปรับด้วยต้นทุนการป้องกันความเสี่ยงด้านอัตราแลกเปลี่ยน เพื่อคำนวณผลตอบแทนเป็นสกุลเงินบาท ณ วันที่คำนวณผลตอบแทน",
-"start_date": "2026-11-05",
-"proj_id": "M0129_2569"
 },
 {
 "proj_abbr_name": "TNEWENGY",
