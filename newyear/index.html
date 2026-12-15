@@ -299,8 +299,8 @@ const baht=v=>v?`มูลค่า ${Number(v).toLocaleString('en-US')} บา�
 const pmeta=g=>[g.length>1?`<span class="cnt">${g.length} รางวัล</span>`:'',g[0].val?`<span class="val">${baht(g[0].val)}</span>`:''].join('');
 const mb=v=>v==null?'':Math.abs(v)<5e4?'-':(v/1e6).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'M';
 const DCOL=['#2f56ff','#e5485d','#18b886','#e69500','#8b5cf6','#0ea5c6','#b45309','#65a30d','#ec4899','#64748b','#f43f5e','#a3a3a3'];
-const dshort=d=>{const t=String(d||'').replace(/\s*Department\s*/i,' ').replace(/\s+/g,' ').trim();if(!t)return'ไม่ระบุ';if(/^NIB (Other|Branch)$/i.test(t))return'NIB Branch';if(/^(Center Sales|CSD)$/i.test(t))return'CSD';if(/^Digital( Business)?$/i.test(t))return'Digital';return t};
-const DEPTS=['NIB 1','NIB 2','NIB 3','NIB 4','NIB 5','NIB 6','NIB Branch','CSD','Digital'];
+const dshort=d=>{const t=String(d||'').replace(/\s*Department\s*/i,' ').replace(/\s+/g,' ').trim();if(!t)return'ไม่ระบุ';{const m=t.match(/^(?:NIB\s*)?(?:Dept\.?\s*)?([1-6])$/i);if(m)return'Dept '+m[1]}if(/^NIB (Other|Branch)$/i.test(t))return'NIB Branch';if(/^(Center Sales|CSD)$/i.test(t))return'CSD';if(/^Digital( Business)?$/i.test(t))return'Digital';return t};
+const DEPTS=['Dept 1','Dept 2','Dept 3','Dept 4','Dept 5','Dept 6','NIB Branch','CSD','Digital'];
 function deptColors(){const m=new Map(DEPTS.map((d,i)=>[d,DCOL[i]]));let k=DEPTS.length;for(const p of S.people){const d=dshort(p.dept);if(!m.has(d))m.set(d,DCOL[k++%DCOL.length])}return m}
 function legend(){const dc=deptColors(),c=new Map();for(const p of pool())c.set(dshort(p.dept),(c.get(dshort(p.dept))||0)+p.t);$('legend').innerHTML=[...dc].filter(([d])=>c.get(d)).map(([d,col])=>`<span style="--lc:${col}"><i></i>${esc(dshort(d))} <b>${c.get(d)}</b></span>`).join('')}
 function renderEntries(){const dc=deptColors(),by=new Map([...dc.keys()].map(d=>[d,[]]));for(const p of S.people)by.get(dshort(p.dept)).push(p);const tot=S.people.reduce((s,x)=>s+x.t,0);
