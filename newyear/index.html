@@ -195,6 +195,9 @@ nav{border-color:#d6a640}
 #reveal{background:radial-gradient(circle at 50% 45%,rgba(60,45,10,.75),rgba(5,11,34,.9) 70%)}
 .rv .rn{color:#0f1a3c}
 .hm{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:12px}.hm>div{display:flex;align-items:center;gap:10px;border:1.5px solid #d6a640;border-radius:14px;padding:6px 16px 6px 6px;color:#fff;font:500 clamp(14px,1.4vw,17px) var(--body);background:rgba(214,166,64,.12)}.hm em{font:700 13px var(--head);font-style:normal;background:linear-gradient(#f8de8e,#d6a640);color:#0f1a3c;border-radius:9px;padding:5px 9px}.hm b{color:#f6dc8c;font-weight:700}.hm strong{color:#fff;font-size:1.25em}
+#ptab td:nth-child(4){white-space:normal;min-width:90px}
+.cols{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -228,10 +231,10 @@ nav{border-color:#d6a640}
 <div class="panel">
 <h2>รายชื่อผู้มีสิทธิ์</h2>
 <div class="imp"><b>ดึงจากไฟล์ Tableau (IC view: AUM vs Target)</b>
-<div class="note">ใช้ Sheet 1 ที่แยกตามโมเดล (คอลัมน์ Color) ตามช่วง Ref. Date ที่ export (15 ถึง 25 ธ.ค.) รวม Net(deposit-withdrawal) ของแต่ละคนแยก 2 กลุ่ม (ในตารางเป็นล้านบาท) กลุ่ม TCT MAA DAA และ AAA ทุก 10 ล้านบาทได้ 5 สิทธิ์ กลุ่ม SP TDP CAA และ DP ทุก 10 ล้านบาทได้ 1 สิทธิ์ ยอดรวมของกลุ่มที่ติดลบหรือไม่ถึง 10 ล้านไม่ได้สิทธิ์จากกลุ่มนั้น ชื่อเล่นและชื่อจริงพิมพ์ในตารางนี้ได้เลย หรือเพิ่มคอลัมน์ ชื่อเล่น และ ชื่อจริง ใน Sheet 1 ก็ได้ ข้อมูลบันทึกในเครื่องทันที อัปโหลดไฟล์ใหม่ชื่อที่พิมพ์ไว้ยังอยู่</div>
+<div class="note">ใช้ Sheet 1 ที่แยกตามโมเดล (คอลัมน์ Color) ตามช่วง Ref. Date ที่ export (15 ถึง 25 ธ.ค.) รวม Net(deposit-withdrawal) ของแต่ละคนแยก 2 กลุ่ม กลุ่ม TCT MAA DAA และ AAA ทุก 10 ล้านบาทได้ 5 สิทธิ์ กลุ่ม SP TDP CAA และ DP ทุก 10 ล้านบาทได้ 1 สิทธิ์ ยอดรวมของกลุ่มที่ติดลบหรือไม่ถึง 10 ล้านไม่ได้สิทธิ์จากกลุ่มนั้น ชื่อเล่นและชื่อจริงพิมพ์ในตารางนี้ได้เลย หรือเพิ่มคอลัมน์ ชื่อเล่น และ ชื่อจริง ใน Sheet 1 ก็ได้ ข้อมูลบันทึกในเครื่องทันที อัปโหลดไฟล์ใหม่ชื่อที่พิมพ์ไว้ยังอยู่</div>
 <div class="row"><label class="gold" style="display:flex;align-items:center;border-radius:12px;padding:0 18px;min-height:44px;cursor:pointer;font-weight:600">อัปโหลดไฟล์ .xlsx<input type="file" id="xl" accept=".xlsx,.xls,.csv" hidden></label><span class="note" id="xlsum"></span></div></div>
 <div class="row"><span id="sum" class="note"></span></div>
-<div class="scroll"><table><thead><tr><th>รหัส</th><th>ชื่อเล่น</th><th>ชื่อจริง</th><th>ทีม</th><th style="text-align:right" title="ล้านบาท">กลุ่ม 1</th><th style="text-align:right" title="ล้านบาท">กลุ่ม 2</th><th style="text-align:right">สิทธิ์</th></tr></thead><tbody id="ptab"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>รหัส</th><th>ชื่อเล่น</th><th>ชื่อจริง</th><th>ทีม</th><th style="text-align:right">โมเดล x1</th><th style="text-align:right">โมเดล x5</th><th style="text-align:right">สิทธิ์</th></tr></thead><tbody id="ptab"></tbody></table></div>
 </div>
 <div class="panel">
 <h2>ของรางวัล</h2>
@@ -267,7 +270,7 @@ const ALL="data:image/webp;base64,UklGRoqqAgBXRUJQVlA4WAoAAAAQAAAAPwYAsAMAQUxQSM
 const rng=g=>g.length>1?`รางวัลที่ ${Math.min(g[0].no,g[g.length-1].no)} - ${Math.max(g[0].no,g[g.length-1].no)}`:'รางวัลที่ '+g[0].no;
 const baht=v=>v?`มูลค่า ${Number(v).toLocaleString('en-US')} บาท`:'';
 const pmeta=g=>[g.length>1?`<span class="cnt">${g.length} รางวัล</span>`:'',g[0].val?`<span class="val">${baht(g[0].val)}</span>`:''].join('');
-const mb=v=>v==null?'':(v/1e6).toLocaleString('en-US',{maximumFractionDigits:1});
+const mb=v=>v==null?'':Math.round(v).toLocaleString('en-US');
 const disp=x=>x?String(x.id):'';
 const sub=x=>[x.nick,x.name,x.team].filter(Boolean).join('  ');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -287,7 +290,7 @@ else{$('cImg').src='';$('cNo').textContent='';$('cName').textContent='จับ�
 if(!busy){fill();$('tray').innerHTML=''}
 const wm=new Map(S.wins.map(w=>[w.no,w]));
 $('wgrid').innerHTML=[...S.prizes].sort((a,b)=>a.no-b.no).map(pr=>{const w=wm.get(pr.no);return`<div class="wcard${w?'':' empty'}"><div class="ph">${pr.img?`<img src="${pr.img}" alt="">`:''}<span class="tag">รางวัลที่ ${pr.no}</span></div><div class="bd"><div class="pn">${esc(pr.name)}</div>${pr.val?`<div class="pv">${baht(pr.val)}</div>`:''}<div class="wn">${w?esc(disp(w)):'รอจับรางวัล'}</div><div class="wi">${w?esc(sub(w)):'&nbsp;'}</div></div></div>`}).join('');
-$('ptab').innerHTML=S.people.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td><input class="ed" type="text" data-id="${esc(x.id)}" data-f="nick" value="${esc(x.nick||'')}" aria-label="ชื่อเล่น ${esc(x.id)}"></td><td><input class="ed" type="text" data-id="${esc(x.id)}" data-f="name" value="${esc(x.name||'')}" aria-label="ชื่อจริง ${esc(x.id)}"></td><td>${esc(x.team||'')}</td><td class="n">${mb(x.n5)}</td><td class="n">${mb(x.n1)}</td><td class="n">${x.t}</td></tr>`).join('');
+$('ptab').innerHTML=S.people.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td><input class="ed" type="text" data-id="${esc(x.id)}" data-f="nick" value="${esc(x.nick||'')}" aria-label="ชื่อเล่น ${esc(x.id)}"></td><td><input class="ed" type="text" data-id="${esc(x.id)}" data-f="name" value="${esc(x.name||'')}" aria-label="ชื่อจริง ${esc(x.id)}"></td><td>${esc(x.team||'')}</td><td class="n">${mb(x.n1)}</td><td class="n">${mb(x.n5)}</td><td class="n">${x.t}</td></tr>`).join('');
 $('sum').textContent=`${S.people.length} คน รวม ${S.people.reduce((s,x)=>s+x.t,0)} สิทธิ์`;$('xlsum').textContent=S.src&&S.src.sample?'ตอนนี้เป็นข้อมูลตัวอย่าง':S.src?`${S.src.file} ข้อมูลถึง ${S.src.date} ได้ ${S.people.length} คน รวม ${S.people.reduce((s,x)=>s+x.t,0)} สิทธิ์`:'';$('srcline').textContent=S.src&&S.src.sample?'ข้อมูลตัวอย่าง':'';
 $('order').value=S.order;
 if(!$('plist').children.length)renderPL();
@@ -312,7 +315,7 @@ async function dl(filename,data){if(!DL){const a=document.createElement('a');a.h
 $('saveX').onclick=async()=>{try{await loadXLSX()}catch(e){toast('โหลดตัวสร้าง Excel ไม่ได้');return}const m=new Map(S.prizes.map(p=>[p.no,p.name]));const pm=new Map(S.people.map(p=>[p.id,p]));
 const rows=[...S.wins].sort((a,b)=>a.no-b.no).map(w=>({'รางวัลที่':w.no,'ของรางวัล':m.get(w.no),'เลขพนักงาน':w.id,'ชื่อเล่น':w.nick||'','ชื่อจริง':w.name||'','ทีม':w.team||'','สิทธิ์':pm.get(w.id)?.t??'','เวลาที่จับ':w.at?new Date(w.at).toLocaleString('th-TH'):''}));
 const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{'รางวัลที่':'','ของรางวัล':'ยังไม่มีผล'}]);ws['!cols']=[{wch:9},{wch:34},{wch:12},{wch:12},{wch:26},{wch:20},{wch:8},{wch:20}];XLSX.utils.book_append_sheet(wb,ws,'ผู้ได้รางวัล');
-const ws2=XLSX.utils.json_to_sheet(S.people.map(p=>({'ชื่อเล่น':p.nick||'','ชื่อจริง':p.name||'','เลขพนักงาน':p.id,'ทีม':p.team||'','ยอดกลุ่ม 1 (TCT MAA DAA AAA)':p.n5??'','ยอดกลุ่ม 2 (SP TDP CAA DP)':p.n1??'','สิทธิ์':p.t})));XLSX.utils.book_append_sheet(wb,ws2,'ผู้มีสิทธิ์');
+const ws2=XLSX.utils.json_to_sheet(S.people.map(p=>({'ชื่อเล่น':p.nick||'','ชื่อจริง':p.name||'','เลขพนักงาน':p.id,'ทีม':p.team||'','โมเดล x1 (SP TDP CAA DP)':p.n1??'','โมเดล x5 (TCT MAA DAA AAA)':p.n5??'','สิทธิ์':p.t})));XLSX.utils.book_append_sheet(wb,ws2,'ผู้มีสิทธิ์');
 await dl(`ผลจับฉลากปีใหม่-${stamp()}.xlsx`,XLSX.write(wb,{type:'array',bookType:'xlsx'}))};
 $('saveJ').onclick=()=>dl(`จับฉลาก-สำรอง-${stamp()}.json`,JSON.stringify(S));
 $('loadJ').onchange=async e=>{fill.sig=null;const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.prizes||!d.people)throw 0;if(!await ask(`โหลดข้อมูลสำรอง (${d.people.length} คน, จับแล้ว ${d.wins.length} รางวัล) แทนข้อมูลปัจจุบัน?`))return;S=d;S.dir=S.dir||[];save();$('plist').innerHTML='';render();toast('โหลดข้อมูลแล้ว')}catch(err){toast('ไฟล์นี้ไม่ใช่ข้อมูลสำรองของหน้านี้')}};
