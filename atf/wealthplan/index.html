@@ -143,7 +143,8 @@ body.capturing #rbFig{padding:14px 18px 16px}
 .rb-ddh{display:flex;align-items:center;gap:18px}
 .rb-med{display:inline-flex;align-items:center;gap:8px;color:var(--navy);font-weight:700}
 .rb-med i{display:inline-block;width:26px;border-top:2px dashed var(--navy)}
-.rb-avg{color:#b4532a}
+.rb-avg{color:#b4532a}.rb-lv{color:#b7790f}.rb-lv i{border-top:2px dashed #e8a317}
+
 .rb-tbl td.rb-now{background:#f6f7f9;color:var(--muted)}.rb-tbl td.rb-now small{font-size:12px;color:var(--muted)}.rb-avg i{border-top:2px dotted #b4532a}
 .rb-big .eq-sub{font-size:16px;margin-top:12px}
 .rb-big .eq-legend{font-size:14px;gap:6px 14px}
@@ -1762,14 +1763,19 @@ function rbBenchLoad(b){
 function reboundInto(box, R){
   const pf = R.pf, n = pf.dates.length, med = R.med, r = R;
   if (med == null){ box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3></div><div class="hint">ช่วงนี้ไม่มี cycle ให้คำนวณ Median Drawdown</div>`; return; }
-  const ev = reboundEvents(pf, med), key = e => pf.dates[e.t];
+  // tabs: Median, Max Drawdown, or Average: the average drawdown of every round deeper than the Median (asia);
+  // that tab keeps the rounds that reached the Average and counts from the first day they got there
+  const base = EQ.rbBase || 'med', isL = base === 'avg';
+  const avgAll = (() => { const a = reboundEvents(pf, med); return a.length ? a.reduce((t, e) => t + e.dd, 0) / a.length : null; })();
+  const thr = isL && avgAll != null ? avgAll : med, TN = isL ? 'Average ' + pct(thr) : 'Median';
+  const ev = reboundEvents(pf, thr), key = e => pf.dates[e.t];
   const off = (EQ.rbOff = EQ.rbOff || {})[R.okey] = (EQ.rbOff[R.okey] || new Set());   // troughs left out, per plan / model
   const inc = e => !off.has(key(e)), use = ev.filter(inc);
   // tab: returns counted from the first day the round reached the Median, or from its trough (max drawdown)
-  const isM = (EQ.rbBase || 'med') === 'med', F = isM ? 'afterM' : 'after', A = e => isM ? e.m : e.t, lev = e => isM ? e.ddM : e.dd;
+  const isM = base !== 'max', F = isM ? 'afterM' : 'after', A = e => isM ? e.m : e.t, lev = e => isM ? e.ddM : e.dd;
   ev.forEach(e => { const s0 = A(e); e.now = !e[F][0] && s0 < n - 1 ? {j: n - 1, r: pf.nav[n - 1] / pf.nav[s0] - 1, days: WP.daysBetween(pf.dates[s0], pf.dates[n - 1])} : null;
     if (e.now){ let mo = 0; while (WP.edate(pf.dates[s0], mo + 1) <= pf.dates[n - 1]) mo++; e.now.lab = mo ? mo + 'M' : e.now.days + 'D'; } });   // round too young for 3M: return so far
-  const fromTxt = isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุด';
+  const fromTxt = isM ? 'วันแรกที่ลงถึง ' + TN : 'จุดต่ำสุด';
   let pk = -Infinity; const dd = pf.nav.map(x => { if (x > pk) pk = x; return x / pk - 1; });
   const cum = pf.nav.map(x => x / pf.nav[0] - 1);
   // comparison lines: start on the plan's curve at the first date the fund has a NAV, so both read from that day
@@ -1795,7 +1801,7 @@ function reboundInto(box, R){
   const H1 = (bxUse.length ? 470 : 330) + RT + RB;   // the extra room is exactly what the rows were short of, so the plot keeps its size
   const yTop = hi + (hi - lo) * 0.12, yBot = lo - (hi - lo) * 0.07;
   const y1 = v => padT + RT + (H1 - padT - padB - RT - RB) * (yTop - v) / (yTop - yBot);
-  const ddMin = Math.min(...dd, med), st2 = niceStep(-ddMin || 0.001, 4), ddLo = Math.floor(ddMin / st2) * st2 || -st2;
+  const ddMin = Math.min(...dd, med, thr), st2 = niceStep(-ddMin || 0.001, 4), ddLo = Math.floor(ddMin / st2) * st2 || -st2;
   const y2 = v => padT + (H2 - padT - padB - 8) * (0 - v) / (0 - ddLo);
   const dp = s => s * 100 < 1 ? (s * 100 < 0.1 ? 2 : 1) : 0;
   const tk = (a, b, s) => { const o = []; for (let v = a; v <= b + 1e-12; v += s) o.push(+v.toFixed(10)); return o; };
@@ -1881,7 +1887,7 @@ function reboundInto(box, R){
       <rect x="${X}" y="${Y}" width="${BW}" height="${bh}" rx="6" fill="#fff" stroke="#c9ced8" stroke-width="1.2"/>
       <text x="${X + 10}" y="${Y + 18}" font-size="14" font-weight="700" fill="var(--navy,#0f1a3c)">${isM ? thDate(pf.dates[e.m]) : thDate(key(e)).replace(/^\d+ /, '')}${isM ? `<tspan dx="8" font-size="13" fill="#6a7488">(${pct(e.ddM)})</tspan>` : ''}</text>
       ${isM ? `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="${MC}" stroke-width="1.8"/>` : `<path d="M${X + 14},${Y + 30.5}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="#fff" stroke="var(--neg)" stroke-width="1.8"/>`}
-      <text x="${X + 24}" y="${Y + 39.5}" font-size="12.5" fill="#6a7488">${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุด'}</text>${isM ? '' : `<text x="${c2}" y="${Y + 39.5}" font-size="12.5" font-weight="700" text-anchor="end" fill="#3d4659">${pct(e.dd)}</text>`}
+      <text x="${X + 24}" y="${Y + 39.5}" font-size="12.5" fill="#6a7488">${isM ? 'วันแรกที่ลงถึง ' + (isL ? 'Average' : 'Median') : 'จุดต่ำสุด'}</text>${isM ? '' : `<text x="${c2}" y="${Y + 39.5}" font-size="12.5" font-weight="700" text-anchor="end" fill="#3d4659">${pct(e.dd)}</text>`}
       <line x1="${X + 8}" x2="${X + BW - 8}" y1="${Y + 48}" y2="${Y + 48}" stroke="#eceef2"/>
       ${e.now ? `<text y="${Y + 65}" font-size="15" font-weight="700"><tspan x="${X + 10}" fill="#6a7488">ล่าสุด (${e.now.lab})</tspan><tspan x="${c2}" text-anchor="end">${v(e.now)}</tspan></text>`
         : RB_H.map((h, k) => `<text y="${Y + 65 + k * 16}" font-size="15" font-weight="700"><tspan x="${X + 10}" fill="#6a7488">${hLab(h)}</tspan><tspan x="${c2}" text-anchor="end">${v(e[F][k])}</tspan></text>`).join('')}${tip(e, ev.indexOf(e))}</g>`; }).join('');
@@ -1903,7 +1909,7 @@ function reboundInto(box, R){
     return `<g class="rb-dot" data-rb="${key(o.e)}">${far ? `<line x1="${px}" y1="${py}" x2="${nx}" y2="${ny}" stroke="#aeb6c3" stroke-width="1"/>` : ''}
       <text x="${b.cx}" y="${b.yy}" text-anchor="middle" font-size="18" font-weight="700" stroke="#fff" stroke-width="5" paint-order="stroke">${o.txt ? `<tspan fill="#6a7488">${o.txt}</tspan><tspan fill="${o.c}" dx="4">${o.val}</tspan>` : `<tspan fill="${o.c}">${o.val}</tspan>`}</text>${tip(o.e, ev.indexOf(o.e))}</g>`; }).join('');
   const top1 = Math.min(0, ...P1.map(b => b.y0 - 2)), bot1 = Math.max(H1, ...P1.map(b => b.y1 + padB));
-  const medY = y2(med), ddAvg = use.length ? use.reduce((a, e) => a + e.dd, 0) / use.length : null, avgY = ddAvg == null ? null : y2(ddAvg), AC = '#b4532a';
+  const medY = y2(med), ddAvg = isL ? thr : use.length ? use.reduce((a, e) => a + e.dd, 0) / use.length : null, avgY = ddAvg == null ? null : y2(ddAvg), AC = '#b4532a';
   const avgLy = avgY == null ? null : Math.abs(avgY - medY) < 24 ? (avgY >= medY ? medY + 24 : medY - 24) : avgY;   // keep the two value tags apart
   // light bands for every chosen episode: peak -> trough (red), trough -> 6M (green)
   const bandsAll = (H, green = true) => use.map(e => { const a = green ? A(e) : e.t, e6 = e[F][1] ? e[F][1].j : n - 1;
@@ -1924,30 +1930,30 @@ function reboundInto(box, R){
   const posTxt = q => { const c = col(q); return c.length ? `บวก ${c.filter(v => v > 0).length} จาก ${c.length} รอบ` : 'ข้อมูลยังไม่ครบ'; };
   const recs = use.filter(e => e.k != null).map(e => WP.daysBetween(key(e), pf.dates[e.k]));
   const kpi = `<div class="rb-kpi">
-      <div><span>รอบที่เลือก</span><b>${use.length} <small style="display:inline;font-size:14px">จาก ${ev.length} รอบ</small></b><small>ลงลึกกว่า Median ${pct(med)}</small></div>
+      <div><span>รอบที่เลือก</span><b>${use.length} <small style="display:inline;font-size:14px">จาก ${ev.length} รอบ</small></b><small>ลงลึกกว่า ${isL ? TN : 'Median ' + pct(med)}</small></div>
       <div><span>Drawdown เฉลี่ย</span><b class="neg">${pct(avg(use.map(e => e.dd)))}</b><small>ลึกสุด ${use.length ? pct(Math.min(...use.map(e => e.dd))) : '—'}</small></div>
       ${RB_H.map((h, q) => { const a = avg(col(q)); return `<div><span>${hLab(h)} เฉลี่ย</span><b class="${cls(a)}">${pct(a)}</b><small>${posTxt(q)}</small></div>`; }).join('')}
       <div><span>กลับถึงจุดสูงสุดเดิม เฉลี่ย</span><b>${recs.length ? recShort(avg(recs)) : '—'}</b><small>${recs.length ? `ฟื้นแล้ว ${recs.length} รอบ` : 'ยังไม่มีรอบที่ฟื้น'}</small></div>
     </div>`;
   const cell = a => a ? `<td class="${cls(a.r)}">${pct(a.r)}</td>` : `<td style="color:var(--muted)">—</td>`;
   const pos = (q, f) => { const c = col(q, f); return c.length ? Math.round(c.filter(v => v > 0).length / c.length * 100) + '%' : '—'; };
-  const tbl = ev.length ? `<div class="eq-sub rb-tools" style="margin-top:16px"><span>ทุกช่วงที่ลงลึกกว่า Median (${ev.length} ช่วง)</span>
+  const tbl = ev.length ? `<div class="eq-sub rb-tools" style="margin-top:16px"><span>ทุกช่วงที่ลงลึกกว่า ${TN} (${ev.length} ช่วง)</span>
       <span class="dl-all"><button type="button" data-rball="1">เลือกทั้งหมด</button><button type="button" data-rball="0">ไม่เลือกเลย</button></span></div>
-    <div class="hp-tbl rb-tbl"><table><thead><tr><th></th><th>#</th><th>จุดสูงสุดก่อนลง</th><th>จุดต่ำสุด</th><th>Drawdown</th><th>ลงถึง Median</th>${RB_H.map(h => `<th>${hLab(h)}</th>`).join('')}<th>กลับถึงจุดสูงสุดเดิม</th></tr></thead><tbody>
+    <div class="hp-tbl rb-tbl"><table><thead><tr><th></th><th>#</th><th>จุดสูงสุดก่อนลง</th><th>จุดต่ำสุด</th><th>Drawdown</th><th>ลงถึง ${TN}</th>${RB_H.map(h => `<th>${hLab(h)}</th>`).join('')}<th>กลับถึงจุดสูงสุดเดิม</th></tr></thead><tbody>
     ${ev.map((e, q) => `<tr class="${inc(e) ? '' : 'off'}" data-rb="${key(e)}"><td><input type="checkbox" ${inc(e) ? 'checked' : ''} aria-label="รวมช่วงที่ ${q + 1}"></td><td>${q + 1}</td><td>${thDate(pf.dates[e.pk])}</td><td>${thDate(key(e))}</td>
       <td class="neg">${pct(e.dd)}</td><td>${thDate(pf.dates[e.m])}</td>${e.now ? `<td class="rb-now" title="ผลตอบแทนถึงวันล่าสุด ผ่านมา ${e.now.days} วัน ยังไม่ครบ 3M"><span class="${cls(e.now.r)}">${pct(e.now.r)}*</span><br><small>(ล่าสุด ${e.now.lab})</small></td>${e[F].slice(1).map(cell).join('')}` : e[F].map(cell).join('')}<td>${e.k != null ? recShort(WP.daysBetween(key(e), pf.dates[e.k])) : 'ยังไม่กลับ'}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="4">เฉลี่ยรอบที่เลือก</td><td class="neg">${pct(avg(use.map(e => e.dd)))}</td><td></td>${RB_H.map((h, q) => { const a = avg(col(q)); return `<td class="${cls(a)}">${pct(a)}</td>`; }).join('')}<td>${recs.length ? recShort(avg(recs)) : '—'}</td></tr>
       <tr><td colspan="6">โอกาสเป็นบวก</td>${RB_H.map((h, q) => `<td>${pos(q)}</td>`).join('')}<td></td></tr></tfoot></table></div>${ev.some(e => e.now) ? `<div class="hint" style="margin-top:6px">* รอบที่ยังไม่ครบ 3M แสดงผลตอบแทนถึงวันล่าสุด ไม่นำไปคิดค่าเฉลี่ยและโอกาสเป็นบวก</div>` : ''}` : '';
 
   box.innerHTML = `<div class="eq-head"><h3>ผลตอบแทนหลังจุดต่ำสุดของ Drawdown</h3><div class="eq-ctl"><span>${thDate(r.start)} – ${thDate(r.end)}</span></div></div>
-    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.filter(b => b.id !== R.ix).map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}</div></div>
-    <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า Median Drawdown (<b>${pct(med)}</b>) แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง Median' : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
-    ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า Median ในช่วงเวลานี้</div>`}
+    <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM && !isL}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="avg" aria-selected="${isL}"><i class="dia" style="border-color:${MC}"></i>นับจาก Average</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.filter(b => b.id !== R.ix).map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}</div></div>
+    <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า ${isL ? `Average Drawdown (<b>${pct(thr)}</b> ค่าเฉลี่ยของทุกรอบที่ลงลึกกว่า Median ${pct(med)})` : `Median Drawdown (<b>${pct(med)}</b>)`} แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง ' + TN : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
+    ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า ${TN} ในช่วงเวลานี้</div>`}
     <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
     <div id="rbFig" class="rb-fig rb-big">
     <div class="eq-sub">ผลตอบแทนสะสม${R.title ? ' ' + esc(R.title) : ''}</div>
-    <div class="eq-legend">${isM && pOn ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง Median</span>` : ''}${isM || !pOn ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' Median' : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง Median' : 'จุดต่ำสุด'}</span>${pOn ? `<span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? 'Median' : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>` : ''}${bLines.map(l => `<span><i class="thin" style="border-color:${l.b.c};border-top-width:2.5px"></i>${l.b.name}</span>`).join('')}</div>${svg1}
-    <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span>${use.length ? `<span class="rb-med rb-avg"><i></i>Average ${pct(use.reduce((a, e) => a + e.dd, 0) / use.length)}</span>` : ''}</div>${svg2}
+    <div class="eq-legend">${isM && pOn ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง ${TN}</span>` : ''}${isM || !pOn ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' ' + TN : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง ' + TN : 'จุดต่ำสุด'}</span>${pOn ? `<span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? TN : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>` : ''}${bLines.map(l => `<span><i class="thin" style="border-color:${l.b.c};border-top-width:2.5px"></i>${l.b.name}</span>`).join('')}</div>${svg1}
+    <div class="eq-sub rb-ddh"><span>Drawdown</span><span class="rb-med"><i></i>Median ${pct(med)}</span>${isL ? `<span class="rb-med rb-avg"><i></i>${TN}</span>` : use.length ? `<span class="rb-med rb-avg"><i></i>Average ${pct(use.reduce((a, e) => a + e.dd, 0) / use.length)}</span>` : ''}</div>${svg2}
     </div>
     ${tbl}`;
 
