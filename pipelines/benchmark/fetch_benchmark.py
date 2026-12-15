@@ -103,7 +103,7 @@ for i, pid in enumerate(miss):
 print("ยังไม่มี", sum(1 for pid in funds if pid not in by))
 
 MASTER_RE = re.compile(r"กองทุน\s*(รวม)?\s*(หลัก|ต่างประเทศที่(กองทุน)?ลงทุน|ปลายทาง)|master\s*fund|underlying\s*fund|target\s*fund", re.I)
-NONE_RE = re.compile(r"^\s*(ไม่มี|n/?a|none)(\s|$|เนื่องจาก)", re.I)
+NONE_RE = re.compile(r"^\s*(ไม่มี|n/?a\b|none\b)", re.I)
 PCT_RE = re.compile(r"สัดส่วน\s*(?:ร้อยละ)?\s*([\d.]+)\s*%?|(?:weight|weighting)\s*([\d.]+)\s*%", re.I)
 
 
