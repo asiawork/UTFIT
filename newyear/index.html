@@ -220,6 +220,7 @@ body[data-v=draw] .pcard h2{font-size:clamp(32px,3.4vw,46px)}
 body[data-v=draw] .pcard .no{font-size:clamp(26px,2.6vw,34px)}
 body[data-v=draw] #spin{font-size:26px;min-height:76px;box-shadow:0 0 0 4px rgba(214,166,64,.3),0 10px 30px rgba(0,0,0,.35);border:2px solid #fff3cf}
 .big2{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:14px;text-decoration:none;font-weight:700;font-size:18px;margin-top:6px}
+.legend{gap:8px 10px;margin:12px 0 4px}.legend span{background:var(--lc);color:#fff;font:600 16px var(--head);padding:5px 12px 5px 8px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3);text-shadow:0 1px 2px rgba(0,0,0,.35)}.legend i{width:16px;height:16px;border:3px solid #fff;background:var(--lc)}.legend b{color:#fff;background:rgba(0,0,0,.22);border-radius:999px;padding:0 8px;margin-left:2px;font-weight:800}
 </style>
 </head>
 <body>
@@ -301,7 +302,7 @@ const DCOL=['#2f56ff','#e5485d','#18b886','#e69500','#8b5cf6','#0ea5c6','#ec4899
 const dshort=d=>String(d||'ไม่ระบุ').replace(/\s*Department\s*/i,' ').replace(/\s+/g,' ').trim();
 const DEPTS=['NIB Department 1','NIB Department 2','NIB Department 3','NIB Department 4','NIB Department 5','NIB Department 6','Digital Business Department','Center Sales Department','NIB Other','Other'];
 function deptColors(){const m=new Map(DEPTS.map((d,i)=>[d,DCOL[i]]));let k=DEPTS.length;for(const p of S.people){const d=p.dept||'';if(!m.has(d))m.set(d,DCOL[k++%DCOL.length])}return m}
-function legend(){const dc=deptColors(),c=new Map();for(const p of pool())c.set(p.dept||'',(c.get(p.dept||'')||0)+p.t);$('legend').innerHTML=[...dc].filter(([d])=>c.get(d)).map(([d,col])=>`<span><i style="border-color:${col}"></i>${esc(dshort(d))} <b>${c.get(d)}</b></span>`).join('')}
+function legend(){const dc=deptColors(),c=new Map();for(const p of pool())c.set(p.dept||'',(c.get(p.dept||'')||0)+p.t);$('legend').innerHTML=[...dc].filter(([d])=>c.get(d)).map(([d,col])=>`<span style="--lc:${col}"><i></i>${esc(dshort(d))} <b>${c.get(d)}</b></span>`).join('')}
 function renderEntries(){const dc=deptColors(),by=new Map([...dc.keys()].map(d=>[d,[]]));for(const p of S.people)by.get(p.dept||'').push(p);const tot=S.people.reduce((s,x)=>s+x.t,0);
 $('eSum').innerHTML=`<span>ผู้มีสิทธิ์ <b>${S.people.length}</b> คน</span><span>รวม <b>${tot.toLocaleString()}</b> สิทธิ์</span>${S.src&&S.src.sample?'<span>ข้อมูลตัวอย่าง</span>':S.src&&S.src.date?`<span>ข้อมูลถึง ${esc(S.src.date)}</span>`:''}`;
 $('egrid').innerHTML=[...by].filter(([d,l])=>l.length||DEPTS.includes(d)).sort((a,b)=>b[1].reduce((s,x)=>s+x.t,0)-a[1].reduce((s,x)=>s+x.t,0)).map(([d,l])=>{const e=l.reduce((s,x)=>s+x.t,0),pc=tot?e/tot*100:0;l.sort((a,b)=>b.t-a.t);return`<div class="ecard${l.length?'':' none'}" style="--c:${dc.get(d)}"><div class="eh"><i></i><b>${esc(dshort(d))}</b><span>${l.length} คน <strong>${e}</strong> สิทธิ์</span></div><div class="ebar"><div style="width:${pc.toFixed(1)}%"></div></div><div class="epc">โอกาส ${pc.toFixed(1)}% ของสิทธิ์ทั้งหมด</div>${l.length?`<ol>${l.map(p=>`<li><b>${esc(p.id)}</b><span>${esc([p.nick,p.name].filter(Boolean).join(' '))}</span><em>${p.t}</em></li>`).join('')}</ol>`:'<div class="enone">ยังไม่มีผู้มีสิทธิ์</div>'}</div>`}).join('')}
@@ -368,10 +369,10 @@ function group(){const n=nextPrize();if(!n)return[];const done=new Set(S.wins.ma
 const cv=$('mc'),cx=cv.getContext('2d');let MW=0,MH=0,B=[],ang=0,om=.008,landed=[];
 function msize(){const r=cv.getBoundingClientRect(),q=devicePixelRatio||1;MW=r.width;MH=r.height;cv.width=MW*q;cv.height=MH*q;cx.setTransform(q,0,0,q,0,0)}
 const mro=new ResizeObserver(msize);mro.observe(cv);
-const MAXB=150;let rr=.1;
+const MAXB=120;let rr=.1;
 function fill(){const p=pool(),tot=p.reduce((s,x)=>s+x.t,0),k=Math.min(1,MAXB/Math.max(1,tot));const list=[];for(const x of p){const n=Math.max(1,Math.round(x.t*k));for(let i=0;i<n;i++)list.push(x)}
 const sig=list.map(x=>x.id).join();if(fill.sig===sig)return;fill.sig=sig;$('msg').textContent='';landed=[];
-const n=list.length;rr=Math.min(.16,Math.max(.06,.62/Math.sqrt(Math.max(n,1))));
+const n=list.length;rr=Math.min(.17,Math.max(.075,.72/Math.sqrt(Math.max(n,1))));
 const dc=deptColors();B=list.map((x,i)=>({p:x,c:dc.get(x.dept||'')||'#c8962e',x:(Math.random()-.5)*.8,y:.1+Math.random()*.7,vx:0,vy:0,out:null}))}
 fill.sig=null;
 function geo(){const R=Math.min(MW*.33,MH*.39);return{R,cx0:MW/2,cy:MH*.42,ty:MH*.9,big:Math.min(MH*.075,MW*.06)}}
@@ -403,15 +404,15 @@ const taken=new Set(),ex=new Map();for(let i=0;i<n;i++){const w=pickFrom(pool(ex
 const lbl=n>1?`รางวัลที่ ${g.prizes[0].no} - ${g.prizes[n-1].no}`:`รางวัลที่ ${g.prizes[0].no}`;
 $('msg').textContent=`ลุ้น${lbl}`;
 const ramp=async(to,ms)=>{const a=om,t0=performance.now();while(performance.now()-t0<ms){om=a+(to-a)*(performance.now()-t0)/ms;await wait(16)}om=to};
-if(RM){om=.01}else{shk=0;await ramp(.12,slow?900:500);shk=slow?5:3;await wait(slow?1800:900);shk=0;await ramp(.02,slow?1200:450);
+if(RM){om=.01}else{shk=0;await ramp(.12,slow?900:700);shk=slow?5:3;await wait(slow?1800:1300);shk=0;await ramp(.02,slow?1200:700);
 if(slow){const d=B.filter(x=>!x.out&&!taken.has(x.p.id));for(const x of d.sort(()=>Math.random()-.5).slice(0,2)){$('msg').textContent='เกือบแล้ว...';x.out={ph:'t',t:0};await wait(950)}}om=.01}
 $('msg').textContent=`ลุ้น${lbl}`;
-const balls=[];for(let i=0;i<n;i++){const w=g.res[i];if(!w)continue;let b=B.find(x=>!x.out&&x.p.id===w.id);if(!b){b=B.find(x=>!x.out);b.p=w}b.out={ph:0,slot:i,n,slow,f:0};b.vx=b.vy=0;balls.push(b);await wait(RM?0:slow?900:200)}
+const balls=[];for(let i=0;i<n;i++){const w=g.res[i];if(!w)continue;let b=B.find(x=>!x.out&&x.p.id===w.id);if(!b){b=B.find(x=>!x.out);b.p=w}b.out={ph:0,slot:i,n,slow,f:0};b.vx=b.vy=0;balls.push(b);await wait(RM?0:slow?900:350)}
 await new Promise(r=>{(function f(){if(balls.every(b=>b.out.ph>=2))r();else requestAnimationFrame(f)})()});
 
-$('msg').textContent=n===1&&g.res[0]?`ลุ้น... ${dshort(g.res[0].dept)}`:'ลุ้น...';await wait(RM?0:slow?1300:450);
-for(const b of balls){const dur=RM?1:slow?900:420,t0=performance.now();await new Promise(r=>{(function f(){const k=Math.min(1,(performance.now()-t0)/dur);b.out.f=k;if(k<1)requestAnimationFrame(f);else r()})()});await wait(RM?0:slow?500:120)}
-tray();$('msg').textContent=n>1?lbl:`${lbl}  รหัส ${g.res[0].id}${sub(g.res[0])?'  '+sub(g.res[0]):''}`;if(!RM)confetti();await wait(RM?0:slow?2000:1000)}
+$('msg').textContent=n===1&&g.res[0]?`ลุ้น... ${dshort(g.res[0].dept)}`:'ลุ้น...';await wait(RM?0:slow?1300:800);
+for(const b of balls){const dur=RM?1:slow?900:600,t0=performance.now();await new Promise(r=>{(function f(){const k=Math.min(1,(performance.now()-t0)/dur);b.out.f=k;if(k<1)requestAnimationFrame(f);else r()})()});await wait(RM?0:slow?500:200)}
+tray();$('msg').textContent=n>1?lbl:`${lbl}  รหัส ${g.res[0].id}${sub(g.res[0])?'  '+sub(g.res[0]):''}`;if(!RM)confetti();await wait(RM?0:slow?2000:1400)}
 function tray(){$('tray').innerHTML=G?G.prizes.map((p,i)=>{const w=G.res[i];return w?`<div class="rw"><span class="k">รางวัลที่ ${p.no}</span><div><div class="nm" style="font-size:24px">${esc(disp(w))}</div><div class="tm">${esc(sub(w))}</div></div></div>`:''}).join(''):''}
 async function spin(){
 if(busy)return;const g=group();if(!g.length||!pool().length)return;busy=true;render();
