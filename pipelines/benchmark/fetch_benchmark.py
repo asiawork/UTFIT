@@ -103,7 +103,7 @@ for i, pid in enumerate(miss):
 print("ยังไม่มี", sum(1 for pid in funds if pid not in by))
 
 MASTER_RE = re.compile(r"กองทุน\s*(รวม)?\s*(หลัก|ต่างประเทศที่(กองทุน)?ลงทุน|ปลายทาง)|master\s*fund|underlying\s*fund|target\s*fund", re.I)
-NONE_RE = re.compile(r"^\s*(ไม่มี|n/?a|none)\b", re.I)
+NONE_RE = re.compile(r"^\s*(ไม่มี|n/?a|none)(\s|$|เนื่องจาก)", re.I)
 PCT_RE = re.compile(r"สัดส่วน\s*(?:ร้อยละ)?\s*([\d.]+)\s*%?|(?:weight|weighting)\s*([\d.]+)\s*%", re.I)
 
 
@@ -118,7 +118,7 @@ for pid, f in funds.items():
         last = max(str(b.get("start_date") or "") for b in bs)
         bs = [b for b in bs if str(b.get("start_date") or "") == last]
         bs.sort(key=lambda b: (b.get("group_seq") or 0))
-    parts, seen, n_master, n_none = [], set(), 0, 0
+    parts, kinds, seen, n_master, n_none = [], [], set(), 0, 0
     for b in bs:
         t = "" if blank(b.get("benchmark")) else norm(b["benchmark"])
         rm = "" if blank(b.get("benchmark_remark")) else norm(b["benchmark_remark"])
@@ -137,7 +137,8 @@ for pid, f in funds.items():
             continue
         seen.add(key)
         parts.append(f"{name} ({pct}%)" if pct else name)
-    if parts and n_master and n_master == len([p for p in parts]):
+        kinds.append(is_m)
+    if parts and all(kinds):
         kind = "อ้างอิงกองทุนหลัก"
     elif n_master:
         kind = "ผสม มีกองทุนหลัก"
