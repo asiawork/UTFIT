@@ -215,7 +215,7 @@ nav{border-color:#d6a640}
 .mach::before{content:"";position:absolute;left:50%;top:42%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(246,220,140,.12) 0 6deg,rgba(246,220,140,0) 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent 72%);mask:radial-gradient(closest-side,#000 20%,transparent 72%);pointer-events:none}
 .mach::after{content:"";position:absolute;left:10%;right:10%;bottom:2%;height:22%;background:radial-gradient(closest-side,rgba(246,220,140,.35),rgba(246,220,140,0));pointer-events:none}
 #mc{position:relative;z-index:1}
-body[data-v=draw] .msg{font-size:clamp(24px,3vw,36px);text-shadow:0 2px 12px rgba(0,0,0,.5)}
+body[data-v=draw] .msg{font-size:clamp(24px,3vw,36px);text-shadow:0 2px 12px rgba(0,0,0,.5)}.msg small{display:block;font-size:.62em;font-weight:600;color:#fff;opacity:.85;margin-top:2px}
 body[data-v=draw] .pcard h2{font-size:clamp(32px,3.4vw,46px)}
 body[data-v=draw] .pcard .no{font-size:clamp(26px,2.6vw,34px)}
 body[data-v=draw] #spin{font-size:26px;min-height:76px;box-shadow:0 0 0 4px rgba(214,166,64,.3),0 10px 30px rgba(0,0,0,.35);border:2px solid #fff3cf}
@@ -413,7 +413,7 @@ await new Promise(r=>{(function f(){if(balls.every(b=>b.out.ph>=3))r();else requ
 
 $('msg').textContent=n===1&&g.res[0]?`ลุ้น... ${dshort(g.res[0].dept)}`:'ลุ้น...';await wait(RM?0:slow?1300:800);
 for(const b of balls){const dur=RM?1:slow?900:600,t0=performance.now();await new Promise(r=>{(function f(){const k=Math.min(1,(performance.now()-t0)/dur);b.out.f=k;if(k<1)requestAnimationFrame(f);else r()})()});await wait(RM?0:slow?500:200)}
-tray();$('msg').textContent=n>1?lbl:`${lbl}  รหัส ${g.res[0].id}${sub(g.res[0])?'  '+sub(g.res[0]):''}`;if(!RM)confetti();await wait(RM?0:slow?2000:1400)}
+tray();{const w=g.res[0],nm=[w.nick,w.name].filter(Boolean).join(' ');$('msg').innerHTML=n>1?esc(lbl):`${esc(lbl)}  รหัส ${esc(w.id)}${nm?'  '+esc(nm):''}${w.team?`<small>${esc(w.team)}</small>`:''}`}if(!RM)confetti();await wait(RM?0:slow?2000:1400)}
 function tray(){$('tray').innerHTML=G?G.prizes.map((p,i)=>{const w=G.res[i];return w?`<div class="rw"><span class="k">รางวัลที่ ${p.no}</span><div><div class="nm" style="font-size:24px">${esc(disp(w))}</div><div class="tm">${esc(sub(w))}</div></div></div>`:''}).join(''):''}
 async function spin(){
 if(busy)return;const g=group();if(!g.length||!pool().length)return;busy=true;render();
