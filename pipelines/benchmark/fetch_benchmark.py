@@ -253,9 +253,13 @@ try:
     BASE = OLD.get("base") or OLD.get("asof") or TODAY
 except (OSError, ValueError, KeyError):
     SEEN, BASE = {}, TODAY
-with open(WEB, "w", encoding="utf-8") as fp:
-    json.dump({"asof": TODAY, "base": BASE, "funds": [{
+FUNDS = [{
         "new": SEEN.get(r["fund_code"]) if r["fund_code"] in SEEN else (TODAY if SEEN else BASE),
         "c": r["fund_code"], "th": r["fund_name_th"] or "", "en": r["fund_name_en"], "amc": r["amc_abbr"],
         "aimc": r["aimc"], "t": r["ref_type"], "ref": r["ref"].replace("กองทุนหลัก: ", ""),
-        "mi": r["master_index"], "mf": r["master_fund"]} for r in rows]}, fp, ensure_ascii=False, separators=(",", ":"))
+        "mi": r["master_index"], "mf": r["master_fund"]} for r in rows]
+# กลุ่มย่อย (ธีม หรือแบ่งตามดัชนี) จาก subgroup_rules.csv
+import subgroup
+subgroup.tag(FUNDS)
+with open(WEB, "w", encoding="utf-8") as fp:
+    json.dump({"asof": TODAY, "base": BASE, "funds": FUNDS}, fp, ensure_ascii=False, separators=(",", ":"))

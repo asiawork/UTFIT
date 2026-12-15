@@ -29,6 +29,32 @@
   .dl{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:12px;padding:10px 16px;background:var(--p);color:#fff;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
   .dl:hover{background:var(--p-dk)}
 
+
+  .ov-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+  .tabs{margin-top:22px}
+  .tabs button{font-size:15px;padding:8px 20px}
+  [hidden]{display:none!important}
+  .ov-h h2{font-size:22px;letter-spacing:-.01em}
+  .seg{display:inline-flex;background:var(--p-50);border-radius:12px;padding:3px}
+  .seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink-2);padding:7px 14px;border-radius:9px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(15,26,60,.12)}
+  .ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px;margin-top:12px;align-items:start}
+  .oc{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px 10px}
+  .oc h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:15px;line-height:1.3;margin-bottom:8px;cursor:pointer}
+  .oc h3 span{font-family:var(--head);font-size:15px;color:var(--mute);font-weight:500;flex:none}
+  .oc h3:hover{color:var(--p)}
+  .sr{display:grid;grid-template-columns:1fr 34px;gap:2px 8px;align-items:center;padding:4px 6px;margin:0 -6px;border-radius:8px;cursor:pointer;font-size:13.5px}
+  .sr:hover,.sr.on{background:var(--p-50)}
+  .sr .n{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .sr .bar{grid-column:1/-1;height:4px;border-radius:4px;background:#edf0f6;overflow:hidden}
+  .sr .bar i{display:block;height:100%;background:#9fb0cf;border-radius:4px}
+  .sr.th .bar i{background:#d9b45a}
+  .sr .g{color:var(--mute)}
+  .oc.rest .sr{grid-template-columns:1fr 34px}
+  td .sg{margin-top:6px}
+  td .sg .pill{font-size:12px;padding:1px 9px}
+  .pill.t{background:#fbf1d6;color:#7a5a12}
+
   .sec{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px 22px 8px}
   .cnt{font-size:14px;color:var(--mute);padding:2px 2px 8px}
   .tw{overflow:auto;max-height:calc(100vh - 160px)}
@@ -62,20 +88,28 @@
 <main class="wrap">
   <header class="ct-h"><h1>จัดประเภทกองทุน</h1><span class="asof" id="asof"></span></header>
   <div class="kpi" id="kpi"></div>
-  <div class="filters">
-    <input id="q" type="search" autocomplete="off" placeholder="ค้นหา ชื่อกอง ดัชนี หรือกองทุนหลัก">
+  <div class="seg tabs" id="tabs"><button data-v="ov" aria-pressed="true">ภาพรวมกลุ่มย่อย</button><button data-v="tb" aria-pressed="false">รายกอง</button></div>
+  <div id="vov">
+  <div class="ov-h"><h2>แยกตาม</h2><div class="seg" id="ovm"><button data-m="aimc" aria-pressed="true">ตามหมวด AIMC</button><button data-m="theme" aria-pressed="false">ตามธีม</button></div></div>
+  <div class="ov" id="ov"></div>
+  </div>
+  <div id="vtb" hidden>
+  <div class="filters" id="flt">
+    <input id="q" type="search" autocomplete="off" placeholder="ค้นหา ชื่อกอง ดัชนี กองทุนหลัก หรือกลุ่มย่อย">
     <select id="amc"></select>
     <select id="aimc"></select>
+    <select id="sg"></select>
     <button class="dl" id="dl"><span data-i="file"></span>ดาวน์โหลด CSV</button>
   </div>
   <section class="sec">
     <div class="cnt" id="cnt"></div>
     <div class="tw"><table>
-      <thead><tr><th>Fund Code</th><th>AMC</th><th>AIMC Category</th><th>อ้างอิงตาม</th></tr></thead>
+      <thead><tr><th>Fund Code</th><th>AMC</th><th>AIMC และกลุ่มย่อย</th><th>อ้างอิงตาม</th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
     <div id="foot"></div>
   </section>
+  </div>
   <footer class="foot">ดัชนีชี้วัดจาก SEC Open API ไม่รวมกอง Trigger และ Term Fund หมวด AIMC ไตรมาส 3/2569</footer>
 </main>
 <script>
@@ -105,9 +139,9 @@ function opts(sel, label, vals) {
 }
 function filtered() {
   const q = document.getElementById("q").value.trim().toLowerCase();
-  const a = document.getElementById("amc").value, c = document.getElementById("aimc").value;
-  return D.filter(f => byType(f, type) && (!a || f.amc === a) && (!c || f.aimc === c) &&
-    (!q || [f.c, f.th, f.en, f.ref, f.mi, f.mf].some(s => s && s.toLowerCase().includes(q))));
+  const a = document.getElementById("amc").value, c = document.getElementById("aimc").value, g = document.getElementById("sg").value;
+  return D.filter(f => byType(f, type) && (!a || f.amc === a) && (!c || f.aimc === c) && (!g || f.sg === g) &&
+    (!q || [f.c, f.th, f.en, f.ref, f.mi, f.mf, f.sg].some(s => s && s.toLowerCase().includes(q))));
 }
 function pill(f) {
   if (isMaster(f)) return `<span class="pill m">${esc(f.t)}</span>`;
@@ -139,13 +173,13 @@ function row(f) {
   const mi = "";
   return `<tr><td><div class="nm">${esc(f.c)}${isNew(f) ? ` <span class="pill n">ใหม่ ${thd(f.new)}</span>` : ""}</div><div class="th">${esc(f.th)}</div><div class="en">${esc(f.en)}</div></td>
     <td class="amc">${esc(f.amc)}</td>
-    <td class="aimc">${f.aimc ? esc(f.aimc) : '<span class="none">ยังไม่มี</span>'}</td>
+    <td class="aimc">${f.aimc ? esc(f.aimc) : '<span class="none">ยังไม่มี</span>'}${f.sg && f.sg !== "ทั่วไป" ? `<div class="sg"><span class="pill${f.sk === "ธีม" ? " t" : ""}">${esc(f.sg)}</span></div>` : ""}</td>
     <td class="ref">${ref}${mi}</td></tr>`;
 }
 function kpi() {
   document.getElementById("kpi").innerHTML = TYPES.map(([k, t]) =>
     `<button data-k="${k}" aria-pressed="${k === type}"><b>${D.filter(f => byType(f, k)).length.toLocaleString()}</b><span>${t}</span></button>`).join("");
-  document.querySelectorAll("#kpi button").forEach(b => b.onclick = () => { type = b.dataset.k; shown = PAGE; kpi(); draw(); });
+  document.querySelectorAll("#kpi button").forEach(b => b.onclick = () => { type = b.dataset.k; shown = PAGE; kpi(); draw(); view("tb"); });
 }
 function draw() {
   const L = filtered();
@@ -158,10 +192,69 @@ function draw() {
     ft.querySelector("button").onclick = () => { shown += 500; draw(); };
   } else ft.innerHTML = "";
 }
+
+// ภาพรวม: การ์ดต่อหมวด AIMC (หรือกลุ่มธีม) แต่ละแถวคือกลุ่มย่อย กดแล้วกรองตาราง
+let ovMode = "aimc";
+const NOAIMC = "(AIMC ยังไม่มี)";
+function sgOpts() {
+  const c = document.getElementById("aimc").value, sel = document.getElementById("sg"), cur = sel.value;
+  const L = [...new Set(D.filter(f => !c || f.aimc === c).map(f => f.sg).filter(Boolean))].sort((a, b) => (a === "ทั่วไป") - (b === "ทั่วไป") || a.localeCompare(b));
+  opts(sel, "ทุกกลุ่มย่อย", L);
+  sel.value = L.includes(cur) ? cur : "";
+}
+function pick(aimc, sg) {
+  document.getElementById("aimc").value = aimc || "";
+  sgOpts();
+  document.getElementById("sg").value = sg || "";
+  type = "all"; shown = PAGE; kpi(); draw(); overview(); view("tb");
+}
+function card(title, total, rows, onHead, cls = "") {
+  const mx = Math.max(...rows.map(r => r.n));
+  return `<div class="oc ${cls}"><h3 ${onHead}>${esc(title)}<span>${total.toLocaleString()}</span></h3>` +
+    rows.map(r => `<div class="sr${r.th ? " th" : ""}${r.on ? " on" : ""}" ${r.click}><span${r.g ? ' class="g"' : ""}>${esc(r.name)}</span><span class="n">${r.n}</span><div class="bar"><i style="width:${(r.n / mx * 100).toFixed(1)}%"></i></div></div>`).join("") + "</div>";
+}
+function overview() {
+  const ca = document.getElementById("aimc").value, cg = document.getElementById("sg").value;
+  const q = s => esc(JSON.stringify(s));
+  let html = "";
+  if (ovMode === "aimc") {
+    const A = {};
+    D.forEach(f => { const a = f.aimc || NOAIMC; (A[a] ||= {}); A[a][f.sg] = (A[a][f.sg] || 0) + 1; });
+    const tot = a => Object.values(A[a]).reduce((x, y) => x + y, 0);
+    const keys = Object.keys(A).sort((a, b) => tot(b) - tot(a));
+    const split = keys.filter(a => Object.keys(A[a]).length > 1), rest = keys.filter(a => Object.keys(A[a]).length <= 1);
+    html = split.map(a => {
+      const av = a === NOAIMC ? "" : a;
+      const rows = Object.entries(A[a]).sort((x, y) => (["ทั่วไป", "ไม่มีดัชนี"].includes(x[0])) - (["ทั่วไป", "ไม่มีดัชนี"].includes(y[0])) || y[1] - x[1]).map(([g, n]) => ({
+        name: g, n, g: g === "ทั่วไป" || g === "ไม่มีดัชนี", th: D.some(f => f.sg === g && f.sk === "ธีม"), on: ca === av && cg === g,
+        click: `onclick='pick(${q(av)},${q(g)})'`}));
+      return card(a, tot(a), rows, `onclick='pick(${q(av)},"")'`);
+    }).join("") + card("หมวดที่ยังไม่แบ่งย่อย", rest.reduce((x, a) => x + tot(a), 0),
+      rest.map(a => ({name: a, n: tot(a), on: ca === a && !cg, click: `onclick='pick(${q(a === NOAIMC ? "" : a)},"")'`})), "", "rest");
+  } else {
+    const G = {};
+    D.filter(f => f.sk === "ธีม").forEach(f => { (G[f.tg] ||= {}); G[f.tg][f.sg] = (G[f.tg][f.sg] || 0) + 1; });
+    html = Object.keys(G).map(t => {
+      const rows = Object.entries(G[t]).sort((x, y) => y[1] - x[1]).map(([g, n]) => ({name: g, n, th: true, on: !ca && cg === g, click: `onclick='pick("",${q(g)})'`}));
+      return card(t, rows.reduce((x, r) => x + r.n, 0), rows, "");
+    }).join("");
+  }
+  document.getElementById("ov").innerHTML = html;
+}
+function view(v) {
+  document.getElementById("vov").hidden = v !== "ov"; document.getElementById("vtb").hidden = v !== "tb";
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === v));
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => view(b.dataset.v));
+document.querySelectorAll("#ovm button").forEach(b => b.onclick = () => {
+  ovMode = b.dataset.m;
+  document.querySelectorAll("#ovm button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  overview();
+});
 function download() {
-  const H = ["เจอครั้งแรก", "Fund Code", "Fund Name (TH)", "Fund Name (EN)", "AMC", "AIMC Category", "ดัชนี", "อ้างอิงตาม (SEC)"];
+  const H = ["เจอครั้งแรก", "Fund Code", "Fund Name (TH)", "Fund Name (EN)", "AMC", "AIMC Category", "กลุ่มย่อย", "จับจาก", "กลุ่มธีม", "ดัชนี", "อ้างอิงตาม (SEC)"];
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [H.map(q).join(",")].concat(filtered().map(f => [f.new, f.c, f.th, f.en, f.amc, f.aimc, idxText(f), refText(f)].map(q).join(",")));
+  const lines = [H.map(q).join(",")].concat(filtered().map(f => [f.new, f.c, f.th, f.en, f.amc, f.aimc, f.sg, f.sk, f.tg, idxText(f), refText(f)].map(q).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}));
   a.download = "จัดประเภทกองทุน.csv"; a.click();
@@ -175,7 +268,10 @@ fetch("data.json?v=" + Date.now()).then(r => r.json()).then(J => {
   opts(document.getElementById("aimc"), "ทุกหมวด AIMC", [...new Set(D.map(f => f.aimc).filter(Boolean))].sort());
   let t;
   document.getElementById("q").oninput = () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; draw(); }, 150); };
-  document.getElementById("amc").onchange = document.getElementById("aimc").onchange = () => { shown = PAGE; draw(); };
+  document.getElementById("amc").onchange = () => { shown = PAGE; draw(); };
+  document.getElementById("aimc").onchange = () => { sgOpts(); shown = PAGE; draw(); overview(); };
+  document.getElementById("sg").onchange = () => { shown = PAGE; draw(); overview(); };
+  sgOpts(); overview();
   document.getElementById("dl").onclick = download;
   kpi(); draw();
 });

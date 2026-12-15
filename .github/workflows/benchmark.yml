@@ -8,7 +8,7 @@ on:
     - cron: "17 0 5 * *"
   push:
     branches: [main]
-    paths: ["pipelines/benchmark/fetch_benchmark.py", "pipelines/benchmark/aimc_category.csv", "pipelines/benchmark/master_index.csv"]
+    paths: ["pipelines/benchmark/fetch_benchmark.py", "pipelines/benchmark/aimc_category.csv", "pipelines/benchmark/master_index.csv", "pipelines/benchmark/subgroup_rules.csv", "pipelines/benchmark/subgroup.py"]
   workflow_dispatch:
 
 permissions:
