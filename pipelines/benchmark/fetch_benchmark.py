@@ -70,6 +70,7 @@ with open(os.path.join(_MF, "master_tags.csv"), encoding="utf-8-sig") as fp:
 MKEY = lambda s: re.sub(r"[^0-9a-zก-๙]", "", re.sub(r"^\s*กองทุน(รวม)?\s*", "", s or "").lower())
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "master_index.csv"), encoding="utf-8-sig") as fp:
     MBENCH = {MKEY(r["master_fund"]): (r.get("index") or "").strip() for r in csv.DictReader(fp)}
+PVD_RE = re.compile(r"PVD|ส[ำํ]?า?รองเลี้ยงชีพ|provident", re.I)
 TRIGGER_RE = re.compile(r"ทริกเกอร์|ทริคเกอร์|ทริกเกอ|trigger", re.I)
 funds = {}
 for x in profiles:
@@ -80,6 +81,10 @@ for x in profiles:
         continue
     # ไม่เอากอง trigger (asia 2026-12-15)
     if TRIGGER_RE.search(f"{x.get('proj_name_th') or ''} {x.get('proj_name_en') or ''}"):
+        continue
+    # ไม่เอากองของ AIA และกองสำหรับกองทุนสำรองเลี้ยงชีพ (PVD) (asia 2026-12-15)
+    if str(x.get("comp_name_en") or "").upper().startswith("AIA INVESTMENT") or PVD_RE.search(
+            f"{x.get('proj_abbr_name') or ''} {x.get('proj_name_th') or ''} {x.get('proj_name_en') or ''}"):
         continue
     pid = x["proj_id"]
     f = funds.setdefault(pid, {
