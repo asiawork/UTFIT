@@ -45,7 +45,7 @@
   td.ref .rp{display:flex;gap:8px;align-items:baseline}
   td.ref .rp+.rp{margin-top:6px}
   td.ref .rp .pill{flex:none}
-  td.ref .mi{font-size:12.5px;color:var(--mute);margin-top:4px}
+  td.ref .mi{font-size:12.5px;color:var(--mute);margin-top:2px}
   td.ref .mi b{font-weight:600;color:var(--ink-2)}
   .pill{display:inline-block;white-space:nowrap;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--p-50);color:var(--ink-2)}
   .pill.m{background:#fbf1d6;color:#7a5a12}
@@ -126,10 +126,17 @@ function parts(f) {
 }
 const refText = f => parts(f).map(p => `${p.m ? "กองทุนหลัก" : "ดัชนี"}: ${p.s}`).join(" + ") ||
   (f.t === "กองไม่มีดัชนีชี้วัด" ? "ไม่มีดัชนี" : f.t === "ไม่มีข้อมูลใน SEC" ? "ไม่มีข้อมูล" : "");
+// อ้างอิงตามแบบดัชนีอย่างเดียว (แทนกองทุนหลักด้วยดัชนีของกองทุนหลัก)
+const idxText = f => parts(f).map(p => p.m ? (f.mi || "ยังไม่มีข้อมูล") + (p.s.match(/\(([\d.]+%)\)$/) ? ` (${p.s.match(/\(([\d.]+%)\)$/)[1]})` : "") : p.s).join(" + ") ||
+  (f.t === "กองไม่มีดัชนีชี้วัด" ? "ไม่มีดัชนี" : f.t === "ไม่มีข้อมูลใน SEC" ? "ไม่มีข้อมูล" : "");
 function row(f) {
-  const mi = isMaster(f) ? `<div class="mi">ดัชนีของกองทุนหลัก <b>${f.mi ? esc(f.mi) : "ยังไม่มีข้อมูล"}</b></div>` : "";
+  // กองที่อ้างอิงกองทุนหลัก แสดงดัชนีของกองทุนหลักแทนชื่อกอง ชื่อกองทุนหลักอยู่บรรทัดเล็กด้านล่าง
   const P = parts(f);
-  const ref = P.length ? P.map(p => `<div class="rp"><span class="pill${p.m ? " m" : ""}">${p.m ? "กองทุนหลัก" : "ดัชนี"}</span><span>${esc(p.s)}</span></div>`).join("") : pill(f);
+  const one = p => p.m
+    ? `<div class="rp"><span class="pill m">ดัชนีกองทุนหลัก</span><div>${f.mi ? esc(f.mi) : '<span class="none">ยังไม่มีข้อมูล</span>'}<div class="mi">${esc(p.s.replace(/^กองทุนหลัก:\s*/, ""))}</div></div></div>`
+    : `<div class="rp"><span class="pill">ดัชนี</span><span>${esc(p.s)}</span></div>`;
+  const ref = P.length ? P.map(one).join("") : pill(f);
+  const mi = "";
   return `<tr><td><div class="nm">${esc(f.c)}${isNew(f) ? ` <span class="pill n">ใหม่ ${thd(f.new)}</span>` : ""}</div><div class="th">${esc(f.th)}</div><div class="en">${esc(f.en)}</div></td>
     <td class="amc">${esc(f.amc)}</td>
     <td class="aimc">${f.aimc ? esc(f.aimc) : '<span class="none">ยังไม่มี</span>'}</td>
@@ -152,9 +159,9 @@ function draw() {
   } else ft.innerHTML = "";
 }
 function download() {
-  const H = ["เจอครั้งแรก", "Fund Code", "Fund Name (TH)", "Fund Name (EN)", "AMC", "AIMC Category", "อ้างอิงตาม", "ดัชนีของกองทุนหลัก"];
+  const H = ["เจอครั้งแรก", "Fund Code", "Fund Name (TH)", "Fund Name (EN)", "AMC", "AIMC Category", "ดัชนี", "อ้างอิงตาม (SEC)"];
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [H.map(q).join(",")].concat(filtered().map(f => [f.new, f.c, f.th, f.en, f.amc, f.aimc, refText(f), f.mi].map(q).join(",")));
+  const lines = [H.map(q).join(",")].concat(filtered().map(f => [f.new, f.c, f.th, f.en, f.amc, f.aimc, idxText(f), refText(f)].map(q).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}));
   a.download = "จัดประเภทกองทุน.csv"; a.click();

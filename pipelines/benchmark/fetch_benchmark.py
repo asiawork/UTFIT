@@ -66,6 +66,10 @@ _MF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fund
 P2M = {x["proj_id"]: x.get("Master_Fund_Search") for x in json.load(open(os.path.join(_MF, "funds_data.json"), encoding="utf-8"))}
 with open(os.path.join(_MF, "master_tags.csv"), encoding="utf-8-sig") as fp:
     MIDX = {r["master_fund"]: (r.get("index") or "").strip() for r in csv.DictReader(fp)}
+# ดัชนีของกองทุนหลักที่ไม่มีใน master_tags (หาจาก factsheet ของกองทุนหลัก ทีมแก้ไฟล์นี้ได้)
+MKEY = lambda s: re.sub(r"[^0-9a-zก-๙]", "", re.sub(r"^\s*กองทุน(รวม)?\s*", "", s or "").lower())
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "master_index.csv"), encoding="utf-8-sig") as fp:
+    MBENCH = {MKEY(r["master_fund"]): (r.get("index") or "").strip() for r in csv.DictReader(fp)}
 TRIGGER_RE = re.compile(r"ทริกเกอร์|ทริคเกอร์|ทริกเกอ|trigger", re.I)
 funds = {}
 for x in profiles:
@@ -153,7 +157,7 @@ for pid, f in funds.items():
         mf = re.sub(r"^กองทุน\s*", "", str(f["master_fund"] or "").strip())
         name = (f"กองทุนหลัก: {mf}" if is_m and mf else t)
         if is_m:
-            mi = MIDX.get(P2M.get(pid) or "", "")
+            mi = MIDX.get(P2M.get(pid) or "", "") or MBENCH.get(MKEY(f["master_fund"]), "")
             if mi and mi not in master_idx:
                 master_idx.append(mi)
         m = PCT_RE.search(rm)

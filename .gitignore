@@ -12,6 +12,7 @@
 !funds/masterfund/master_tags.csv
 # หมวด AIMC (อัปโหลดใหม่ทุกไตรมาส ใช้ในหน้าจัดประเภทกองทุน)
 !pipelines/benchmark/aimc_category.csv
+!pipelines/benchmark/master_index.csv
 # ไฟล์กลางของทีม: Average Credit Rating กับ ระยะเวลาที่ควรถือลงทุน (ข้อมูลกองทั่วไป ไม่ใช่ข้อมูล Auto Top Funds)
 !atf/compare/data/fund-manual.xlsx
 __pycache__/
