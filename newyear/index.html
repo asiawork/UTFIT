@@ -200,17 +200,40 @@ nav{border-color:#d6a640}
 .cols{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:10px 0 2px;color:#e6eaf7;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid}.legend b{color:#f6dc8c}
+.esum{display:flex;gap:18px;flex-wrap:wrap;color:#c6cde6}.esum b{color:#fff;font-size:20px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;align-items:start}
+.ecard{background:#fff;border:2px solid #d6a640;border-top:8px solid var(--c);border-radius:18px;padding:14px 16px;color:#0f1a3c}
+.ecard.none{opacity:.6}
+.eh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eh i{width:16px;height:16px;border-radius:50%;border:4px solid var(--c);background:#fff}.eh b{font:700 20px var(--head)}.eh span{margin-left:auto;color:#5b6280;font-size:14px}.eh strong{font:800 22px var(--head);color:#0f1a3c}
+.ebar{height:8px;background:#eef0f6;border-radius:9px;margin-top:10px;overflow:hidden}.ebar div{height:100%;background:var(--c);border-radius:9px}
+.epc{font-size:13px;color:#868ca6;margin-top:4px}
+.ecard ol{list-style:none;margin:10px 0 0;padding:0;max-height:260px;overflow:auto;border-top:1px solid #eef0f6}
+.ecard li{display:flex;gap:10px;align-items:baseline;padding:6px 2px;border-bottom:1px solid #f2f3f8;font-size:15px}.ecard li b{min-width:46px}.ecard li span{color:#5b6280;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ecard li em{font-style:normal;font-weight:700}
+.enone{color:#868ca6;font-size:14px;margin-top:10px}
+.bw{position:relative}
+.mach{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#27489b 0%,#12235a 45%,#0a1433 80%)}
+.mach::before{content:"";position:absolute;left:50%;top:42%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(246,220,140,.12) 0 6deg,rgba(246,220,140,0) 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent 72%);mask:radial-gradient(closest-side,#000 20%,transparent 72%);pointer-events:none}
+.mach::after{content:"";position:absolute;left:10%;right:10%;bottom:2%;height:22%;background:radial-gradient(closest-side,rgba(246,220,140,.35),rgba(246,220,140,0));pointer-events:none}
+#mc{position:relative;z-index:1}
+body[data-v=draw] .msg{font-size:clamp(24px,3vw,36px);text-shadow:0 2px 12px rgba(0,0,0,.5)}
+body[data-v=draw] .pcard h2{font-size:clamp(32px,3.4vw,46px)}
+body[data-v=draw] .pcard .no{font-size:clamp(26px,2.6vw,34px)}
+body[data-v=draw] #spin{font-size:26px;min-height:76px;box-shadow:0 0 0 4px rgba(214,166,64,.3),0 10px 30px rgba(0,0,0,.35);border:2px solid #fff3cf}
 </style>
 </head>
 <body>
 <header><div class="top">
 <h1><small>ยอดลงทุน Auto Top Funds วันที่ 15 ถึง 25 ธ.ค. ทุก 10 คะแนน รับ 1 สิทธิ์ ลุ้นจับรางวัล</small>Top Funds <span>Lucky Draw 2027</span> <em>จับฉลากปีใหม่ กับทีมกองทุนรวม</em></h1>
-<nav><a href="#home" data-n="home">หน้าแรก</a><a href="#draw" data-n="draw">จับรางวัล</a><a href="#winners" data-n="winners">สรุปรางวัล</a><a href="#setup" data-n="setup">ตั้งค่า</a></nav>
+<nav><a href="#home" data-n="home">หน้าแรก</a><a href="#entries" data-n="entries">สรุปสิทธิ์</a><a href="#draw" data-n="draw">จับรางวัล</a><a href="#winners" data-n="winners">สรุปรางวัล</a><a href="#setup" data-n="setup">ตั้งค่า</a></nav>
 </div></header>
 <main>
 <section data-v="home">
 <div class="hero"><div class="htitle"><div class="hk">Top Funds <span>Lucky Draw 2027</span></div><div class="hs">จับฉลากปีใหม่ กับทีมกองทุนรวม</div><div class="hr"><i></i>ยอดลงทุน Auto Top Funds วันที่ 15 ถึง 25 ธ.ค.<i></i></div><div class="hm"><div><b>MAA DAA AAA TCT</b><span>1 ล้านบาท = <strong>5</strong> คะแนน</span></div><i>+</i><div><b>SP TDP DP CAA</b><span>1 ล้านบาท = <strong>1</strong> คะแนน</span></div><i>=</i><div class="hk2"><b>รวมทุก 10 คะแนน</b><span>รับ <strong>1</strong> สิทธิ์</span></div></div><div class="hv">19 รางวัล มูลค่ารวมกว่า <b>15,000</b> บาท</div></div><div class="hstage"><div class="pile"><img id="allImg" alt="ของรางวัลทั้งหมด 19 รางวัล"><span class="tg" style="left:15.4%;top:13.3%">2</span><span class="tg" style="left:83.9%;top:13.5%">3</span><span class="tg" style="left:50.0%;top:15.4%">1</span><span class="tg" style="left:17.3%;top:60.9%">9 - 11</span><span class="tg" style="left:77.0%;top:55.0%">15 - 18</span><span class="tg" style="left:5.0%;top:59.4%">4</span><span class="tg" style="left:96.5%;top:54.8%">19</span><span class="tg" style="left:50.0%;top:67.8%">5 - 8</span><span class="tg" style="left:17.4%;top:77.0%">12</span><span class="tg" style="left:65.7%;top:75.5%">13 - 14</span></div>
 </div><div class="hgo"><div class="hsum" id="hSum"></div><a class="gold big" href="#draw" id="goDraw">จับรางวัล</a></div></div>
+</section>
+<section data-v="entries">
+<div class="whead"><h2>สรุปสิทธิ์ก่อนจับรางวัล</h2><div class="esum" id="eSum"></div></div>
+<div class="egrid" id="egrid"></div>
 </section>
 <section data-v="draw">
 <div class="st">
@@ -273,10 +296,14 @@ const rng=g=>g.length>1?`รางวัลที่ ${Math.min(g[0].no,g[g.leng
 const baht=v=>v?`มูลค่า ${Number(v).toLocaleString('en-US')} บาท`:'';
 const pmeta=g=>[g.length>1?`<span class="cnt">${g.length} รางวัล</span>`:'',g[0].val?`<span class="val">${baht(g[0].val)}</span>`:''].join('');
 const mb=v=>v==null?'':Math.abs(v)<5e4?'-':(v/1e6).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'M';
-const DCOL=['#2f56ff','#e5485d','#18b886','#e69500','#8b5cf6','#0ea5c6','#ec4899','#65a30d','#b45309','#64748b','#14b8a6','#a3a3a3'];
+const DCOL=['#2f56ff','#e5485d','#18b886','#e69500','#8b5cf6','#0ea5c6','#ec4899','#65a30d','#b45309','#64748b','#f43f5e','#a3a3a3'];
 const dshort=d=>String(d||'ไม่ระบุ').replace(/\s*Department\s*/i,' ').replace(/\s+/g,' ').trim();
-function deptColors(){const m=new Map();const c=new Map();for(const p of S.people)c.set(p.dept||'',(c.get(p.dept||'')||0)+p.t);[...c.keys()].sort((a,b)=>c.get(b)-c.get(a)).forEach((d,i)=>m.set(d,DCOL[i%DCOL.length]));return m}
+const DEPTS=['NIB Department 1','NIB Department 2','NIB Department 3','NIB Department 4','NIB Department 5','NIB Department 6','Digital Business Department','Center Sales Department','NIB Other','Other'];
+function deptColors(){const m=new Map(DEPTS.map((d,i)=>[d,DCOL[i]]));let k=DEPTS.length;for(const p of S.people){const d=p.dept||'';if(!m.has(d))m.set(d,DCOL[k++%DCOL.length])}return m}
 function legend(){const dc=deptColors(),c=new Map();for(const p of pool())c.set(p.dept||'',(c.get(p.dept||'')||0)+p.t);$('legend').innerHTML=[...dc].filter(([d])=>c.get(d)).map(([d,col])=>`<span><i style="border-color:${col}"></i>${esc(dshort(d))} <b>${c.get(d)}</b></span>`).join('')}
+function renderEntries(){const dc=deptColors(),by=new Map([...dc.keys()].map(d=>[d,[]]));for(const p of S.people)by.get(p.dept||'').push(p);const tot=S.people.reduce((s,x)=>s+x.t,0);
+$('eSum').innerHTML=`<span>ผู้มีสิทธิ์ <b>${S.people.length}</b> คน</span><span>รวม <b>${tot.toLocaleString()}</b> สิทธิ์</span>${S.src&&S.src.sample?'<span>ข้อมูลตัวอย่าง</span>':S.src&&S.src.date?`<span>ข้อมูลถึง ${esc(S.src.date)}</span>`:''}`;
+$('egrid').innerHTML=[...by].filter(([d,l])=>l.length||DEPTS.includes(d)).sort((a,b)=>b[1].reduce((s,x)=>s+x.t,0)-a[1].reduce((s,x)=>s+x.t,0)).map(([d,l])=>{const e=l.reduce((s,x)=>s+x.t,0),pc=tot?e/tot*100:0;l.sort((a,b)=>b.t-a.t);return`<div class="ecard${l.length?'':' none'}" style="--c:${dc.get(d)}"><div class="eh"><i></i><b>${esc(dshort(d))}</b><span>${l.length} คน <strong>${e}</strong> สิทธิ์</span></div><div class="ebar"><div style="width:${pc.toFixed(1)}%"></div></div><div class="epc">โอกาส ${pc.toFixed(1)}% ของสิทธิ์ทั้งหมด</div>${l.length?`<ol>${l.map(p=>`<li><b>${esc(p.id)}</b><span>${esc([p.nick,p.name].filter(Boolean).join(' '))}</span><em>${p.t}</em></li>`).join('')}</ol>`:'<div class="enone">ยังไม่มีผู้มีสิทธิ์</div>'}</div>`}).join('')}
 const disp=x=>x?String(x.id):'';
 const sub=x=>[x.nick,x.name,x.team].filter(Boolean).join('  ');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -286,7 +313,7 @@ const pool=(ex)=>{const c=new Map();for(const w of S.wins)c.set(w.id,(c.get(w.id
 function nextPrize(){const done=new Set(S.wins.map(w=>w.no));const l=[...S.prizes].sort((a,b)=>S.order==='desc'?b.no-a.no:a.no-b.no);return l.find(p=>!done.has(p.no))}
 function pick(){const p=pool(),tot=p.reduce((s,x)=>s+x.t,0);if(!tot)return null;const r=new Uint32Array(1);crypto.getRandomValues(r);let k=r[0]%tot;for(const x of p){if(k<x.t)return x;k-=x.t}}
 /* views */
-function route(){const v=(location.hash||'#home').slice(1);const ok=['home','draw','winners','setup'].includes(v)?v:'home';document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('show',s.dataset.v===ok));document.body.dataset.v=ok;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===ok));render()}
+function route(){const v=(location.hash||'#home').slice(1);const ok=['home','entries','draw','winners','setup'].includes(v)?v:'home';document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('show',s.dataset.v===ok));document.body.dataset.v=ok;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===ok));render()}
 function render(){
 const np=nextPrize(),p=pool();
 $('sT').textContent=p.reduce((s,x)=>s+x.t,0).toLocaleString();$('sP').textContent=p.length;$('sR').textContent=S.prizes.length-S.wins.length;if(!$('allImg').src)$('allImg').src=ALL;$('hSum').innerHTML=`<span>ผู้มีสิทธิ์ <b>${p.length}</b> คน รวม <b>${p.reduce((s,x)=>s+x.t,0).toLocaleString()}</b> สิทธิ์</span>`;
@@ -295,6 +322,7 @@ if(g.length){const a=g[0],z=g[g.length-1];$('cImg').src=a.img||'';$('cNo').textC
 else{$('cImg').src='';$('cNo').textContent='';$('cName').textContent='จับครบทุกรางวัลแล้ว';$('cHint').innerHTML='';$('spin').disabled=true;$('spin').textContent='จับครบแล้ว'}
 if(!busy){fill();$('tray').innerHTML=''}legend();
 const wm=new Map(S.wins.map(w=>[w.no,w]));
+renderEntries();
 $('wgrid').innerHTML=[...S.prizes].sort((a,b)=>a.no-b.no).map(pr=>{const w=wm.get(pr.no);return`<div class="wcard${w?'':' empty'}"><div class="ph">${pr.img?`<img src="${pr.img}" alt="">`:''}<span class="tag">รางวัลที่ ${pr.no}</span></div><div class="bd"><div class="pn">${esc(pr.name)}</div>${pr.val?`<div class="pv">${baht(pr.val)}</div>`:''}<div class="wn">${w?esc(disp(w)):'รอจับรางวัล'}</div><div class="wi">${w?esc(sub(w)):'&nbsp;'}</div></div></div>`}).join('');
 $('ptab').innerHTML=S.people.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td><input class="ed" type="text" data-id="${esc(x.id)}" data-f="nick" value="${esc(x.nick||'')}" aria-label="ชื่อเล่น ${esc(x.id)}"></td><td><input class="ed" type="text" data-id="${esc(x.id)}" data-f="name" value="${esc(x.name||'')}" aria-label="ชื่อจริง ${esc(x.id)}"></td><td>${esc(x.team||'')}</td><td class="n">${mb(x.n1)}</td><td class="n">${mb(x.n5)}</td><td class="n">${x.n5==null?'':pts(x.n5,x.n1).toLocaleString('en-US',{maximumFractionDigits:1})}</td><td class="n">${x.t}</td></tr>`).join('');
 $('sum').textContent=`${S.people.length} คน รวม ${S.people.reduce((s,x)=>s+x.t,0)} สิทธิ์`;$('xlsum').textContent=S.src&&S.src.sample?'ตอนนี้เป็นข้อมูลตัวอย่าง':S.src?`${S.src.file} ข้อมูลถึง ${S.src.date} ได้ ${S.people.length} คน รวม ${S.people.reduce((s,x)=>s+x.t,0)} สิทธิ์${S.people.length&&S.people.every(x=>x.n5==null)?' (รายชื่อนี้คิดสิทธิ์แบบเดิม ยังไม่มียอดแยกโมเดล อัปโหลดไฟล์อีกครั้งเพื่อคิดคะแนนแบบใหม่)':''}`:'';$('srcline').textContent=S.src&&S.src.sample?'ข้อมูลตัวอย่าง':'';
@@ -345,7 +373,7 @@ const sig=list.map(x=>x.id).join();if(fill.sig===sig)return;fill.sig=sig;$('msg'
 const n=list.length;rr=Math.min(.16,Math.max(.06,.62/Math.sqrt(Math.max(n,1))));
 const dc=deptColors();B=list.map((x,i)=>({p:x,c:dc.get(x.dept||'')||'#c8962e',x:(Math.random()-.5)*.8,y:.1+Math.random()*.7,vx:0,vy:0,out:null}))}
 fill.sig=null;
-function geo(){const R=Math.min(MW*.3,MH*.36);return{R,cx0:MW/2,cy:MH*.42,ty:MH*.9,big:Math.min(MH*.075,MW*.06)}}
+function geo(){const R=Math.min(MW*.33,MH*.39);return{R,cx0:MW/2,cy:MH*.42,ty:MH*.9,big:Math.min(MH*.075,MW*.06)}}
 function physics(){const{R}=geo();if(!R)return;ang+=om;const r=rr,lim=1-r;
 for(const b of B){if(b.out)continue;b.vy+=.0022;b.x+=b.vx;b.y+=b.vy;const d=Math.hypot(b.x,b.y);if(d>lim){const nx=b.x/d,ny=b.y/d;b.x=nx*lim;b.y=ny*lim;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=1.5*vn*nx;b.vy-=1.5*vn*ny}const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;b.vx+=(om*1.6-vt)*.4*tx;b.vy+=(om*1.6-vt)*.4*ty}b.vx*=.996;b.vy*=.996}
 for(let i=0;i<B.length;i++){const a=B[i];if(a.out)continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(b.out)continue;const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy);if(dd<2*r&&dd>0){const o=(2*r-dd)/2,nx=dx/dd,ny=dy/dd;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx*.9;a.vy+=rv*ny*.9;b.vx-=rv*nx*.9;b.vy-=rv*ny*.9}}}}
