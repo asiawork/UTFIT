@@ -53,10 +53,19 @@ def blank(v):
 # 1) กองที่ยัง active
 profiles, _ = paged("general-info/profiles", {})
 print("profiles", len(profiles))
+from collections import Counter as _C
+print("proj_term_flag", _C(str(x.get("proj_term_flag")) for x in profiles))
+ABBR = {}
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "funds", "masterfund", "amc_abbr.csv"), encoding="utf-8-sig") as fp:
+    for r in csv.DictReader(fp):
+        ABBR[" ".join(r["name_th"].split())] = r["abbr"]
 TRIGGER_RE = re.compile(r"ทริกเกอร์|ทริคเกอร์|ทริกเกอ|trigger", re.I)
 funds = {}
 for x in profiles:
     if not blank(x.get("cancel_date")) or str(x.get("fund_status", "")).strip() not in ("Registered", "IPO"):
+        continue
+    # ไม่เอากอง term fund (asia 2026-12-15)
+    if str(x.get("proj_term_flag") or "").strip().upper() not in ("", "N", "NONE", "NAN", "0", "FALSE"):
         continue
     # ไม่เอากอง trigger (asia 2026-12-15)
     if TRIGGER_RE.search(f"{x.get('proj_name_th') or ''} {x.get('proj_name_en') or ''}"):
@@ -64,7 +73,8 @@ for x in profiles:
     pid = x["proj_id"]
     f = funds.setdefault(pid, {
         "proj_id": pid, "abbr": x.get("proj_abbr_name"), "name_th": x.get("proj_name_th"),
-        "amc": x.get("comp_name_en"), "status": x.get("fund_status"), "style": x.get("management_style"),
+        "amc": x.get("comp_name_en"), "amc_th": x.get("comp_name_th"),
+        "name_en": x.get("proj_name_en"), "status": x.get("fund_status"), "style": x.get("management_style"),
         "master_fund": None, "master_country": None, "classes": []})
     if blank(f["master_fund"]) and not blank(x.get("feederfund_master_fund")):
         f["master_fund"] = str(x["feederfund_master_fund"]).strip()
@@ -154,14 +164,20 @@ for pid, f in funds.items():
         kind = "ไม่มีข้อมูลใน SEC"
     raw = " | ".join(dict.fromkeys(norm(b["benchmark"]) for b in bs if not blank(b.get("benchmark"))))
     rmk = " | ".join(dict.fromkeys(norm(b["benchmark_remark"]) for b in bs if not blank(b.get("benchmark_remark"))))
+    ref = {"อ้างอิงกองทุนหลัก": "กองทุนหลัก", "ผสม มีกองทุนหลัก": "ดัชนี + กองทุนหลัก",
+           "ดัชนีของกองเอง": "ดัชนี"}.get(kind, kind)
     rows.append({
+        "fund_code": f["abbr"], "fund_name_th": f["name_th"], "fund_name_en": f["name_en"] or "",
+        "amc_abbr": ABBR.get(" ".join(str(f["amc_th"] or "").split()), f["amc"] or ""),
+        "ref_type": ref, "ref": " + ".join(parts),
         "proj_abbr_name": f["abbr"], "proj_name_th": f["name_th"], "amc": f["amc"], "status": f["status"],
         "management_style": f["style"], "classes": " ".join(f["classes"]),
         "master_fund": f["master_fund"] or "", "master_country": f["master_country"] or "",
         "benchmark_type": kind, "benchmark_use": " + ".join(parts), "benchmark_sec": raw, "benchmark_remark": rmk,
         "start_date": bs[0].get("start_date") if bs else "", "proj_id": pid})
 
-rows.sort(key=lambda r: (r["amc"] or "", r["proj_abbr_name"] or ""))
+rows.sort(key=lambda r: (r["amc_abbr"] or "", r["fund_code"] or ""))
+print("AMC ไม่มีตัวย่อ", sorted({r["amc_abbr"] for r in rows if " " in r["amc_abbr"]}))
 os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "benchmarks.csv"), "w", encoding="utf-8-sig", newline="") as fp:
     w = csv.DictWriter(fp, fieldnames=list(rows[0].keys()))
