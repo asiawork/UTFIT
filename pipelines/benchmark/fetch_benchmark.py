@@ -183,7 +183,7 @@ for pid, f in funds.items():
             (v for k, v in ABBR_EN.items() if str(f["amc"] or "").upper().startswith(k)), f["amc"] or ""),
         "ref_type": ref, "ref": " + ".join(parts), "master_index": " + ".join(master_idx),
         "proj_abbr_name": f["abbr"], "proj_name_th": f["name_th"], "amc": f["amc"], "status": f["status"],
-        "management_style": f["style"], "classes": " ".join(f["classes"]),
+        "management_style": f["style"], "classes": " | ".join(f["classes"]),
         "master_fund": f["master_fund"] or "", "master_country": f["master_country"] or "",
         "benchmark_type": kind, "benchmark_use": " + ".join(parts), "benchmark_sec": raw, "benchmark_remark": rmk,
         "start_date": bs[0].get("start_date") if bs else "", "proj_id": pid})
