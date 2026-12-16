@@ -148,7 +148,7 @@ a.gold{display:inline-flex;align-items:center;justify-content:center;text-decora
 .hero{display:grid;gap:22px;justify-items:center;padding:6px 0 24px}
 .hcard{background:#fff;border:3px solid #d6a640;border-radius:26px;padding:12px;width:100%;max-width:min(1000px,calc((100vh - 300px)*1.33));min-width:min(100%,480px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .hcard img{display:block;width:100%;height:auto;border-radius:16px}
-.hgo{display:grid;gap:14px;justify-items:center}nav.fnav{width:max-content;margin:40px 0 0 max(20px,calc((100vw - 1240px)/2 + 20px));gap:2px;padding:3px;border-radius:12px;background:rgba(8,14,40,.82);backdrop-filter:none;opacity:.6;transition:opacity .2s}nav.fnav:hover{opacity:1}.fbar{padding-bottom:28px}nav.fnav a{min-height:32px;padding:6px 11px;font-size:13px;border-radius:9px}.ego{display:flex;justify-content:center;margin:30px 0 10px}
+.hgo{display:grid;gap:14px;justify-items:center}.face{margin-top:12px}.face .row{align-items:center}#facePrev{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #d6a640;background:#0f1a3c}nav.fnav{width:max-content;margin:40px 0 0 max(20px,calc((100vw - 1240px)/2 + 20px));gap:2px;padding:3px;border-radius:12px;background:rgba(8,14,40,.82);backdrop-filter:none;opacity:.6;transition:opacity .2s}nav.fnav:hover{opacity:1}.fbar{padding-bottom:28px}nav.fnav a{min-height:32px;padding:6px 11px;font-size:13px;border-radius:9px}.ego{display:flex;justify-content:center;margin:30px 0 10px}
 .hsum{color:#c6cde6;font-size:17px;display:flex;gap:22px;flex-wrap:wrap;justify-content:center}.hsum b{color:#fff;font-size:20px}
 .big{font-size:28px;min-height:76px;padding:0 64px;border-radius:20px}
 .top h1 em{display:block;margin-top:6px;font-style:normal;font-size:.48em;color:#fff;font-weight:600;letter-spacing:0;white-space:nowrap}
@@ -260,6 +260,7 @@ body[data-v=draw] #spin{font-size:26px;min-height:76px;box-shadow:0 0 0 4px rgba
 <div class="imp"><b>ดึงจากไฟล์ Tableau (IC view: AUM vs Target)</b>
 <div class="note">ชื่อเล่นและชื่อจริงพิมพ์ในตารางนี้ได้เลย หรือเพิ่มคอลัมน์ ชื่อเล่น และ ชื่อจริง ใน Sheet 1</div>
 <div class="row"><label class="gold" style="display:flex;align-items:center;border-radius:12px;padding:0 18px;min-height:44px;cursor:pointer;font-weight:600">อัปโหลดไฟล์ .xlsx<input type="file" id="xl" accept=".xlsx,.xls,.csv" hidden></label><button class="btn" id="useSample">ใช้ข้อมูลตัวอย่าง</button><span class="note" id="xlsum"></span></div></div>
+<div class="imp face"><b>คนหมุนตู้</b><div class="row"><img id="facePrev" alt=""><label class="gold" style="display:flex;align-items:center;border-radius:12px;padding:0 18px;min-height:44px;cursor:pointer;font-weight:600">อัปโหลดรูปหน้า<input type="file" id="faceIn" accept="image/*" hidden></label><button class="btn" id="faceDel">ใช้หน้าการ์ตูน</button></div><div class="note">รูปเก็บไว้ในเครื่องนี้เท่านั้น ใช้รูปหน้าตรงจะดูดีที่สุด</div></div>
 <div class="row"><span id="sum" class="note"></span></div>
 <div class="scroll"><table><thead><tr><th>รหัส</th><th>ชื่อเล่น</th><th>ชื่อจริง</th><th>ทีม</th><th style="text-align:right">โมเดล x1</th><th style="text-align:right">โมเดล x5</th><th style="text-align:right">คะแนน</th><th style="text-align:right">สิทธิ์</th></tr></thead><tbody id="ptab"></tbody></table></div>
 </div>
@@ -376,7 +377,7 @@ const sig=list.map(x=>x.id).join();if(fill.sig===sig)return;fill.sig=sig;$('msg'
 const n=list.length;rr=Math.min(.17,Math.max(.075,.72/Math.sqrt(Math.max(n,1))));
 const dc=deptColors();B=list.map((x,i)=>({p:x,c:dc.get(dshort(x.dept))||'#c8962e',x:(Math.random()-.5)*.8,y:.1+Math.random()*.7,vx:0,vy:0,out:null}))}
 fill.sig=null;
-function geo(){const R=Math.min(MW*.33,MH*.39);return{R,cx0:MW/2,cy:MH*.42,ty:MH*.9,big:Math.min(MH*.075,MW*.06),hero:n=>Math.min(R*.5,MW*.92/(Math.max(1,n)*2.35))}}
+function geo(){const R=Math.min(MW*.3,MH*.39);return{R,cx0:MW*.4,cy:MH*.42,ty:MH*.9,big:Math.min(MH*.075,MW*.06),hero:n=>Math.min(R*.5,MW*.78/(Math.max(1,n)*2.35))}}
 function physics(){const{R}=geo();if(!R)return;ang+=om;const r=rr,lim=1-r;
 for(const b of B){if(b.out)continue;b.vy+=.0022;b.x+=b.vx;b.y+=b.vy;const d=Math.hypot(b.x,b.y);if(d>lim){const nx=b.x/d,ny=b.y/d;b.x=nx*lim;b.y=ny*lim;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=1.5*vn*nx;b.vy-=1.5*vn*ny}const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;b.vx+=(om*1.6-vt)*.4*tx;b.vy+=(om*1.6-vt)*.4*ty}b.vx*=.996;b.vy*=.996}
 for(let i=0;i<B.length;i++){const a=B[i];if(a.out)continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(b.out)continue;const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy);if(dd<2*r&&dd>0){const o=(2*r-dd)/2,nx=dx/dd,ny=dy/dd;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx*.9;a.vy+=rv*ny*.9;b.vx-=rv*nx*.9;b.vy-=rv*ny*.9}}}}
@@ -396,8 +397,35 @@ const rb=rr*R;for(const b of B)if(!b.out)ball(cx0+b.x*R,cy+b.y*R,rb,b.c,String(b
 cx.strokeStyle='rgba(226,179,80,.5)';cx.lineWidth=Math.max(1.5,R*.012);for(let s=0;s<12;s++){const a=ang+s*Math.PI/6;cx.beginPath();cx.moveTo(cx0+Math.cos(a)*R*.08,cy+Math.sin(a)*R*.08);cx.lineTo(cx0+Math.cos(a)*R,cy+Math.sin(a)*R);cx.stroke()}
 const GG=cx.createLinearGradient(cx0-R,cy-R,cx0+R,cy+R);GG.addColorStop(0,'#fff1bf');GG.addColorStop(.45,'#e2b350');GG.addColorStop(1,'#9a6f1e');cx.lineWidth=Math.max(6,R*.055);cx.strokeStyle=GG;cx.beginPath();cx.arc(cx0,cy,R,0,6.29);cx.stroke();
 cx.beginPath();cx.arc(cx0,cy,R*.07,0,6.29);cx.fillStyle=GG;cx.fill();
+host(R,cx0,cy,ty,big);
 {let dm=0;for(const b of B)if(b.out&&b.out.ph>=2)dm=Math.max(dm,b.out.s||0);if(dm>0){cx.save();cx.globalAlpha=dm*.85;const dg=cx.createRadialGradient(cx0,cy,0,cx0,cy,R*1.05);dg.addColorStop(0,'#050a1f');dg.addColorStop(1,'rgba(5,10,31,.75)');cx.fillStyle=dg;cx.beginPath();cx.arc(cx0,cy,R*.97,0,6.29);cx.fill();cx.restore()}}
 for(const b of B)if(b.out){const o=b.out,X=cx0+b.x*R,Y=cy+b.y*R;if(o.ph==='t'){ball(X,Y,rb,b.c,String(b.p.id));continue}const r=o.ph>=2?big+(geo().hero(o.n)-big)*(o.s||0):Math.max(rb,big*.8),f=o.f||0;if(back(X,Y,r,f,b.c,b.p.dept))continue;const sx=Math.abs(Math.cos(Math.PI*f));cx.save();cx.translate(X,Y);cx.scale(Math.max(.04,sx),1);ball(0,0,r*(1+.12*Math.max(0,1-Math.abs(f-1)*4)),b.c||'#18b886',String(b.p.id));cx.restore()}}
+
+let FACE=null;function loadFace(){const d=localStorage.getItem('ny-face');if(!d){FACE=null;$('facePrev').src=smileURL();return}const im=new Image();im.onload=()=>{FACE=im};im.src=d;$('facePrev').src=d}
+function smileURL(){const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d');smiley(g,56,56,56);return c.toDataURL()}
+function smiley(g,x,y,r){g.fillStyle='#f6d2a8';g.beginPath();g.arc(x,y,r,0,6.29);g.fill();g.fillStyle='#2a1c10';g.beginPath();g.ellipse(x,y-r*.62,r*.9,r*.42,0,Math.PI,0);g.fill();g.fillStyle='#0f1a3c';for(const s of[-1,1]){g.beginPath();g.arc(x+s*r*.33,y-r*.05,r*.09,0,6.29);g.fill()}g.strokeStyle='#0f1a3c';g.lineWidth=r*.08;g.lineCap='round';g.beginPath();g.arc(x,y+r*.12,r*.38,.2*Math.PI,.8*Math.PI);g.stroke();g.fillStyle='rgba(229,72,93,.35)';for(const s of[-1,1]){g.beginPath();g.arc(x+s*r*.55,y+r*.2,r*.13,0,6.29);g.fill()}}
+function host(R,cx0,cy,ty,big){const fl=ty+big*1.05,hx=cx0+R*1.13,hy=cy+R*.12,L=R*.2,gx=hx+Math.cos(ang*1.6)*L,gy=hy+Math.sin(ang*1.6)*L;
+const GG=cx.createLinearGradient(hx-L,hy-L,hx+L,hy+L);GG.addColorStop(0,'#fff1bf');GG.addColorStop(.5,'#e2b350');GG.addColorStop(1,'#9a6f1e');
+cx.lineCap='round';cx.strokeStyle=GG;cx.lineWidth=Math.max(5,R*.035);cx.beginPath();cx.moveTo(cx0+R*.98,cy+R*.06);cx.lineTo(hx,hy);cx.stroke();
+cx.fillStyle=GG;cx.beginPath();cx.arc(hx,hy,R*.07,0,6.29);cx.fill();cx.lineWidth=Math.max(4,R*.03);cx.beginPath();cx.moveTo(hx,hy);cx.lineTo(gx,gy);cx.stroke();
+const sp=Math.min(1,Math.abs(om)/.12),bob=Math.sin(ang*3.2)*R*.012*(.3+sp),mx=cx0+R*1.56,bw=R*.5,bh=R*.62,bt=fl-bh-R*.1+bob,hr=R*.34,hcy=bt-hr*.72;
+// legs
+cx.fillStyle='#0b1330';cx.fillRect(mx-bw*.3,fl-R*.14,bw*.22,R*.14);cx.fillRect(mx+bw*.08,fl-R*.14,bw*.22,R*.14);cx.fillStyle='#111';cx.beginPath();cx.ellipse(mx-bw*.2,fl,bw*.2,R*.035,0,0,6.29);cx.ellipse(mx+bw*.2,fl,bw*.2,R*.035,0,0,6.29);cx.fill();
+// body (suit)
+cx.fillStyle='#16235a';cx.beginPath();cx.moveTo(mx-bw*.5,bt+R*.08);cx.quadraticCurveTo(mx-bw*.5,bt,mx-bw*.3,bt);cx.lineTo(mx+bw*.3,bt);cx.quadraticCurveTo(mx+bw*.5,bt,mx+bw*.5,bt+R*.08);cx.lineTo(mx+bw*.46,fl-R*.12);cx.lineTo(mx-bw*.46,fl-R*.12);cx.closePath();cx.fill();cx.strokeStyle='#d6a640';cx.lineWidth=2;cx.stroke();
+cx.fillStyle='#fff';cx.beginPath();cx.moveTo(mx-bw*.16,bt);cx.lineTo(mx+bw*.16,bt);cx.lineTo(mx,bt+bh*.45);cx.closePath();cx.fill();
+cx.fillStyle='#e2b350';cx.beginPath();cx.moveTo(mx,bt+R*.05);cx.lineTo(mx-bw*.14,bt+R*.01);cx.lineTo(mx-bw*.14,bt+R*.09);cx.closePath();cx.moveTo(mx,bt+R*.05);cx.lineTo(mx+bw*.14,bt+R*.01);cx.lineTo(mx+bw*.14,bt+R*.09);cx.closePath();cx.fill();cx.beginPath();cx.arc(mx,bt+R*.05,R*.022,0,6.29);cx.fill();
+for(const k of[.62,.78]){cx.fillStyle='#e2b350';cx.beginPath();cx.arc(mx,bt+bh*k,R*.014,0,6.29);cx.fill()}
+// resting arm (right side)
+const arm=(sx,sy,tx,ty2,bend)=>{const dx=tx-sx,dy=ty2-sy,d=Math.hypot(dx,dy),l=R*.24,dd=Math.min(d,l*1.98),a=Math.atan2(dy,dx),e=Math.acos(dd/(2*l))*bend,ex=sx+Math.cos(a+e)*l,ey=sy+Math.sin(a+e)*l;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(ex,ey);cx.lineTo(tx,ty2);cx.strokeStyle='#d6a640';cx.lineWidth=R*.1+4;cx.stroke();cx.strokeStyle='#22337a';cx.lineWidth=R*.1;cx.stroke();cx.fillStyle='#f6d2a8';cx.beginPath();cx.arc(tx,ty2,R*.05,0,6.29);cx.fill()};
+arm(mx+bw*.44,bt+R*.08,mx+bw*.5,bt+bh*.66,-1);
+// head
+cx.save();cx.translate(mx,hcy+bob*.5);cx.rotate(Math.sin(ang*1.6)*.05*(.3+sp));cx.beginPath();cx.arc(0,0,hr,0,6.29);cx.closePath();cx.save();cx.clip();if(FACE){const w=FACE.width,h=FACE.height,s=Math.max(2*hr/w,2*hr/h);cx.drawImage(FACE,-w*s/2,-h*s/2,w*s,h*s)}else smiley(cx,0,0,hr);cx.restore();
+const RG=cx.createLinearGradient(-hr,-hr,hr,hr);RG.addColorStop(0,'#fff1bf');RG.addColorStop(.5,'#e2b350');RG.addColorStop(1,'#9a6f1e');cx.lineWidth=Math.max(4,hr*.1);cx.strokeStyle=RG;cx.beginPath();cx.arc(0,0,hr,0,6.29);cx.stroke();cx.restore();
+// cranking arm (drawn last, in front)
+arm(mx-bw*.44,bt+R*.08,gx,gy,1)}
+$('faceIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const z=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=360;c.getContext('2d').drawImage(im,(im.width-z)/2,(im.height-z)/2*.6,z,z,0,0,360,360);try{localStorage.setItem('ny-face',c.toDataURL('image/jpeg',.85))}catch(err){toast('รูปใหญ่เกินไป')}loadFace();URL.revokeObjectURL(im.src);toast('ใส่รูปหน้าแล้ว')};im.src=URL.createObjectURL(f);e.target.value=''};
+$('faceDel').onclick=()=>{localStorage.removeItem('ny-face');loadFace()};loadFace();
 (function loop(){physics();draw();requestAnimationFrame(loop)})();
 function pickFrom(p){const tot=p.reduce((s,x)=>s+x.t,0);if(!tot)return null;const r=new Uint32Array(1);crypto.getRandomValues(r);let k=r[0]%tot;for(const x of p){if(k<x.t)return x;k-=x.t}}
 let G=null;
