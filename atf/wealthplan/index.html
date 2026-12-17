@@ -119,6 +119,9 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .rbp-pick{background:#fff;border:1.5px solid var(--line);border-radius:12px;margin-bottom:4px}
 .rbp-top{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;padding:10px 14px}
 .rbp-grp{display:contents}.rbp-grp>.rbp-seg{justify-self:start}
+.rbp-pl{display:flex;gap:10px;justify-self:start}
+.rbp-diyb button{display:inline-flex;align-items:center;gap:7px}
+.rbp-diyb button[aria-checked="true"] .dtag{background:#fff;color:var(--navy)}
 .rbp-grp>span{font-weight:600;color:var(--navy);font-size:14px}
 .rbp-ix small{font-size:12px;font-weight:500;opacity:.7;margin-left:5px}
 .rbp-seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
@@ -135,18 +138,18 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .rbd-c b{font-weight:600;color:var(--navy)}
 @media (max-width:900px){.rbp-diy{border-left:0;border-top:1px solid var(--line)}}
 .rbd-ov{position:fixed;inset:0;background:rgba(15,26,60,.35);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
-.rbd-box{background:#fff;border-radius:14px;width:min(620px,100%);max-height:100%;overflow:auto;padding:18px 20px;box-shadow:0 10px 30px rgba(15,26,60,.2)}
+.rbd-box{background:#fff;border-radius:14px;width:min(460px,100%);max-height:100%;overflow:auto;padding:18px 20px;box-shadow:0 10px 30px rgba(15,26,60,.2)}
 .rbd-box .rbd-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .rbd-box .rbd-h b{font-size:17px;color:var(--navy)}
 .rbd-x{border:0;background:none;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}
 .rbd-from{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;font-size:13px;color:var(--muted)}
 .rbd-from span{margin-right:4px}
-.rbd-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
-@media (max-width:560px){.rbd-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.rbd-w{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rbd-from .chip{padding:4px 12px;font-size:13px}
+.rbd-from [data-dfrom=""]{margin-left:auto}
+.rbd-g{display:flex;flex-direction:column;gap:6px}
+.rbd-w{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rbd-w b{font-weight:600;color:var(--navy);font-size:13.5px}
-.rbd-w small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
-.rbd-w span{position:relative;display:block}
+.rbd-w span{position:relative;display:block;width:120px}
 .rbd-w input{width:100%;box-sizing:border-box;padding:6px 24px 6px 8px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:14px;text-align:right;-moz-appearance:textfield}
 .rbd-w input::-webkit-inner-spin-button{display:none}
 .rbd-w em{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-size:13px;pointer-events:none}
@@ -2032,13 +2035,13 @@ function reboundPage(root){
   const hint = () => `<div class="hint">${RBP.sel.startsWith('ix-') && !(EQ.rbBmData && RB_BENCH.some(b => 'ix-' + b.id === RBP.sel && EQ.rbBmData[b.id] !== undefined)) ? 'กำลังโหลดข้อมูล' : 'ข้อมูลในช่วงนี้ไม่พอ'}</div>`;
   // DIY window: edits a copy; the chart changes only after ตกลง with a 100% total
   const diyOpen = () => {
-    const src = models.some(m => +diyW()[m] > 0) ? diyW() : ((plans.find(q => q.id === RBP.sel) || plans.find(q => q.id === RBP.last) || plans[0]).w);
+    const src = diyW();   // starts at 0 for every model; reopening keeps the weights in use
     const d = Object.fromEntries(models.filter(m => +src[m] > 0).map(m => [m, +src[m]]));
     const ov = document.createElement('div'); ov.className = 'rbd-ov';
     ov.innerHTML = `<div class="rbd-box" role="dialog" aria-modal="true" aria-label="สัดส่วน DIY">
         <div class="rbd-h"><b>สัดส่วน DIY</b><button class="rbd-x" aria-label="ปิด">×</button></div>
-        <div class="rbd-from"><span>เริ่มจากสัดส่วนของ</span>${plans.map(p => `<button class="chip" data-dfrom="${p.id}">แผน ${p.no}</button>`).join('')}<button class="chip" data-dfrom="">ล้างทั้งหมด</button></div>
-        <div class="rbd-g">${models.map(m => `<label class="rbd-w"><b>${m}</b><small>${esc(MODEL_INFO[m].strategy || '')}</small><span><input type="number" min="0" max="100" step="5" data-dw="${m}" placeholder="0" aria-label="สัดส่วน ${m}"><em>%</em></span></label>`).join('')}</div>
+        <div class="rbd-from"><span>เริ่มจากแผน</span>${plans.map(p => `<button class="chip" data-dfrom="${p.id}" title="${esc(p.name)}">${p.no}</button>`).join('')}<button class="chip" data-dfrom="">ล้างทั้งหมด</button></div>
+        <div class="rbd-g">${models.map(m => `<label class="rbd-w"><b>${m}</b><span><input type="number" min="0" max="100" step="5" data-dw="${m}" placeholder="0" aria-label="สัดส่วน ${m}"><em>%</em></span></label>`).join('')}</div>
         <div class="rbd-f"><span class="rbd-tot" id="rbdTot"></span><button class="btn ghost" data-dno>ยกเลิก</button><button class="btn" data-dok>ตกลง</button></div></div>`;
     root.appendChild(ov);
     // inside the Rebound page the iframe is as tall as its content: put the window where the parent page is scrolled to
@@ -2064,7 +2067,7 @@ function reboundPage(root){
     const btn = (id, label, tip) => `<button role="radio" aria-checked="${id === RBP.sel}" data-sel="${id}"${tip ? ` title="${esc(tip)}"` : ''}>${label}</button>`;
     // one compact bar: plans and models side by side, the period underneath
     root.innerHTML = `<div class="rbp-pick">
-        <div class="rbp-row"><div class="rbp-top"><div class="rbp-grp"><span>แผน</span><div class="rbp-seg" role="radiogroup" aria-label="แผน">${plans.map(p => btn(p.id, 'แผน ' + p.no, p.name)).join('')}${btn('diy', 'DIY', 'จัดสัดส่วนโมเดลเอง')}</div></div>
+        <div class="rbp-row"><div class="rbp-top"><div class="rbp-grp"><span>แผน</span><div class="rbp-pl"><div class="rbp-seg" role="radiogroup" aria-label="แผน">${plans.map(p => btn(p.id, 'แผน ' + p.no, p.name)).join('')}</div><div class="rbp-seg rbp-diyb">${btn('diy', '<span class="dtag">DIY</span>จัดสัดส่วนเอง')}</div></div></div>
         <div class="rbp-grp"><span>โมเดล</span><div class="rbp-seg" role="radiogroup" aria-label="โมเดล">${models.map(m => btn(m, m)).join('')}</div></div>
         <div class="rbp-grp"><span>ดัชนี</span><div class="rbp-seg rbp-ix" role="radiogroup" aria-label="ดัชนี">${RB_BENCH.map(b => btn('ix-' + b.id, `${b.name}<small>(${b.fund})</small>`, 'ใช้ NAV ของกองทุน ' + b.fund + ' แทนดัชนี ใช้ Median −10%')).join('')}</div></div></div>
         ${RBP.sel === 'diy' ? `<div class="rbp-diy"><span class="rbd-l">สัดส่วน DIY</span><div class="rbd-sum">${dms.map(m => `<span class="rbd-c"><b>${m}</b>${fmtNum(+dw[m])}%</span>`).join('')}</div><button class="chip" data-dedit>แก้สัดส่วน</button></div>` : ''}</div>
