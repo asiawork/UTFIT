@@ -71,6 +71,8 @@
   td .en{font-size:12.5px;color:var(--mute);margin-top:1px;max-width:330px}
   td.amc{white-space:nowrap;color:var(--ink-2);font-size:13.5px}
   td.aimc{color:var(--ink-2);max-width:190px}
+  td.sgc{max-width:200px}
+  td.sgc .pill{white-space:normal;font-size:12px;padding:2px 9px}
   td.ref{max-width:560px;color:var(--ink)}
   td.ref .rp{display:flex;gap:8px;align-items:baseline}
   td.ref .rp+.rp{margin-top:6px}
@@ -108,7 +110,7 @@
   <section class="sec">
     <div class="cnt" id="cnt"></div>
     <div class="tw"><table>
-      <thead><tr><th>Fund Code</th><th>AMC</th><th>AIMC และกลุ่มย่อย</th><th>อ้างอิงตาม</th></tr></thead>
+      <thead><tr><th>Fund Code</th><th>AMC</th><th>AIMC</th><th>กลุ่มที่จัดใหม่</th><th>อ้างอิงตาม</th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
     <div id="foot"></div>
@@ -177,7 +179,8 @@ function row(f) {
   const mi = "";
   return `<tr><td><div class="nm">${esc(f.c)}${isNew(f) ? ` <span class="pill n">ใหม่ ${thd(f.new)}</span>` : ""}</div><div class="th">${esc(f.th)}</div><div class="en">${esc(f.en)}</div></td>
     <td class="amc">${esc(f.amc)}</td>
-    <td class="aimc">${f.aimc ? esc(f.aimc) : '<span class="none">ยังไม่มี</span>'}${f.sg && f.sg !== "ทั่วไป" ? `<div class="sg"><span class="pill${f.sk === "ธีม" ? " t" : ""}">${esc(f.sg)}</span></div>` : ""}</td>
+    <td class="aimc">${f.aimc ? esc(f.aimc) : '<span class="none">ยังไม่มี</span>'}</td>
+    <td class="sgc">${f.sg && f.sg !== "ทั่วไป" ? `<span class="pill${f.sk === "ธีม" ? " t" : ""}">${esc(f.sg)}</span>` : '<span class="none">-</span>'}</td>
     <td class="ref">${ref}${mi}</td></tr>`;
 }
 function kpi() {
