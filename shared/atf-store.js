@@ -66,8 +66,8 @@ window.UTFIT_ATF = (() => {
     const q = (c) => /[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c;
     const body = rows.slice(1).map(r => r.map((c, i) => {
       c = thDigit(c);
-      if (i === iD) c = thaiDate(c) || c;
-      else if (i === iV) c = c.replace(/\s/g, "").replace(/^−/, "-");
+      if (i === iV) c = c.replace(/\s/g, "").replace(/^−/, "-");
+      else c = thaiDate(c) || c;   // every date column (the tools read "date" before "Day of Date"): 1/9/2565 → 2022-09-01
       return q(c);
     }).join(","));
     return [head.map(q).join(","), ...body].join("\n");
