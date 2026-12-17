@@ -54,6 +54,29 @@
   .ov .sec:first-child{margin-top:0}
   .ov .sec b{font-family:var(--head);font-size:17px;color:var(--p)}
   .ov .sec span{color:var(--mute);font-size:13px}
+  .sum{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+  .sum a{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+  .sum a:hover{border-color:var(--p)}
+  .sum b{display:block;font-size:13.5px;font-weight:600;line-height:1.3}
+  .sum .n{font-family:var(--head);font-size:22px;margin-top:2px}
+  .sum .n small{font-size:12px;color:var(--mute);font-family:inherit;margin-left:4px}
+  .sum .bar{height:4px;border-radius:4px;background:#edf0f6;margin-top:6px;overflow:hidden}
+  .sum .bar i{display:block;height:100%;background:var(--p)}
+  .st{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-top:14px;overflow:hidden}
+  .st h3{display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:var(--p-50);font-size:16px}
+  .st h3 span{color:var(--mute);font-size:13px;font-weight:500}
+  .st table{width:100%;border-collapse:collapse}
+  .st td{padding:9px 18px;border-top:1px solid var(--line);vertical-align:top;font-size:14px}
+  .st td.a{width:300px;cursor:pointer;font-weight:600}
+  .st td.a:hover{color:var(--p)}
+  .st td.c{width:70px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+  .st td.g{line-height:2}
+  .chip{display:inline-flex;gap:6px;align-items:baseline;border-radius:99px;padding:1px 10px;margin:0 6px 0 0;font-size:12.5px;background:#eef1f7;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+  .chip:hover{background:#dfe5f1}
+  .chip.t{background:#fbf1d6;color:#7a5a12}
+  .chip.x{background:none;color:var(--mute);padding:1px 4px}
+  .chip i{font-style:normal;color:var(--mute);font-size:12px}
+  @media(max-width:900px){.sum{grid-template-columns:repeat(2,1fr)}.st td.a{width:auto}}
   .oc.rest .sr{grid-template-columns:1fr 34px}
   td .sg{margin-top:6px}
   td .sg .pill{font-size:12px;padding:1px 9px}
@@ -71,6 +94,8 @@
   td .en{font-size:12.5px;color:var(--mute);margin-top:1px;max-width:330px}
   td.amc{white-space:nowrap;color:var(--ink-2);font-size:13.5px}
   td.aimc{color:var(--ink-2);max-width:190px}
+  td.sgc{max-width:200px}
+  td.sgc .pill{white-space:normal;font-size:12px;padding:2px 9px}
   td.ref{max-width:560px;color:var(--ink)}
   td.ref .rp{display:flex;gap:8px;align-items:baseline}
   td.ref .rp+.rp{margin-top:6px}
@@ -108,7 +133,7 @@
   <section class="sec">
     <div class="cnt" id="cnt"></div>
     <div class="tw"><table>
-      <thead><tr><th>Fund Code</th><th>AMC</th><th>AIMC และกลุ่มย่อย</th><th>อ้างอิงตาม</th></tr></thead>
+      <thead><tr><th>Fund Code</th><th>AMC</th><th>AIMC</th><th>กลุ่มที่จัดใหม่</th><th>อ้างอิงตาม</th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
     <div id="foot"></div>
@@ -177,7 +202,8 @@ function row(f) {
   const mi = "";
   return `<tr><td><div class="nm">${esc(f.c)}${isNew(f) ? ` <span class="pill n">ใหม่ ${thd(f.new)}</span>` : ""}</div><div class="th">${esc(f.th)}</div><div class="en">${esc(f.en)}</div></td>
     <td class="amc">${esc(f.amc)}</td>
-    <td class="aimc">${f.aimc ? esc(f.aimc) : '<span class="none">ยังไม่มี</span>'}${f.sg && f.sg !== "ทั่วไป" ? `<div class="sg"><span class="pill${f.sk === "ธีม" ? " t" : ""}">${esc(f.sg)}</span></div>` : ""}</td>
+    <td class="aimc">${f.aimc ? esc(f.aimc) : '<span class="none">ยังไม่มี</span>'}</td>
+    <td class="sgc">${f.sg && f.sg !== "ทั่วไป" ? `<span class="pill${f.sk === "ธีม" ? " t" : ""}">${esc(f.sg)}</span>` : '<span class="none">-</span>'}</td>
     <td class="ref">${ref}${mi}</td></tr>`;
 }
 function kpi() {
@@ -238,22 +264,18 @@ function overview() {
     const A = {};
     D.forEach(f => { const a = f.aimc || NOAIMC; (A[a] ||= {}); A[a][f.sg] = (A[a][f.sg] || 0) + 1; });
     const tot = a => Object.values(A[a]).reduce((x, y) => x + y, 0);
-    const one = a => {
-      const av = a === NOAIMC ? "" : a;
-      const rows = Object.entries(A[a]).sort((x, y) => (["ทั่วไป", "ไม่มีดัชนี"].includes(x[0])) - (["ทั่วไป", "ไม่มีดัชนี"].includes(y[0])) || y[1] - x[1]).map(([g, n]) => ({
-        name: g, n, g: g === "ทั่วไป" || g === "ไม่มีดัชนี", th: D.some(f => f.sg === g && f.sk === "ธีม"), on: ca === av && cg === g,
-        click: `onclick='pick(${q(av)},${q(g)})'`}));
-      return card(a, tot(a), rows, `onclick='pick(${q(av)},"")'`);
-    };
-    const used = new Set();
-    html = SECS.map(([name, list]) => {
-      const keys = list.filter(a => A[a]).concat(name === "อื่นๆ" ? Object.keys(A).filter(a => !SECS.some(s => s[1].includes(a))).sort((a, b) => tot(b) - tot(a)) : []);
-      if (!keys.length) return "";
-      const split = keys.filter(a => Object.keys(A[a]).length > 1), rest = keys.filter(a => Object.keys(A[a]).length <= 1);
-      return `<div class="sec"><b>${esc(name)}</b><span>${keys.reduce((x, a) => x + tot(a), 0).toLocaleString()} กอง</span></div>` +
-        split.map(one).join("") + (rest.length ? card(split.length ? "หมวดอื่นในกลุ่มนี้" : name, rest.reduce((x, a) => x + tot(a), 0),
-          rest.map(a => ({name: a, n: tot(a), on: ca === a && !cg, click: `onclick='pick(${q(a === NOAIMC ? "" : a)},"")'`})), "", "rest") : "");
-    }).join("");
+    const secOf = a => (SECS.find(x => x[1].includes(a)) || ["อื่นๆ"])[0];
+    const S = SECS.map(([name]) => ({name, keys: Object.keys(A).filter(a => secOf(a) === name)
+      .sort((x, y) => { const L = SECS.find(z => z[0] === name)[1]; return ((L.indexOf(x) + 1) || 99) - ((L.indexOf(y) + 1) || 99) || tot(y) - tot(x); })}))
+      .filter(x => x.keys.length).map(x => ({...x, n: x.keys.reduce((t, a) => t + tot(a), 0)}));
+    const mx = Math.max(...S.map(x => x.n));
+    html = `<div class="sum">` + S.map((x, i) => `<a href="#sec${i}"><b>${esc(x.name)}</b><div class="n">${x.n.toLocaleString()}<small>กอง</small></div><div class="bar"><i style="width:${(x.n / mx * 100).toFixed(1)}%"></i></div></a>`).join("") + `</div>` +
+      S.map((x, i) => `<div class="st" id="sec${i}"><h3>${esc(x.name)}<span>${x.n.toLocaleString()} กอง</span></h3><table>` + x.keys.map(a => {
+        const av = a === NOAIMC ? "" : a;
+        const G = Object.entries(A[a]).filter(([g]) => g && g !== "ทั่วไป").sort((p, r) => (p[0] === "ไม่มีดัชนี") - (r[0] === "ไม่มีดัชนี") || r[1] - p[1]);
+        const chips = G.length ? G.map(([g, n]) => `<span class="chip${g === "ไม่มีดัชนี" ? " x" : D.some(f => f.sg === g && f.sk === "ธีม") ? " t" : ""}" onclick='pick(${q(av)},${q(g)})'>${esc(g)}<i>${n}</i></span>`).join("") : `<span class="chip x">ยังไม่แบ่งกลุ่ม</span>`;
+        return `<tr><td class="a" onclick='pick(${q(av)},"")'>${esc(a)}</td><td class="c">${tot(a)}</td><td class="g">${chips}</td></tr>`;
+      }).join("") + `</table></div>`).join("");
   } else {
     const G = {};
     D.filter(f => f.sk === "ธีม").forEach(f => { (G[f.tg] ||= {}); G[f.tg][f.sg] = (G[f.tg][f.sg] || 0) + 1; });
@@ -262,7 +284,7 @@ function overview() {
       return card(t, rows.reduce((x, r) => x + r.n, 0), rows, "");
     }).join("");
   }
-  document.getElementById("ov").innerHTML = html;
+  const ov = document.getElementById("ov"); ov.className = ovMode === "aimc" ? "" : "ov"; ov.innerHTML = html;
 }
 function view(v) {
   document.getElementById("vov").hidden = v !== "ov"; document.getElementById("vtb").hidden = v !== "tb";
