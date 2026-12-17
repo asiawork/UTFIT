@@ -269,7 +269,7 @@ function overview() {
       .sort((x, y) => { const L = SECS.find(z => z[0] === name)[1]; return ((L.indexOf(x) + 1) || 99) - ((L.indexOf(y) + 1) || 99) || tot(y) - tot(x); })}))
       .filter(x => x.keys.length).map(x => ({...x, n: x.keys.reduce((t, a) => t + tot(a), 0)}));
     const mx = Math.max(...S.map(x => x.n));
-    html = `<div class="sum">` + S.map((x, i) => `<a href="#sec${i}"><b>${esc(x.name)}</b><div class="n">${x.n.toLocaleString()}<small>กอง</small></div><div class="bar"><i style="width:${(x.n / mx * 100).toFixed(1)}%"></i></div></a>`).join("") + `</div>` +
+    html =
       S.map((x, i) => `<div class="st" id="sec${i}"><h3>${esc(x.name)}<span>${x.n.toLocaleString()} กอง</span></h3><table>` + x.keys.map(a => {
         const av = a === NOAIMC ? "" : a;
         const G = Object.entries(A[a]).filter(([g]) => g && g !== "ทั่วไป").sort((p, r) => (p[0] === "ไม่มีดัชนี") - (r[0] === "ไม่มีดัชนี") || r[1] - p[1]);
