@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-18",
+"updated": "2026-12-19",
 "funds": [
 {
 "id": "M1110_2569|",
@@ -20,7 +20,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1110_2569.pdf",
 "retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M1038_2569|",
@@ -419,6 +419,90 @@
 "ter": 1.66,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1150_2569.pdf",
 "retail": true,
+"seen": "2026-12-19"
+},
+{
+"id": "M1070_2569|",
+"name": "LHRING-UH",
+"proj": "กองทุนเปิด แอล เอช โกลบอล โกลด์ ไมเนอร์ส อิควิตี้ อันเฮดจ์",
+"amc": "แลนด์ แอนด์ เฮ้าส์",
+"risk": 7,
+"start": "2026-12-08",
+"end": "2026-12-18",
+"period_txt": "ทุกวันทำการ",
+"term": false,
+"tenor": null,
+"target": "ตราสารทุน สหรัฐอเมริกา",
+"master": "iShares MSCI Global Gold Miners ETF",
+"fx": "ไม่ป้องกันค่าเงิน",
+"fe": 1.605,
+"mg": 1.6,
+"ter": 2.098,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1070_2569.pdf",
+"retail": true,
+"seen": "2026-12-18"
+},
+{
+"id": "M1088_2569|",
+"name": "LHRINGRMF-UH",
+"proj": "กองทุนเปิด แอล เอช โกลบอล โกลด์ ไมเนอร์ส อิควิตี้ อันเฮดจ์ เพื่อการเลี้ยงชีพ",
+"amc": "แลนด์ แอนด์ เฮ้าส์",
+"risk": 7,
+"start": "2026-12-08",
+"end": "2026-12-18",
+"period_txt": "ทุกวันทำการ",
+"term": false,
+"tenor": null,
+"target": "ตราสารทุน สหรัฐอเมริกา",
+"master": "iShares MSCI Global Gold Miners ETF",
+"fx": "ไม่ป้องกันค่าเงิน",
+"fe": 0.0,
+"mg": 1.6,
+"ter": 2.098,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1088_2569.pdf",
+"retail": true,
+"seen": "2026-12-18"
+},
+{
+"id": "M0962_2569|",
+"name": "TEQT5M15",
+"proj": "กองทุนเปิด ทิสโก้ ไทย อิควิตี้ ทริกเกอร์ 5M#15",
+"amc": "ทิสโก้",
+"risk": 6,
+"start": "2026-12-14",
+"end": "2026-12-18",
+"period_txt": "ทุกวันทำการ",
+"term": false,
+"tenor": null,
+"target": "ตราสารทุน ในประเทศ",
+"master": null,
+"fx": null,
+"fe": 1.0,
+"mg": 1.605,
+"ter": 2.025,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M0962_2569.pdf",
+"retail": true,
+"seen": "2026-12-18"
+},
+{
+"id": "M1068_2569|",
+"name": "TLA-GEQRMF",
+"proj": "กองทุนเปิดทาลิส โกลบอล อิควิตี้ แอลโลเคชั่น เพื่อการเลี้ยงชีพ",
+"amc": "ทาลิส",
+"risk": 6,
+"start": "2026-12-09",
+"end": "2026-12-18",
+"period_txt": "ทุกวันทำการ",
+"term": false,
+"tenor": null,
+"target": "ตราสารทุน ต่างประเทศ",
+"master": null,
+"fx": "ไม่ป้องกันค่าเงิน",
+"fe": 0.0,
+"mg": 0.71,
+"ter": 1.91,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1068_2569.pdf",
+"retail": true,
 "seen": "2026-12-18"
 },
 {
@@ -440,7 +524,7 @@
 "ter": 0.11,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1189_2569.pdf",
 "retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M1225_2569|",
@@ -461,7 +545,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1225_2569.pdf",
 "retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M1238_2569|",
@@ -482,7 +566,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1238_2569.pdf",
 "retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M1216_2569|",
@@ -503,7 +587,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1216_2569.pdf",
 "retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M0979_2569|",
@@ -524,7 +608,7 @@
 "ter": 1.958,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M0979_2569.pdf",
 "retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M1212_2569|",
@@ -545,49 +629,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1212_2569.pdf",
 "retail": true,
-"seen": "2026-12-18"
-},
-{
-"id": "M1070_2569|",
-"name": "LHRING-UH",
-"proj": "กองทุนเปิด แอล เอช โกลบอล โกลด์ ไมเนอร์ส อิควิตี้ อันเฮดจ์",
-"amc": "แลนด์ แอนด์ เฮ้าส์",
-"risk": 7,
-"start": "2026-12-08",
-"end": null,
-"period_txt": "ทุกวันทำการ",
-"term": false,
-"tenor": null,
-"target": "ตราสารทุน สหรัฐอเมริกา",
-"master": "iShares MSCI Global Gold Miners ETF",
-"fx": "ไม่ป้องกันค่าเงิน",
-"fe": 1.605,
-"mg": 1.6,
-"ter": 2.098,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1070_2569.pdf",
-"retail": true,
-"seen": "2026-12-18"
-},
-{
-"id": "M1088_2569|",
-"name": "LHRINGRMF-UH",
-"proj": "กองทุนเปิด แอล เอช โกลบอล โกลด์ ไมเนอร์ส อิควิตี้ อันเฮดจ์ เพื่อการเลี้ยงชีพ",
-"amc": "แลนด์ แอนด์ เฮ้าส์",
-"risk": 7,
-"start": "2026-12-08",
-"end": null,
-"period_txt": "ทุกวันทำการ",
-"term": false,
-"tenor": null,
-"target": "ตราสารทุน สหรัฐอเมริกา",
-"master": "iShares MSCI Global Gold Miners ETF",
-"fx": "ไม่ป้องกันค่าเงิน",
-"fe": 0.0,
-"mg": 1.6,
-"ter": 2.098,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1088_2569.pdf",
-"retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M0609_2563|",
@@ -608,7 +650,7 @@
 "ter": null,
 "pros": null,
 "retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M0056_2565|",
@@ -629,7 +671,7 @@
 "ter": null,
 "pros": null,
 "retail": false,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M1221_2569|",
@@ -650,7 +692,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1221_2569.pdf",
 "retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M1223_2569|",
@@ -671,7 +713,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1223_2569.pdf",
 "retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 },
 {
 "id": "M1179_2569|",
@@ -692,49 +734,7 @@
 "ter": 0.4,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1179_2569.pdf",
 "retail": true,
-"seen": "2026-12-18"
-},
-{
-"id": "M0962_2569|",
-"name": "TEQT5M15",
-"proj": "กองทุนเปิด ทิสโก้ ไทย อิควิตี้ ทริกเกอร์ 5M#15",
-"amc": "ทิสโก้",
-"risk": 6,
-"start": "2026-12-14",
-"end": null,
-"period_txt": "ทุกวันทำการ",
-"term": false,
-"tenor": null,
-"target": "ตราสารทุน ในประเทศ",
-"master": null,
-"fx": null,
-"fe": 1.0,
-"mg": 1.605,
-"ter": 2.025,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M0962_2569.pdf",
-"retail": true,
-"seen": "2026-12-18"
-},
-{
-"id": "M1068_2569|",
-"name": "TLA-GEQRMF",
-"proj": "กองทุนเปิดทาลิส โกลบอล อิควิตี้ แอลโลเคชั่น เพื่อการเลี้ยงชีพ",
-"amc": "ทาลิส",
-"risk": 6,
-"start": "2026-12-09",
-"end": null,
-"period_txt": "ทุกวันทำการ",
-"term": false,
-"tenor": null,
-"target": "ตราสารทุน ต่างประเทศ",
-"master": null,
-"fx": "ไม่ป้องกันค่าเงิน",
-"fe": 0.0,
-"mg": 0.71,
-"ter": 1.91,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1068_2569.pdf",
-"retail": true,
-"seen": "2026-12-18"
+"seen": "2026-12-19"
 }
 ]
 }
