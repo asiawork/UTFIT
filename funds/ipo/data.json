@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-19",
+"updated": "2026-12-20",
 "funds": [
 {
 "id": "M1110_2569|",
@@ -20,7 +20,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1110_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M1038_2569|",
@@ -419,7 +419,7 @@
 "ter": 1.66,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1150_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M1070_2569|",
@@ -524,7 +524,7 @@
 "ter": 0.11,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1189_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M1225_2569|",
@@ -545,7 +545,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1225_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M1238_2569|",
@@ -566,7 +566,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1238_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M1216_2569|",
@@ -587,7 +587,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1216_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M0979_2569|",
@@ -608,7 +608,7 @@
 "ter": 1.958,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M0979_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M1212_2569|",
@@ -629,7 +629,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1212_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M0609_2563|",
@@ -650,7 +650,7 @@
 "ter": null,
 "pros": null,
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M0056_2565|",
@@ -671,7 +671,7 @@
 "ter": null,
 "pros": null,
 "retail": false,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M1221_2569|",
@@ -692,7 +692,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1221_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M1223_2569|",
@@ -713,7 +713,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1223_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 },
 {
 "id": "M1179_2569|",
@@ -734,7 +734,7 @@
 "ter": 0.4,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1179_2569.pdf",
 "retail": true,
-"seen": "2026-12-19"
+"seen": "2026-12-20"
 }
 ]
 }
