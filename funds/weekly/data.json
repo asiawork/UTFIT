@@ -45,7 +45,7 @@
     }
    ],
    "image": "charts/KKP-TECH-H.png",
-   "image_ver": "3282b028af",
+   "image_ver": "d8b29873d2",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 22.025,
@@ -85,7 +85,7 @@
      }
     ],
     "image": "charts/KKP-TECH-H-prev.png",
-    "image_ver": "232ee1e6bd",
+    "image_ver": "9333022dc9",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 22.1355,
@@ -126,7 +126,7 @@
      }
     ],
     "image": "charts/KKP-TECH-H-prev2.png",
-    "image_ver": "ed2a484ce5",
+    "image_ver": "66061a9ff0",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 22.5427,
@@ -183,7 +183,7 @@
     }
    ],
    "image": "charts/SCBNK225.png",
-   "image_ver": "e32d1b58a2",
+   "image_ver": "73bae0b7f8",
    "returns": {
     "as_of": "2026-12-17",
     "nav": 46.4813,
@@ -223,7 +223,7 @@
      }
     ],
     "image": "charts/SCBNK225-prev.png",
-    "image_ver": "1cfb744fd8",
+    "image_ver": "98f4baeb4e",
     "returns": {
      "as_of": "2026-12-15",
      "nav": 45.3929,
@@ -264,7 +264,7 @@
      }
     ],
     "image": "charts/SCBNK225-prev2.png",
-    "image_ver": "ef9193422b",
+    "image_ver": "99074d2ab5",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 45.6774,
@@ -321,7 +321,7 @@
     }
    ],
    "image": "charts/KKP-GHC-A.png",
-   "image_ver": "5fb3421396",
+   "image_ver": "46325e6e67",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 19.6451,
@@ -361,7 +361,7 @@
      }
     ],
     "image": "charts/KKP-GHC-A-prev.png",
-    "image_ver": "3603220001",
+    "image_ver": "c2a3f4d4c8",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 19.7539,
@@ -402,7 +402,7 @@
      }
     ],
     "image": "charts/KKP-GHC-A-prev2.png",
-    "image_ver": "59f0439005",
+    "image_ver": "b46d35b857",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 19.8146,
@@ -459,7 +459,7 @@
     }
    ],
    "image": "charts/MPDIVMF.png",
-   "image_ver": "56cf318919",
+   "image_ver": "fcca8c78aa",
    "returns": {
     "as_of": "2026-12-17",
     "nav": 10.7161,
@@ -499,7 +499,7 @@
      }
     ],
     "image": "charts/MPDIVMF-prev.png",
-    "image_ver": "2ee0d362be",
+    "image_ver": "3f5d5eacb8",
     "returns": {
      "as_of": "2026-12-15",
      "nav": 10.7978,
@@ -540,7 +540,7 @@
      }
     ],
     "image": "charts/MPDIVMF-prev2.png",
-    "image_ver": "3127eff0dc",
+    "image_ver": "ef67ba2338",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 10.7671,
@@ -582,7 +582,7 @@
    "last_nav": 15.7721,
    "levels": [],
    "image": "charts/B-BHARATA.png",
-   "image_ver": "d88de0093d",
+   "image_ver": "29bd2d6222",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 15.7721,
@@ -607,7 +607,7 @@
     "last_nav": 15.7716,
     "levels": [],
     "image": "charts/B-BHARATA-prev.png",
-    "image_ver": "01f3958101",
+    "image_ver": "1a916f2c21",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 15.7716,
@@ -642,7 +642,7 @@
      }
     ],
     "image": "charts/B-BHARATA-prev2.png",
-    "image_ver": "d54bbd8859",
+    "image_ver": "12773af41e",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 15.6789,
@@ -657,7 +657,7 @@
   },
   {
    "name": "ES-GTECH",
-   "recommend_date": "2026-12-21",
+   "recommend_date": "2026-12-22",
    "peers": [],
    "missing": {},
    "warnings": [],
@@ -668,7 +668,7 @@
     "proj_name_th": "กองทุนเปิดอีสท์สปริง Global Technology",
     "comp_name_th": "บริษัทหลักทรัพย์จัดการกองทุน อีสท์สปริง (ประเทศไทย) จำกัด",
     "name": "ES-GTECH",
-    "days": 87,
+    "days": 86,
     "warning": null
    },
    "axes": {
@@ -700,7 +700,7 @@
     }
    ],
    "image": "charts/ES-GTECH.png",
-   "image_ver": "2ebbbb800e",
+   "image_ver": "77b050bd8f",
    "returns": {
     "as_of": "2026-12-14",
     "nav": 26.9369,
@@ -741,7 +741,7 @@
      }
     ],
     "image": "charts/ES-GTECH-prev.png",
-    "image_ver": "7f0fbe81e7",
+    "image_ver": "9b2f833a64",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 27.0514,
@@ -783,7 +783,7 @@
      }
     ],
     "image": "charts/ES-GTECH-prev2.png",
-    "image_ver": "ef9cc238d6",
+    "image_ver": "9d0666dbc2",
     "returns": {
      "as_of": "2026-12-09",
      "nav": 27.6113,
