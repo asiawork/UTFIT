@@ -410,23 +410,15 @@
     "right": 0.9,
     "bottom": 0.1,
     "top": 0.97,
-    "ymin": -11.05163,
-    "ymax": 5.89753
+    "ymin": -0.20623,
+    "ymax": 4.05586
    },
    "base_nav": 15.248,
    "base_date": "2026-11-24",
    "last_nav": 15.7721,
-   "levels": [
-    {
-     "side": "support",
-     "nav": 13.6879,
-     "touches": 1,
-     "last_touch": "2026-10-26",
-     "basis": "swing"
-    }
-   ],
+   "levels": [],
    "image": "charts/B-BHARATA.png",
-   "image_ver": "1924bfe0a6",
+   "image_ver": "d88de0093d",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 15.7721,
@@ -443,23 +435,15 @@
      "right": 0.9,
      "bottom": 0.1,
      "top": 0.97,
-     "ymin": -11.05143,
-     "ymax": 5.89366
+     "ymin": -0.20603,
+     "ymax": 4.05199
     },
     "base_nav": 15.248,
     "base_date": "2026-11-24",
     "last_nav": 15.7716,
-    "levels": [
-     {
-      "side": "support",
-      "nav": 13.6879,
-      "touches": 1,
-      "last_touch": "2026-10-26",
-      "basis": "swing"
-     }
-    ],
+    "levels": [],
     "image": "charts/B-BHARATA-prev.png",
-    "image_ver": "cfac26f37e",
+    "image_ver": "01f3958101",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 15.7716,
