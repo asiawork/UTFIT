@@ -951,6 +951,10 @@ null
 "2026-12-21",
 null
 ],
+"DAOL-CHINASEMI": [
+"2026-12-21",
+null
+],
 "DAOL-CHINATECH": [
 "2026-12-21",
 null
@@ -2115,6 +2119,10 @@ null
 "2026-12-21",
 null
 ],
+"K-GNEXTUH": [
+"2026-12-21",
+null
+],
 "K-GOLD-A(A)": [
 "2026-12-21",
 null
@@ -3175,6 +3183,10 @@ null
 "2026-12-21",
 null
 ],
+"KKP SET50": [
+"2026-12-21",
+"API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
+],
 "KKP SIB-H": [
 "2026-12-21",
 null
@@ -3656,6 +3668,14 @@ null
 null
 ],
 "KT-NASDAQ-D": [
+"2026-12-21",
+"API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
+],
+"KT-NEWENERGY-A": [
+"2026-12-21",
+"API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
+],
+"KT-NEWENERGY-D": [
 "2026-12-21",
 "API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
 ],
@@ -4450,6 +4470,10 @@ null
 "LHQTUM-D": [
 "2026-12-21",
 "API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
+],
+"LHRING-UH": [
+"2026-12-21",
+null
 ],
 "LHROBOTE-A": [
 "2026-12-21",
@@ -5484,6 +5508,14 @@ null
 null
 ],
 "PRINCIPAL USEQ-D": [
+"2026-12-21",
+"API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
+],
+"PRINCIPAL USEQHI-A": [
+"2026-12-21",
+"API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
+],
+"PRINCIPAL USEQHI-D": [
 "2026-12-21",
 "API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
 ],
@@ -7059,6 +7091,10 @@ null
 "2026-12-21",
 null
 ],
+"THEALTHTECH": [
+"2026-12-21",
+null
+],
 "TINC-A": [
 "2026-12-21",
 null
@@ -7336,6 +7372,10 @@ null
 null
 ],
 "TLWORLD-X": [
+"2026-12-21",
+null
+],
+"TLWORLD100": [
 "2026-12-21",
 null
 ],
@@ -7926,6 +7966,14 @@ null
 "X-EQPRO": [
 "2026-12-21",
 null
+],
+"X-EQS-RA": [
+"2026-12-21",
+"API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
+],
+"X-EQS-RD": [
+"2026-12-21",
+"API ตอบกลับมาแต่ไม่มี NAV ของ class นี้ (ลองรัน selftest ดู field)"
 ],
 "X-JPTOPTECH": [
 "2026-12-21",
