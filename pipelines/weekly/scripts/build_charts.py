@@ -359,17 +359,22 @@ def chart_entry(f, series, today, suffix=""):
         start = start_date(s0, f["rec"])
     else:
         start = max(pd.Timestamp(today - timedelta(days=LOOKBACK_DAYS)), s0.index[0])
-    # เพิ่งแนะนำ (ยังไม่ครบ 1 เดือน) แสดงย้อนหลัง 3 เดือน ให้เห็นทิศทางก่อนวันแนะนำ
     view_from = start
-    if f["rec"] and (s0.index[-1] - pd.Timestamp(f["rec"])).days < NEW_FUND_DAYS:
-        view_from = start - pd.Timedelta(days=NEW_FUND_LOOKBACK)
+    chart_start = start   # วันที่เป็น 0% บนกราฟ
     # chart_from ใน funds.csv: เลือกช่วงกราฟเอง 3M 6M 1Y 2Y 3Y (นับย้อนจาก NAV ล่าสุด) หรือวันที่ YYYY-MM-DD
     cf = chart_from(f["chart_from"], s0.index[-1])
     if cf is not None:
         view_from = min(start, cf)
+    elif f["rec"] and (s0.index[-1] - pd.Timestamp(f["rec"])).days < NEW_FUND_DAYS:
+        # เพิ่งแนะนำ: กราฟปกติย้อนหลัง 1 เดือนจาก NAV ล่าสุด (0% ที่ต้นกราฟ ไม่มีเส้นวันแนะนำ)
+        # แนะนำครบ NEW_FUND_DAYS แล้วค่อยเปลี่ยนเป็นกราฟตั้งแต่วันแนะนำ
+        win = s0[s0.index >= s0.index[-1] - pd.Timedelta(days=NEW_FUND_LOOKBACK)]
+        chart_start = view_from = win.index[0]
     view_from = max(view_from, s0.index[0])
     img = f"charts/{slug(f['name'])}{suffix}.png"
-    e["axes"] = draw(f, series, start, OUT / img, view_from)
+    e["axes"] = draw(f, series, chart_start, OUT / img, view_from)
+    if chart_start != start:   # 0% บนกราฟไม่ใช่วันแนะนำ: หน้าเว็บใช้ค่านี้แปลง % ↔ NAV ของเส้นแนวรับแนวต้าน
+        e["chart_base_nav"] = round(float(s0[s0.index <= chart_start].iloc[-1]), 4)
     shown = s0[s0.index >= view_from]
     base_s = s0[s0.index <= start]
     e["base_nav"] = round(float(base_s.iloc[-1]), 4)    # NAV ที่ 0% บนกราฟ

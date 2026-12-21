@@ -625,23 +625,24 @@
      "right": 0.9,
      "bottom": 0.1,
      "top": 0.97,
-     "ymin": -11.03573,
-     "ymax": 5.58489
+     "ymin": -0.34121,
+     "ymax": 6.71049
     },
+    "chart_base_nav": 14.8852,
     "base_nav": 15.248,
     "base_date": "2026-11-24",
     "last_nav": 15.6789,
     "levels": [
      {
       "side": "support",
-      "nav": 13.6879,
+      "nav": 14.8852,
       "touches": 1,
-      "last_touch": "2026-10-26",
+      "last_touch": "2026-11-10",
       "basis": "low"
      }
     ],
     "image": "charts/B-BHARATA-prev2.png",
-    "image_ver": "0032d279fe",
+    "image_ver": "1ce147cfea",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 15.6789,
@@ -675,9 +676,10 @@
     "right": 0.9,
     "bottom": 0.1,
     "top": 0.97,
-    "ymin": -7.24146,
-    "ymax": 11.96418
+    "ymin": -14.53506,
+    "ymax": 3.16044
    },
+   "chart_base_nav": 29.2357,
    "base_nav": 26.9369,
    "base_date": "2026-12-14",
    "last_nav": 26.9369,
@@ -698,7 +700,7 @@
     }
    ],
    "image": "charts/ES-GTECH.png",
-   "image_ver": "10c62eaddb",
+   "image_ver": "8f51881c4f",
    "returns": {
     "as_of": "2026-12-14",
     "nav": 26.9369,
@@ -715,9 +717,10 @@
      "right": 0.9,
      "bottom": 0.1,
      "top": 0.97,
-     "ymin": -7.72125,
-     "ymax": 13.20456
+     "ymin": -13.74865,
+     "ymax": 5.81034
     },
+    "chart_base_nav": 28.9418,
     "base_nav": 27.0514,
     "base_date": "2026-12-11",
     "last_nav": 27.0514,
@@ -738,7 +741,7 @@
      }
     ],
     "image": "charts/ES-GTECH-prev.png",
-    "image_ver": "e23f9e2845",
+    "image_ver": "1de38d2904",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 27.0514,
@@ -756,9 +759,10 @@
      "right": 0.9,
      "bottom": 0.1,
      "top": 0.97,
-     "ymin": -9.59247,
-     "ymax": 10.909
+     "ymin": -13.77427,
+     "ymax": 5.77891
     },
+    "chart_base_nav": 28.9504,
     "base_nav": 27.6113,
     "base_date": "2026-12-09",
     "last_nav": 27.6113,
@@ -779,7 +783,7 @@
      }
     ],
     "image": "charts/ES-GTECH-prev2.png",
-    "image_ver": "9075996e17",
+    "image_ver": "34ce8bed00",
     "returns": {
      "as_of": "2026-12-09",
      "nav": 27.6113,

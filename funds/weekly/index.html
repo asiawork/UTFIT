@@ -348,8 +348,9 @@ function saveLevels() {
 }
 
 const sideOf = (nav) => nav >= current.last_nav ? "res" : "sup";
-const navToPct = (nav) => (nav / current.base_nav - 1) * 100;
-const pctToNav = (p) => current.base_nav * (1 + p / 100);
+const chartBase = () => current.chart_base_nav || current.base_nav;   // NAV ที่ 0% บนกราฟ
+const navToPct = (nav) => (nav / chartBase() - 1) * 100;
+const pctToNav = (p) => chartBase() * (1 + p / 100);
 function geo(W, H) {
   const a = current.axes;
   return { x0: a.left * W, x1: a.right * W, yt: (1 - a.top) * H, yb: (1 - a.bottom) * H, ymin: a.ymin, ymax: a.ymax };
