@@ -45,7 +45,7 @@
     }
    ],
    "image": "charts/KKP-TECH-H.png",
-   "image_ver": "d8b29873d2",
+   "image_ver": "3282b028af",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 22.025,
@@ -55,6 +55,47 @@
     "6M": -17.15626904183374,
     "1Y": 2.058784006079506,
     "since_rec": -17.31084739017642
+   },
+   "prev": {
+    "axes": {
+     "left": 0.015,
+     "right": 0.9,
+     "bottom": 0.1,
+     "top": 0.97,
+     "ymin": -21.95414,
+     "ymax": 11.7028
+    },
+    "base_nav": 26.6359,
+    "base_date": "2026-08-11",
+    "last_nav": 22.1355,
+    "levels": [
+     {
+      "side": "support",
+      "nav": 21.222,
+      "touches": 1,
+      "last_touch": "2026-11-20",
+      "basis": "swing"
+     },
+     {
+      "side": "resistance",
+      "nav": 22.8071,
+      "touches": 1,
+      "last_touch": "2026-11-05",
+      "basis": "swing"
+     }
+    ],
+    "image": "charts/KKP-TECH-H-prev.png",
+    "image_ver": "232ee1e6bd",
+    "returns": {
+     "as_of": "2026-12-14",
+     "nav": 22.1355,
+     "1W": -3.5885084104985254,
+     "1M": -8.451170235205074,
+     "3M": -15.767983804682029,
+     "6M": -18.756881744109222,
+     "1Y": 1.3275045203817726,
+     "since_rec": -16.895993752792283
+    }
    }
   },
   {
@@ -101,7 +142,7 @@
     }
    ],
    "image": "charts/SCBNK225.png",
-   "image_ver": "73bae0b7f8",
+   "image_ver": "e32d1b58a2",
    "returns": {
     "as_of": "2026-12-17",
     "nav": 46.4813,
@@ -111,6 +152,47 @@
     "6M": -16.20703206685945,
     "1Y": 20.818831406818994,
     "since_rec": 17.330798978180304
+   },
+   "prev": {
+    "axes": {
+     "left": 0.015,
+     "right": 0.9,
+     "bottom": 0.1,
+     "top": 0.97,
+     "ymin": -7.24221,
+     "ymax": 51.69438
+    },
+    "base_nav": 39.6156,
+    "base_date": "2025-11-11",
+    "last_nav": 45.3929,
+    "levels": [
+     {
+      "side": "support",
+      "nav": 39.9827,
+      "touches": 1,
+      "last_touch": "2026-03-23",
+      "basis": "swing"
+     },
+     {
+      "side": "resistance",
+      "nav": 48.063,
+      "touches": 3,
+      "last_touch": "2026-12-03",
+      "basis": "swing"
+     }
+    ],
+    "image": "charts/SCBNK225-prev.png",
+    "image_ver": "1cfb744fd8",
+    "returns": {
+     "as_of": "2026-12-15",
+     "nav": 45.3929,
+     "1W": -2.8981104952757075,
+     "1M": -4.946288346769978,
+     "3M": -8.174366526546617,
+     "6M": -16.248643901431002,
+     "1Y": 16.50198135676739,
+     "since_rec": 14.583396439786345
+    }
    }
   },
   {
@@ -157,7 +239,7 @@
     }
    ],
    "image": "charts/KKP-GHC-A.png",
-   "image_ver": "46325e6e67",
+   "image_ver": "5fb3421396",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 19.6451,
@@ -167,6 +249,47 @@
     "6M": 10.987384394614796,
     "1Y": 9.894050256203712,
     "since_rec": 13.529897884291975
+   },
+   "prev": {
+    "axes": {
+     "left": 0.015,
+     "right": 0.9,
+     "bottom": 0.1,
+     "top": 0.97,
+     "ymin": -5.99369,
+     "ymax": 23.24867
+    },
+    "base_nav": 17.3039,
+    "base_date": "2025-11-12",
+    "last_nav": 19.7539,
+    "levels": [
+     {
+      "side": "support",
+      "nav": 18.9932,
+      "touches": 1,
+      "last_touch": "2026-11-20",
+      "basis": "swing"
+     },
+     {
+      "side": "resistance",
+      "nav": 20.2926,
+      "touches": 2,
+      "last_touch": "2026-11-09",
+      "basis": "swing"
+     }
+    ],
+    "image": "charts/KKP-GHC-A-prev.png",
+    "image_ver": "3603220001",
+    "returns": {
+     "as_of": "2026-12-14",
+     "nav": 19.7539,
+     "1W": -4.071424755855347,
+     "1M": -2.629231095315776,
+     "3M": 3.7363987732638826,
+     "6M": 11.188724593467336,
+     "1Y": 11.086180233375531,
+     "since_rec": 14.158657874814363
+    }
    }
   },
   {
@@ -213,7 +336,7 @@
     }
    ],
    "image": "charts/MPDIVMF.png",
-   "image_ver": "fcca8c78aa",
+   "image_ver": "56cf318919",
    "returns": {
     "as_of": "2026-12-17",
     "nav": 10.7161,
@@ -223,6 +346,47 @@
     "6M": 0.26666417156331335,
     "1Y": 10.014783483563638,
     "since_rec": -2.8925357715694044
+   },
+   "prev": {
+    "axes": {
+     "left": 0.015,
+     "right": 0.9,
+     "bottom": 0.1,
+     "top": 0.97,
+     "ymin": -7.48569,
+     "ymax": 3.16443
+    },
+    "base_nav": 11.0353,
+    "base_date": "2026-07-21",
+    "last_nav": 10.7978,
+    "levels": [
+     {
+      "side": "support",
+      "nav": 10.2661,
+      "touches": 1,
+      "last_touch": "2026-10-14",
+      "basis": "swing"
+     },
+     {
+      "side": "resistance",
+      "nav": 11.2139,
+      "touches": 1,
+      "last_touch": "2026-09-18",
+      "basis": "high"
+     }
+    ],
+    "image": "charts/MPDIVMF-prev.png",
+    "image_ver": "2ee0d362be",
+    "returns": {
+     "as_of": "2026-12-15",
+     "nav": 10.7978,
+     "1W": 0.5606466994486636,
+     "1M": 1.690477760093434,
+     "3M": -1.9727465025283442,
+     "6M": 1.340215861098093,
+     "1Y": 10.539193104224886,
+     "since_rec": -2.152184353846287
+    }
    }
   },
   {
@@ -262,7 +426,7 @@
     }
    ],
    "image": "charts/B-BHARATA.png",
-   "image_ver": "cf3e2d3d78",
+   "image_ver": "1924bfe0a6",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 15.7721,
@@ -272,6 +436,40 @@
     "6M": 8.755852519945106,
     "1Y": 0.3991240913083782,
     "since_rec": 3.437172088142715
+   },
+   "prev": {
+    "axes": {
+     "left": 0.015,
+     "right": 0.9,
+     "bottom": 0.1,
+     "top": 0.97,
+     "ymin": -11.05143,
+     "ymax": 5.89366
+    },
+    "base_nav": 15.248,
+    "base_date": "2026-11-24",
+    "last_nav": 15.7716,
+    "levels": [
+     {
+      "side": "support",
+      "nav": 13.6879,
+      "touches": 1,
+      "last_touch": "2026-10-26",
+      "basis": "swing"
+     }
+    ],
+    "image": "charts/B-BHARATA-prev.png",
+    "image_ver": "cfac26f37e",
+    "returns": {
+     "as_of": "2026-12-14",
+     "nav": 15.7716,
+     "1W": 1.5550447196090111,
+     "1M": 4.741791520561045,
+     "3M": 9.167174262140755,
+     "6M": 9.193627671579986,
+     "1Y": -0.2668555312448695,
+     "since_rec": 3.433892969569774
+    }
    }
   }
  ]

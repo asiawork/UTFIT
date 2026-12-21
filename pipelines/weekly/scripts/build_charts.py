@@ -252,7 +252,15 @@ def draw(fund, series: dict, start: pd.Timestamp, path: Path, view_from=None):
         if len(s) < 2 or not base:
             continue
         y = (s / base - 1) * 100
-        ax.plot(y.index, y.values, color=color, lw=lw, zorder=z, solid_joinstyle="round")
+        if view_from < start:
+            # ช่วงก่อนวันแนะนำ: เส้นจาง ให้เห็นว่าไม่ได้นับรวมในผลตอบแทน
+            pre = y[y.index <= start]
+            ax.plot(pre.index, pre.values, color=color, lw=lw * 0.85, zorder=z - 1, alpha=0.35,
+                    solid_joinstyle="round")
+            y_main = y[y.index >= start]
+        else:
+            y_main = y
+        ax.plot(y_main.index, y_main.values, color=color, lw=lw, zorder=z, solid_joinstyle="round")
         tags.append((float(y.iloc[-1]), color, z))
         lo, hi = min(lo, y.min()), max(hi, y.max())
         x_end = max(x_end, y.index[-1])
@@ -309,6 +317,7 @@ def draw(fund, series: dict, start: pd.Timestamp, path: Path, view_from=None):
     lbl = f"{start.day} {start:%b %Y}"
     if view_from < start:   # ย้อนดูก่อนวันแนะนำ: ขีดเส้นตั้งที่วันแนะนำ ป้ายวันที่อยู่ใต้เส้นนั้น
         ax.axvline(start, color=NAVY, lw=0.8, ls=(0, (4, 3)), zorder=3)
+        ax.axvspan(view_from, start, color="#f1f2f5", lw=0, zorder=0.5)
     start_txt = ax.annotate(lbl, xy=(start, 0), xycoords=("data", "axes fraction"), xytext=(0, -3),
                             textcoords="offset points", ha="left" if view_from >= start else "center", va="top",
                             fontsize=6.5, fontweight="bold", color=NAVY, annotation_clip=False)
@@ -340,6 +349,41 @@ def draw(fund, series: dict, start: pd.Timestamp, path: Path, view_from=None):
             "ymin": round(ymin, 5), "ymax": round(ymax, 5)}
 
 
+def chart_entry(f, series, today, suffix=""):
+    """กราฟ + ตัวเลขของกองหนึ่ง จาก series ที่ให้มา (suffix "-prev" = ชุด NAV ก่อนหน้า 1 วัน)"""
+    e = {}
+    # เริ่มกราฟที่ NAV วันแนะนำ ถ้าวันนั้นไม่มี NAV ใช้วันทำการถัดไป
+    # ถ้ายังไม่มี NAV ตั้งแต่วันแนะนำ (เพิ่งแนะนำ) ใช้ NAV ล่าสุดที่มีไปก่อน
+    s0 = series[f["name"]]
+    if f["rec"]:
+        start = start_date(s0, f["rec"])
+    else:
+        start = max(pd.Timestamp(today - timedelta(days=LOOKBACK_DAYS)), s0.index[0])
+    # เพิ่งแนะนำ (ยังไม่ครบ 1 เดือน) แสดงย้อนหลัง 3 เดือน ให้เห็นทิศทางก่อนวันแนะนำ
+    view_from = start
+    if f["rec"] and (s0.index[-1] - pd.Timestamp(f["rec"])).days < NEW_FUND_DAYS:
+        view_from = start - pd.Timedelta(days=NEW_FUND_LOOKBACK)
+    # chart_from ใน funds.csv: เลือกช่วงกราฟเอง 3M 6M 1Y 2Y 3Y (นับย้อนจาก NAV ล่าสุด) หรือวันที่ YYYY-MM-DD
+    cf = chart_from(f["chart_from"], s0.index[-1])
+    if cf is not None:
+        view_from = min(start, cf)
+    view_from = max(view_from, s0.index[0])
+    img = f"charts/{slug(f['name'])}{suffix}.png"
+    e["axes"] = draw(f, series, start, OUT / img, view_from)
+    shown = s0[s0.index >= view_from]
+    base_s = s0[s0.index <= start]
+    e["base_nav"] = round(float(base_s.iloc[-1]), 4)    # NAV ที่ 0% บนกราฟ
+    e["base_date"] = base_s.index[-1].date().isoformat()  # วันของ NAV เริ่มต้น (อาจเป็นวันทำการก่อนวันแนะนำ)
+    e["last_nav"] = round(float(shown.iloc[-1]), 4)
+    e["levels"] = find_levels(shown)
+    e["image"] = img
+    # เวอร์ชันรูปจากเนื้อไฟล์ — รูปเปลี่ยนเมื่อไร URL เปลี่ยน เบราว์เซอร์จะไม่ใช้รูปเก่าจาก cache
+    e["image_ver"] = hashlib.md5((OUT / img).read_bytes()).hexdigest()[:10]
+    e["returns"] = returns(series[f["name"]], f["rec"])
+    print(f"chart {f['name']}{suffix}: NAV {e['returns']['as_of']} since rec {fmt_pct(e['returns']['since_rec'])}")
+    return e
+
+
 def main():
     funds = read_funds()
     report_p = ROOT / "data" / "fetch_report.json"
@@ -368,35 +412,13 @@ def main():
             "info": report.get("funds", {}).get(f["name"], {}),
         }
         if f["name"] in series:
-            # เริ่มกราฟที่ NAV วันแนะนำ ถ้าวันนั้นไม่มี NAV ใช้วันทำการถัดไป
-            # ถ้ายังไม่มี NAV ตั้งแต่วันแนะนำ (เพิ่งแนะนำ) ใช้ NAV ล่าสุดที่มีไปก่อน
-            s0 = series[f["name"]]
-            if f["rec"]:
-                start = start_date(s0, f["rec"])
-            else:
-                start = max(pd.Timestamp(today - timedelta(days=LOOKBACK_DAYS)), s0.index[0])
-            # เพิ่งแนะนำ (ยังไม่ครบ 1 เดือน) แสดงย้อนหลัง 3 เดือน ให้เห็นทิศทางก่อนวันแนะนำ
-            view_from = start
-            if f["rec"] and (s0.index[-1] - pd.Timestamp(f["rec"])).days < NEW_FUND_DAYS:
-                view_from = start - pd.Timedelta(days=NEW_FUND_LOOKBACK)
-            # chart_from ใน funds.csv: เลือกช่วงกราฟเอง 3M 6M 1Y 2Y 3Y (นับย้อนจาก NAV ล่าสุด) หรือวันที่ YYYY-MM-DD
-            cf = chart_from(f["chart_from"], s0.index[-1])
-            if cf is not None:
-                view_from = min(start, cf)
-            view_from = max(view_from, s0.index[0])
-            img = f"charts/{slug(f['name'])}.png"
-            entry["axes"] = draw(f, series, start, OUT / img, view_from)
-            shown = s0[s0.index >= view_from]
-            base_s = s0[s0.index <= start]
-            entry["base_nav"] = round(float(base_s.iloc[-1]), 4)    # NAV ที่ 0% บนกราฟ
-            entry["base_date"] = base_s.index[-1].date().isoformat()  # วันของ NAV เริ่มต้น (อาจเป็นวันทำการก่อนวันแนะนำ)
-            entry["last_nav"] = round(float(shown.iloc[-1]), 4)
-            entry["levels"] = find_levels(shown)
-            entry["image"] = img
-            # เวอร์ชันรูปจากเนื้อไฟล์ — รูปเปลี่ยนเมื่อไร URL เปลี่ยน เบราว์เซอร์จะไม่ใช้รูปเก่าจาก cache
-            entry["image_ver"] = hashlib.md5((OUT / img).read_bytes()).hexdigest()[:10]
-            entry["returns"] = returns(series[f["name"]], f["rec"])
-            print(f"chart {f['name']}: since rec {fmt_pct(entry['returns']['since_rec'])}")
+            entry.update(chart_entry(f, series, today))
+            # ชุดสำรอง: ตัด NAV วันล่าสุดของกองนี้ออก 1 วัน ให้หน้าเว็บเลือกใช้ได้เมื่อไฟล์หลักยังไม่มี NAV วันล่าสุด
+            last = series[f["name"]].index[-1]
+            prev = {n: v[v.index < last] for n, v in series.items()}
+            prev = {n: v for n, v in prev.items() if len(v) >= 2}
+            if f["name"] in prev:
+                entry["prev"] = chart_entry(f, prev, today, "-prev")
         out["funds"].append(entry)
 
     (OUT / "data.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))

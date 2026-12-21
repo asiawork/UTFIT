@@ -58,6 +58,11 @@
   .head { display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .head h2 { margin: 0; font-size: 22px; color: var(--navy); }
   .head .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .navpick { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin-top: 8px; }
+  .navpick button { font: inherit; font-size: 13px; border: 0; background: #fff; color: var(--ink); padding: 5px 12px; cursor: pointer; }
+  .navpick button + button { border-left: 1px solid var(--line); }
+  .navpick button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .chip .ret small { font-weight: 500; opacity: .75; }
   .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .btn { font: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--navy); }
   .btn.primary { background: var(--navy); color: #fff; }
@@ -153,6 +158,7 @@
       <div>
         <h2 id="title"></h2>
         <div class="sub" id="sub"></div>
+        <div class="navpick" id="navpick" role="group" aria-label="NAV ที่ใช้" hidden></div>
       </div>
       <div class="actions">
         <label class="tgl"><input type="checkbox" id="nameShow"> แสดงชื่อกองบนกราฟ</label>
@@ -194,6 +200,19 @@
 const $ = (id) => document.getElementById(id);
 const COLS = [["1W","1W"],["1M","1M"],["3M","3M"],["6M","6M"],["1Y","1Y"],["since_rec","ตั้งแต่แนะนำ"]];
 let DATA = null, current = null;
+/* เลือก NAV รายกอง: ล่าสุด หรือก่อนหน้า 1 วัน (f.prev จาก build_charts.py) ใช้กับกราฟ ตาราง Copy และ PowerPoint
+   จำไว้ระหว่างเปิดหน้านี้ รีเฟรชแล้วกลับเป็นล่าสุด */
+const NAVPICK = {};
+const viewOf = (f) => NAVPICK[f.name] === "prev" && f.prev ? { ...f, ...f.prev } : f;
+function refreshFunds() { DATA.funds = DATA.raw.map(viewOf); }
+function renderNavPick(raw) {
+  const el = $("navpick");
+  el.hidden = !raw.prev;
+  if (!raw.prev) { el.innerHTML = ""; return; }
+  const on = NAVPICK[raw.name] === "prev" ? "prev" : "last";
+  el.innerHTML = [["last", raw.returns], ["prev", raw.prev.returns]].map(([k, r], i) =>
+    `<button type="button" data-k="${k}" aria-pressed="${on === k}">${i ? "ก่อนหน้า" : "ล่าสุด"} ${thDate(r && r.as_of)}</button>`).join("");
+}
 
 const fmt = (v) => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
 const cls = (v) => v == null ? "" : v >= 0 ? "pos" : "neg";
@@ -216,6 +235,7 @@ function select(name) {
   const f = DATA.funds.find(x => x.name === name);
   if (!f) return;
   current = f;
+  renderNavPick(DATA.raw.find(x => x.name === name));
   document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.name === name));
   try { history.replaceState(null, "", "#" + encodeURIComponent(name)); } catch (e) {}
 
@@ -607,21 +627,33 @@ async function init() {
     $("asof").textContent = "ยังไม่มีข้อมูล – กด Run workflow ใน GitHub Actions";
     return;
   }
+  DATA.raw = DATA.funds;
+  refreshFunds();
+  renderTop();
+  $("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) select(b.dataset.name); });
+  $("navpick").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !current) return;
+    NAVPICK[current.name] = b.dataset.k;
+    refreshFunds(); renderTop(); select(current.name);
+  });
+
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  select(DATA.funds.some(f => f.name === fromHash) ? fromHash : DATA.funds[0].name);
+}
+
+function renderTop() {
   const asof = DATA.funds.map(f => f.returns && f.returns.as_of).filter(Boolean).sort().pop();
   $("asof").textContent = `NAV ณ ${thDate(asof)} · อัปเดต ${thDate(DATA.updated)}`;
-
+  const sel = current && current.name;
   $("chips").innerHTML = DATA.funds.map(f => {
     const warn = Object.keys(f.missing || {}).length || (f.warnings || []).length;
     const r = f.returns && f.returns.since_rec;
     const ret = (r == null || !isFinite(r)) ? "" :
       `<span class="ret ${r >= 0 ? "pos" : "neg"}" title="ผลตอบแทนตั้งแต่แนะนำ">${r >= 0 ? "+" : ""}${r.toFixed(2)}%</span>`;
-    return `<button class="chip" data-name="${f.name}" aria-pressed="false"><span class="nm">${f.name}${warn ? '<span class="dot" title="มีจุดต้องเช็ค"></span>' : ""}</span>${ret}</button>`;
+    const pick = NAVPICK[f.name] === "prev" && f.prev ? ` <small>${thDate(f.returns.as_of).slice(0, 5)}</small>` : "";
+    return `<button class="chip" data-name="${f.name}" aria-pressed="${f.name === sel}"><span class="nm">${f.name}${warn ? '<span class="dot" title="มีจุดต้องเช็ค"></span>' : ""}</span>${ret.replace("</span>", pick + "</span>")}</button>`;
   }).join("");
-  $("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) select(b.dataset.name); });
-
   renderTable();
-  const fromHash = decodeURIComponent(location.hash.slice(1));
-  select(DATA.funds.some(f => f.name === fromHash) ? fromHash : DATA.funds[0].name);
 }
 
 $("copy").addEventListener("click", copyImage);
