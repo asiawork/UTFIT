@@ -642,7 +642,7 @@
      }
     ],
     "image": "charts/B-BHARATA-prev2.png",
-    "image_ver": "1ce147cfea",
+    "image_ver": "d54bbd8859",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 15.6789,
@@ -700,7 +700,7 @@
     }
    ],
    "image": "charts/ES-GTECH.png",
-   "image_ver": "8f51881c4f",
+   "image_ver": "2ebbbb800e",
    "returns": {
     "as_of": "2026-12-14",
     "nav": 26.9369,
@@ -741,7 +741,7 @@
      }
     ],
     "image": "charts/ES-GTECH-prev.png",
-    "image_ver": "1de38d2904",
+    "image_ver": "7f0fbe81e7",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 27.0514,
@@ -783,7 +783,7 @@
      }
     ],
     "image": "charts/ES-GTECH-prev2.png",
-    "image_ver": "34ce8bed00",
+    "image_ver": "ef9cc238d6",
     "returns": {
      "as_of": "2026-12-09",
      "nav": 27.6113,

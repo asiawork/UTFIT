@@ -233,7 +233,7 @@ def find_levels(s: pd.Series):
     return out
 
 
-def draw(fund, series: dict, start: pd.Timestamp, path: Path, view_from=None):
+def draw(fund, series: dict, start: pd.Timestamp, path: Path, view_from=None, mark_start=True):
     """start = วันที่เป็น 0% (วันแนะนำ) view_from = วันแรกที่แสดงบนกราฟ (กองที่เพิ่งแนะนำย้อนดูก่อนวันแนะนำได้)"""
     view_from = min(view_from, start) if view_from is not None else start
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7})
@@ -320,7 +320,8 @@ def draw(fund, series: dict, start: pd.Timestamp, path: Path, view_from=None):
         ax.axvspan(view_from, start, color="#f1f2f5", lw=0, zorder=0.5)
     start_txt = ax.annotate(lbl, xy=(start, 0), xycoords=("data", "axes fraction"), xytext=(0, -3),
                             textcoords="offset points", ha="left" if view_from >= start else "center", va="top",
-                            fontsize=6.5, fontweight="bold", color=NAVY, annotation_clip=False)
+                            fontsize=6.5, fontweight="bold" if mark_start else "normal",
+                            color=NAVY if mark_start else MUTED, annotation_clip=False)
 
     # ซ่อนเฉพาะตัวเลขแกนที่ทับ tag / ป้ายวันแนะนำจริงๆ
     fig.subplots_adjust(left=0.015, right=0.90, top=0.97, bottom=0.10)
@@ -372,7 +373,8 @@ def chart_entry(f, series, today, suffix=""):
         chart_start = view_from = win.index[0]
     view_from = max(view_from, s0.index[0])
     img = f"charts/{slug(f['name'])}{suffix}.png"
-    e["axes"] = draw(f, series, chart_start, OUT / img, view_from)
+    # mark_start=False: ต้นกราฟไม่ใช่วันแนะนำ ไม่เน้นวันที่ตรงนั้น
+    e["axes"] = draw(f, series, chart_start, OUT / img, view_from, mark_start=chart_start == start)
     if chart_start != start:   # 0% บนกราฟไม่ใช่วันแนะนำ: หน้าเว็บใช้ค่านี้แปลง % ↔ NAV ของเส้นแนวรับแนวต้าน
         e["chart_base_nav"] = round(float(s0[s0.index <= chart_start].iloc[-1]), 4)
     shown = s0[s0.index >= view_from]
