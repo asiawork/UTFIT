@@ -61,6 +61,7 @@
   .navpick { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .navpick[hidden] { display: none; }
   .navpick .lbl { font-size: 13px; color: var(--muted, #6b7280); }
+  .navpick button small { display: block; font-size: 11.5px; opacity: .8; line-height: 1.3; }
   .navpick .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
   .navpick button { font: inherit; font-size: 13px; border: 0; background: #fff; color: var(--ink); padding: 5px 12px; cursor: pointer; }
   .navpick button + button { border-left: 1px solid var(--line); }
@@ -217,7 +218,8 @@ function renderNavPick(raw) {
   const opts = [["last", raw.returns], ...["prev", "prev2"].filter(k => raw[k]).map(k => [k, raw[k].returns])];
   const on = opts.some(([k]) => k === NAVPICK[raw.name]) ? NAVPICK[raw.name] : "last";
   el.innerHTML = `<span class="lbl">NAV</span><span class="seg">` + opts.map(([k, r], i) =>
-    `<button type="button" data-k="${k}" aria-pressed="${on === k}">${i ? "" : "ล่าสุด "}${dMon(r && r.as_of)}</button>`).join("") + `</span>`;
+    `<button type="button" data-k="${k}" aria-pressed="${on === k}">${i ? "" : "ล่าสุด "}${dMon(r && r.as_of)}` +
+    (r && r.since_rec != null && isFinite(r.since_rec) ? `<small>(${fmt(r.since_rec)})</small>` : "") + `</button>`).join("") + `</span>`;
 }
 
 const fmt = (v) => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
