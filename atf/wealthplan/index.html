@@ -1775,6 +1775,7 @@ function drawRebound(r){
 const RB_BENCH = [
   {id: 'sp', file: 'SCBS-P500A', name: 'S&P 500', fund: 'SCBS&P500A', c: '#8ea2c3'},
   {id: 'nd', file: 'K-USXNDQ-A-A', name: 'Nasdaq 100', fund: 'K-USXNDQ-A(A)', c: '#b39cc4'},
+  {id: 'gt', file: 'ES-GTECH', name: 'ES-GTECH', fund: null, c: '#9cbfa7'},   // a fund itself (asia 2026-12-21), no index behind it
 ];
 const RB_IX_MED = -0.10;   // asia: indices use -10% as their Median
 function rbBenchLoad(b){
@@ -2069,7 +2070,7 @@ function reboundPage(root){
     root.innerHTML = `<div class="rbp-pick">
         <div class="rbp-row"><div class="rbp-top"><div class="rbp-grp"><span>แผน</span><div class="rbp-pl"><div class="rbp-seg" role="radiogroup" aria-label="แผน">${plans.map(p => btn(p.id, 'แผน ' + p.no, p.name)).join('')}</div><div class="rbp-seg rbp-diyb">${btn('diy', '<span class="dtag">DIY</span>จัดสัดส่วนเอง')}</div></div></div>
         <div class="rbp-grp"><span>โมเดล</span><div class="rbp-seg" role="radiogroup" aria-label="โมเดล">${models.map(m => btn(m, m)).join('')}</div></div>
-        <div class="rbp-grp"><span>ดัชนี</span><div class="rbp-seg rbp-ix" role="radiogroup" aria-label="ดัชนี">${RB_BENCH.map(b => btn('ix-' + b.id, `${b.name}<small>(${b.fund})</small>`, 'ใช้ NAV ของกองทุน ' + b.fund + ' แทนดัชนี ใช้ Median −10%')).join('')}</div></div></div>
+        <div class="rbp-grp"><span>ดัชนี</span><div class="rbp-seg rbp-ix" role="radiogroup" aria-label="ดัชนี">${RB_BENCH.map(b => btn('ix-' + b.id, b.fund ? `${b.name}<small>(${b.fund})</small>` : b.name, b.fund ? 'ใช้ NAV ของกองทุน ' + b.fund + ' แทนดัชนี ใช้ Median −10%' : 'NAV ของกองทุน ใช้ Median −10%')).join('')}</div></div></div>
         ${RBP.sel === 'diy' ? `<div class="rbp-diy"><span class="rbd-l">สัดส่วน DIY</span><div class="rbd-sum">${dms.map(m => `<span class="rbd-c"><b>${m}</b>${fmtNum(+dw[m])}%</span>`).join('')}</div><button class="chip" data-dedit>แก้สัดส่วน</button></div>` : ''}</div>
         <div id="rbpPeriod" class="rbp-per"></div></div>
       <section class="eq rb-sec" id="rb">${R ? '' : hint()}</section>`;
