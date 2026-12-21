@@ -45,7 +45,7 @@
     }
    ],
    "image": "charts/KKP-TECH-H.png",
-   "image_ver": "3282b028af",
+   "image_ver": "d8b29873d2",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 22.025,
@@ -85,7 +85,7 @@
      }
     ],
     "image": "charts/KKP-TECH-H-prev.png",
-    "image_ver": "232ee1e6bd",
+    "image_ver": "9333022dc9",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 22.1355,
@@ -126,7 +126,7 @@
      }
     ],
     "image": "charts/KKP-TECH-H-prev2.png",
-    "image_ver": "ed2a484ce5",
+    "image_ver": "66061a9ff0",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 22.5427,
@@ -183,7 +183,7 @@
     }
    ],
    "image": "charts/SCBNK225.png",
-   "image_ver": "e32d1b58a2",
+   "image_ver": "73bae0b7f8",
    "returns": {
     "as_of": "2026-12-17",
     "nav": 46.4813,
@@ -223,7 +223,7 @@
      }
     ],
     "image": "charts/SCBNK225-prev.png",
-    "image_ver": "1cfb744fd8",
+    "image_ver": "98f4baeb4e",
     "returns": {
      "as_of": "2026-12-15",
      "nav": 45.3929,
@@ -264,7 +264,7 @@
      }
     ],
     "image": "charts/SCBNK225-prev2.png",
-    "image_ver": "ef9193422b",
+    "image_ver": "99074d2ab5",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 45.6774,
@@ -321,7 +321,7 @@
     }
    ],
    "image": "charts/KKP-GHC-A.png",
-   "image_ver": "5fb3421396",
+   "image_ver": "46325e6e67",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 19.6451,
@@ -361,7 +361,7 @@
      }
     ],
     "image": "charts/KKP-GHC-A-prev.png",
-    "image_ver": "3603220001",
+    "image_ver": "c2a3f4d4c8",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 19.7539,
@@ -402,7 +402,7 @@
      }
     ],
     "image": "charts/KKP-GHC-A-prev2.png",
-    "image_ver": "59f0439005",
+    "image_ver": "b46d35b857",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 19.8146,
@@ -459,7 +459,7 @@
     }
    ],
    "image": "charts/MPDIVMF.png",
-   "image_ver": "56cf318919",
+   "image_ver": "fcca8c78aa",
    "returns": {
     "as_of": "2026-12-17",
     "nav": 10.7161,
@@ -499,7 +499,7 @@
      }
     ],
     "image": "charts/MPDIVMF-prev.png",
-    "image_ver": "2ee0d362be",
+    "image_ver": "3f5d5eacb8",
     "returns": {
      "as_of": "2026-12-15",
      "nav": 10.7978,
@@ -540,7 +540,7 @@
      }
     ],
     "image": "charts/MPDIVMF-prev2.png",
-    "image_ver": "3127eff0dc",
+    "image_ver": "ef67ba2338",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 10.7671,
@@ -582,7 +582,7 @@
    "last_nav": 15.7721,
    "levels": [],
    "image": "charts/B-BHARATA.png",
-   "image_ver": "d88de0093d",
+   "image_ver": "29bd2d6222",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 15.7721,
@@ -607,7 +607,7 @@
     "last_nav": 15.7716,
     "levels": [],
     "image": "charts/B-BHARATA-prev.png",
-    "image_ver": "01f3958101",
+    "image_ver": "1a916f2c21",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 15.7716,
@@ -641,7 +641,7 @@
      }
     ],
     "image": "charts/B-BHARATA-prev2.png",
-    "image_ver": "5b73e3dd0c",
+    "image_ver": "bfac41777d",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 15.6789,
@@ -651,6 +651,144 @@
      "6M": 10.208342119691283,
      "1Y": -0.38944867282498796,
      "since_rec": 2.825944386149004
+    }
+   }
+  },
+  {
+   "name": "ES-GTECH",
+   "recommend_date": "2026-12-21",
+   "peers": [],
+   "missing": {},
+   "warnings": [],
+   "info": {
+    "proj_id": "M0692_2562",
+    "proj_abbr_name": "ES-GTECH",
+    "fund_class_name": "",
+    "proj_name_th": "กองทุนเปิดอีสท์สปริง Global Technology",
+    "comp_name_th": "บริษัทหลักทรัพย์จัดการกองทุน อีสท์สปริง (ประเทศไทย) จำกัด",
+    "name": "ES-GTECH",
+    "days": 87,
+    "warning": null
+   },
+   "axes": {
+    "left": 0.015,
+    "right": 0.9,
+    "bottom": 0.1,
+    "top": 0.97,
+    "ymin": -9.19592,
+    "ymax": 50.40182
+   },
+   "base_nav": 26.9369,
+   "base_date": "2026-12-14",
+   "last_nav": 26.9369,
+   "levels": [
+    {
+     "side": "support",
+     "nav": 25.2366,
+     "touches": 1,
+     "last_touch": "2026-11-20",
+     "basis": "swing"
+    },
+    {
+     "side": "resistance",
+     "nav": 27.6587,
+     "touches": 1,
+     "last_touch": "2026-11-05",
+     "basis": "swing"
+    }
+   ],
+   "image": "charts/ES-GTECH.png",
+   "image_ver": "975d210348",
+   "returns": {
+    "as_of": "2026-12-14",
+    "nav": 26.9369,
+    "1W": -4.803825248619953,
+    "1M": -7.862989427309763,
+    "3M": -21.459665450813336,
+    "6M": -32.81881688651458,
+    "1Y": 14.445402750574644,
+    "since_rec": 0.0
+   },
+   "prev": {
+    "axes": {
+     "left": 0.015,
+     "right": 0.9,
+     "bottom": 0.1,
+     "top": 0.97,
+     "ymin": -9.58027,
+     "ymax": 49.76522
+    },
+    "base_nav": 27.0514,
+    "base_date": "2026-12-11",
+    "last_nav": 27.0514,
+    "levels": [
+     {
+      "side": "support",
+      "nav": 25.2366,
+      "touches": 1,
+      "last_touch": "2026-11-20",
+      "basis": "swing"
+     },
+     {
+      "side": "resistance",
+      "nav": 27.6587,
+      "touches": 1,
+      "last_touch": "2026-11-05",
+      "basis": "swing"
+     }
+    ],
+    "image": "charts/ES-GTECH-prev.png",
+    "image_ver": "ca29fd24ff",
+    "returns": {
+     "as_of": "2026-12-11",
+     "nav": 27.0514,
+     "1W": -4.39917727468705,
+     "1M": -6.531729194452318,
+     "3M": -23.557919187523492,
+     "6M": -29.525198973544008,
+     "1Y": 9.942694574273524,
+     "since_rec": 0.0
+    }
+   },
+   "prev2": {
+    "axes": {
+     "left": 0.015,
+     "right": 0.9,
+     "bottom": 0.1,
+     "top": 0.97,
+     "ymin": -11.41379,
+     "ymax": 46.72829
+    },
+    "base_nav": 27.6113,
+    "base_date": "2026-12-09",
+    "last_nav": 27.6113,
+    "levels": [
+     {
+      "side": "support",
+      "nav": 25.2366,
+      "touches": 1,
+      "last_touch": "2026-11-20",
+      "basis": "swing"
+     },
+     {
+      "side": "resistance",
+      "nav": 29.6052,
+      "touches": 2,
+      "last_touch": "2026-12-03",
+      "basis": "swing"
+     }
+    ],
+    "image": "charts/ES-GTECH-prev2.png",
+    "image_ver": "a853e1439a",
+    "returns": {
+     "as_of": "2026-12-09",
+     "nav": 27.6113,
+     "1W": -3.6389334822363395,
+     "1M": -4.625497402453849,
+     "3M": -23.299600821136202,
+     "6M": -24.14102895198115,
+     "1Y": 13.326410664740362,
+     "since_rec": 0.0
     }
    }
   }

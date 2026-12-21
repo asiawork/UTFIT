@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-21T02:11:00.206752Z",
+ "run_at": "2026-12-21T03:59:15.449022Z",
  "funds": {
   "KKP TECH-H": {
    "proj_id": "M0471_2563",
@@ -49,6 +49,16 @@
    "comp_name_th": "บริษัทหลักทรัพย์จัดการกองทุนรวม  บัวหลวง จำกัด",
    "name": "B-BHARATA",
    "days": 88,
+   "warning": null
+  },
+  "ES-GTECH": {
+   "proj_id": "M0692_2562",
+   "proj_abbr_name": "ES-GTECH",
+   "fund_class_name": "",
+   "proj_name_th": "กองทุนเปิดอีสท์สปริง Global Technology",
+   "comp_name_th": "บริษัทหลักทรัพย์จัดการกองทุน อีสท์สปริง (ประเทศไทย) จำกัด",
+   "name": "ES-GTECH",
+   "days": 87,
    "warning": null
   }
  },
