@@ -45,7 +45,7 @@
     }
    ],
    "image": "charts/KKP-TECH-H.png",
-   "image_ver": "d8b29873d2",
+   "image_ver": "3282b028af",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 22.025,
@@ -85,7 +85,7 @@
      }
     ],
     "image": "charts/KKP-TECH-H-prev.png",
-    "image_ver": "9333022dc9",
+    "image_ver": "232ee1e6bd",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 22.1355,
@@ -126,7 +126,7 @@
      }
     ],
     "image": "charts/KKP-TECH-H-prev2.png",
-    "image_ver": "66061a9ff0",
+    "image_ver": "ed2a484ce5",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 22.5427,
@@ -183,7 +183,7 @@
     }
    ],
    "image": "charts/SCBNK225.png",
-   "image_ver": "73bae0b7f8",
+   "image_ver": "e32d1b58a2",
    "returns": {
     "as_of": "2026-12-17",
     "nav": 46.4813,
@@ -223,7 +223,7 @@
      }
     ],
     "image": "charts/SCBNK225-prev.png",
-    "image_ver": "98f4baeb4e",
+    "image_ver": "1cfb744fd8",
     "returns": {
      "as_of": "2026-12-15",
      "nav": 45.3929,
@@ -264,7 +264,7 @@
      }
     ],
     "image": "charts/SCBNK225-prev2.png",
-    "image_ver": "99074d2ab5",
+    "image_ver": "ef9193422b",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 45.6774,
@@ -321,7 +321,7 @@
     }
    ],
    "image": "charts/KKP-GHC-A.png",
-   "image_ver": "46325e6e67",
+   "image_ver": "5fb3421396",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 19.6451,
@@ -361,7 +361,7 @@
      }
     ],
     "image": "charts/KKP-GHC-A-prev.png",
-    "image_ver": "c2a3f4d4c8",
+    "image_ver": "3603220001",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 19.7539,
@@ -402,7 +402,7 @@
      }
     ],
     "image": "charts/KKP-GHC-A-prev2.png",
-    "image_ver": "b46d35b857",
+    "image_ver": "59f0439005",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 19.8146,
@@ -459,7 +459,7 @@
     }
    ],
    "image": "charts/MPDIVMF.png",
-   "image_ver": "fcca8c78aa",
+   "image_ver": "56cf318919",
    "returns": {
     "as_of": "2026-12-17",
     "nav": 10.7161,
@@ -499,7 +499,7 @@
      }
     ],
     "image": "charts/MPDIVMF-prev.png",
-    "image_ver": "3f5d5eacb8",
+    "image_ver": "2ee0d362be",
     "returns": {
      "as_of": "2026-12-15",
      "nav": 10.7978,
@@ -540,7 +540,7 @@
      }
     ],
     "image": "charts/MPDIVMF-prev2.png",
-    "image_ver": "ef67ba2338",
+    "image_ver": "3127eff0dc",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 10.7671,
@@ -582,7 +582,7 @@
    "last_nav": 15.7721,
    "levels": [],
    "image": "charts/B-BHARATA.png",
-   "image_ver": "29bd2d6222",
+   "image_ver": "d88de0093d",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 15.7721,
@@ -607,7 +607,7 @@
     "last_nav": 15.7716,
     "levels": [],
     "image": "charts/B-BHARATA-prev.png",
-    "image_ver": "1a916f2c21",
+    "image_ver": "01f3958101",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 15.7716,
@@ -637,11 +637,11 @@
       "nav": 13.6879,
       "touches": 1,
       "last_touch": "2026-10-26",
-      "basis": "swing"
+      "basis": "low"
      }
     ],
     "image": "charts/B-BHARATA-prev2.png",
-    "image_ver": "bfac41777d",
+    "image_ver": "0032d279fe",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 15.6789,
@@ -675,8 +675,8 @@
     "right": 0.9,
     "bottom": 0.1,
     "top": 0.97,
-    "ymin": -9.19592,
-    "ymax": 50.40182
+    "ymin": -7.24146,
+    "ymax": 11.96418
    },
    "base_nav": 26.9369,
    "base_date": "2026-12-14",
@@ -684,21 +684,21 @@
    "levels": [
     {
      "side": "support",
-     "nav": 25.2366,
-     "touches": 1,
-     "last_touch": "2026-11-20",
+     "nav": 25.4526,
+     "touches": 2,
+     "last_touch": "2026-11-25",
      "basis": "swing"
     },
     {
      "side": "resistance",
-     "nav": 27.6587,
+     "nav": 29.4087,
      "touches": 1,
-     "last_touch": "2026-11-05",
+     "last_touch": "2026-12-03",
      "basis": "swing"
     }
    ],
    "image": "charts/ES-GTECH.png",
-   "image_ver": "975d210348",
+   "image_ver": "10c62eaddb",
    "returns": {
     "as_of": "2026-12-14",
     "nav": 26.9369,
@@ -715,8 +715,8 @@
      "right": 0.9,
      "bottom": 0.1,
      "top": 0.97,
-     "ymin": -9.58027,
-     "ymax": 49.76522
+     "ymin": -7.72125,
+     "ymax": 13.20456
     },
     "base_nav": 27.0514,
     "base_date": "2026-12-11",
@@ -731,14 +731,14 @@
      },
      {
       "side": "resistance",
-      "nav": 27.6587,
+      "nav": 29.4087,
       "touches": 1,
-      "last_touch": "2026-11-05",
+      "last_touch": "2026-12-03",
       "basis": "swing"
      }
     ],
     "image": "charts/ES-GTECH-prev.png",
-    "image_ver": "ca29fd24ff",
+    "image_ver": "e23f9e2845",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 27.0514,
@@ -756,8 +756,8 @@
      "right": 0.9,
      "bottom": 0.1,
      "top": 0.97,
-     "ymin": -11.41379,
-     "ymax": 46.72829
+     "ymin": -9.59247,
+     "ymax": 10.909
     },
     "base_nav": 27.6113,
     "base_date": "2026-12-09",
@@ -772,14 +772,14 @@
      },
      {
       "side": "resistance",
-      "nav": 29.6052,
-      "touches": 2,
+      "nav": 29.4087,
+      "touches": 1,
       "last_touch": "2026-12-03",
       "basis": "swing"
      }
     ],
     "image": "charts/ES-GTECH-prev2.png",
-    "image_ver": "a853e1439a",
+    "image_ver": "9075996e17",
     "returns": {
      "as_of": "2026-12-09",
      "nav": 27.6113,
