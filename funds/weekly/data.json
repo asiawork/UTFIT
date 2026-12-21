@@ -27,36 +27,77 @@
    },
    "base_nav": 26.6359,
    "base_date": "2026-08-11",
-   "last_nav": 22.025,
+   "last_nav": 23.8605,
    "levels": [
     {
      "side": "support",
-     "nav": 21.222,
-     "touches": 1,
-     "last_touch": "2026-11-20",
-     "basis": "swing"
-    },
-    {
-     "side": "resistance",
      "nav": 22.8071,
      "touches": 1,
      "last_touch": "2026-11-05",
      "basis": "swing"
+    },
+    {
+     "side": "resistance",
+     "nav": 24.6381,
+     "touches": 1,
+     "last_touch": "2026-11-12",
+     "basis": "swing"
     }
    ],
    "image": "charts/KKP-TECH-H.png",
-   "image_ver": "d8b29873d2",
+   "image_ver": "a876eb24e1",
    "returns": {
-    "as_of": "2026-12-15",
-    "nav": 22.025,
-    "1W": -3.771796070481437,
-    "1M": -8.90818027288256,
-    "3M": -15.789513930574618,
-    "6M": -17.15626904183374,
-    "1Y": 2.058784006079506,
-    "since_rec": -17.31084739017642
+    "as_of": "2026-12-17",
+    "nav": 23.8605,
+    "1W": 3.696219035202075,
+    "1M": 3.1109824291504884,
+    "3M": -10.561471768979057,
+    "6M": -12.188793817278498,
+    "1Y": 12.85669014251052,
+    "since_rec": -10.419771811727784
    },
    "prev": {
+    "axes": {
+     "left": 0.015,
+     "right": 0.9,
+     "bottom": 0.1,
+     "top": 0.97,
+     "ymin": -21.95414,
+     "ymax": 11.7028
+    },
+    "base_nav": 26.6359,
+    "base_date": "2026-08-11",
+    "last_nav": 22.025,
+    "levels": [
+     {
+      "side": "support",
+      "nav": 21.222,
+      "touches": 1,
+      "last_touch": "2026-11-20",
+      "basis": "swing"
+     },
+     {
+      "side": "resistance",
+      "nav": 22.8071,
+      "touches": 1,
+      "last_touch": "2026-11-05",
+      "basis": "swing"
+     }
+    ],
+    "image": "charts/KKP-TECH-H-prev.png",
+    "image_ver": "3282b028af",
+    "returns": {
+     "as_of": "2026-12-15",
+     "nav": 22.025,
+     "1W": -3.771796070481437,
+     "1M": -8.90818027288256,
+     "3M": -15.789513930574618,
+     "6M": -17.15626904183374,
+     "1Y": 2.058784006079506,
+     "since_rec": -17.31084739017642
+    }
+   },
+   "prev2": {
     "axes": {
      "left": 0.015,
      "right": 0.9,
@@ -84,8 +125,8 @@
       "basis": "swing"
      }
     ],
-    "image": "charts/KKP-TECH-H-prev.png",
-    "image_ver": "9333022dc9",
+    "image": "charts/KKP-TECH-H-prev2.png",
+    "image_ver": "232ee1e6bd",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 22.1355,
@@ -95,47 +136,6 @@
      "6M": -18.756881744109222,
      "1Y": 1.3275045203817726,
      "since_rec": -16.895993752792283
-    }
-   },
-   "prev2": {
-    "axes": {
-     "left": 0.015,
-     "right": 0.9,
-     "bottom": 0.1,
-     "top": 0.97,
-     "ymin": -21.95414,
-     "ymax": 11.7028
-    },
-    "base_nav": 26.6359,
-    "base_date": "2026-08-11",
-    "last_nav": 22.5427,
-    "levels": [
-     {
-      "side": "support",
-      "nav": 21.222,
-      "touches": 1,
-      "last_touch": "2026-11-20",
-      "basis": "swing"
-     },
-     {
-      "side": "resistance",
-      "nav": 24.6381,
-      "touches": 1,
-      "last_touch": "2026-11-12",
-      "basis": "swing"
-     }
-    ],
-    "image": "charts/KKP-TECH-H-prev2.png",
-    "image_ver": "66061a9ff0",
-    "returns": {
-     "as_of": "2026-12-11",
-     "nav": 22.5427,
-     "1W": -1.8149428992046746,
-     "1M": -5.747304252570318,
-     "3M": -15.154446330511762,
-     "6M": -14.335821122393144,
-     "1Y": 0.12747623700808397,
-     "since_rec": -15.367229941545057
     }
    }
   },
@@ -183,7 +183,7 @@
     }
    ],
    "image": "charts/SCBNK225.png",
-   "image_ver": "73bae0b7f8",
+   "image_ver": "e32d1b58a2",
    "returns": {
     "as_of": "2026-12-17",
     "nav": 46.4813,
@@ -223,7 +223,7 @@
      }
     ],
     "image": "charts/SCBNK225-prev.png",
-    "image_ver": "98f4baeb4e",
+    "image_ver": "1cfb744fd8",
     "returns": {
      "as_of": "2026-12-15",
      "nav": 45.3929,
@@ -264,7 +264,7 @@
      }
     ],
     "image": "charts/SCBNK225-prev2.png",
-    "image_ver": "99074d2ab5",
+    "image_ver": "ef9193422b",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 45.6774,
@@ -321,7 +321,7 @@
     }
    ],
    "image": "charts/KKP-GHC-A.png",
-   "image_ver": "46325e6e67",
+   "image_ver": "5fb3421396",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 19.6451,
@@ -361,7 +361,7 @@
      }
     ],
     "image": "charts/KKP-GHC-A-prev.png",
-    "image_ver": "c2a3f4d4c8",
+    "image_ver": "3603220001",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 19.7539,
@@ -402,7 +402,7 @@
      }
     ],
     "image": "charts/KKP-GHC-A-prev2.png",
-    "image_ver": "b46d35b857",
+    "image_ver": "59f0439005",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 19.8146,
@@ -459,7 +459,7 @@
     }
    ],
    "image": "charts/MPDIVMF.png",
-   "image_ver": "fcca8c78aa",
+   "image_ver": "56cf318919",
    "returns": {
     "as_of": "2026-12-17",
     "nav": 10.7161,
@@ -499,7 +499,7 @@
      }
     ],
     "image": "charts/MPDIVMF-prev.png",
-    "image_ver": "3f5d5eacb8",
+    "image_ver": "2ee0d362be",
     "returns": {
      "as_of": "2026-12-15",
      "nav": 10.7978,
@@ -540,7 +540,7 @@
      }
     ],
     "image": "charts/MPDIVMF-prev2.png",
-    "image_ver": "ef67ba2338",
+    "image_ver": "3127eff0dc",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 10.7671,
@@ -582,7 +582,7 @@
    "last_nav": 15.7721,
    "levels": [],
    "image": "charts/B-BHARATA.png",
-   "image_ver": "29bd2d6222",
+   "image_ver": "d88de0093d",
    "returns": {
     "as_of": "2026-12-15",
     "nav": 15.7721,
@@ -607,7 +607,7 @@
     "last_nav": 15.7716,
     "levels": [],
     "image": "charts/B-BHARATA-prev.png",
-    "image_ver": "1a916f2c21",
+    "image_ver": "01f3958101",
     "returns": {
      "as_of": "2026-12-14",
      "nav": 15.7716,
@@ -642,7 +642,7 @@
      }
     ],
     "image": "charts/B-BHARATA-prev2.png",
-    "image_ver": "12773af41e",
+    "image_ver": "d54bbd8859",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 15.6789,
@@ -700,7 +700,7 @@
     }
    ],
    "image": "charts/ES-GTECH.png",
-   "image_ver": "77b050bd8f",
+   "image_ver": "2ebbbb800e",
    "returns": {
     "as_of": "2026-12-14",
     "nav": 26.9369,
@@ -741,7 +741,7 @@
      }
     ],
     "image": "charts/ES-GTECH-prev.png",
-    "image_ver": "9b2f833a64",
+    "image_ver": "7f0fbe81e7",
     "returns": {
      "as_of": "2026-12-11",
      "nav": 27.0514,
@@ -783,7 +783,7 @@
      }
     ],
     "image": "charts/ES-GTECH-prev2.png",
-    "image_ver": "9d0666dbc2",
+    "image_ver": "ef9cc238d6",
     "returns": {
      "as_of": "2026-12-09",
      "nav": 27.6113,
