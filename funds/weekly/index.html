@@ -200,18 +200,21 @@
 const $ = (id) => document.getElementById(id);
 const COLS = [["1W","1W"],["1M","1M"],["3M","3M"],["6M","6M"],["1Y","1Y"],["since_rec","ตั้งแต่แนะนำ"]];
 let DATA = null, current = null;
-/* เลือก NAV รายกอง: ล่าสุด หรือก่อนหน้า 1 วัน (f.prev จาก build_charts.py) ใช้กับกราฟ ตาราง Copy และ PowerPoint
+/* เลือก NAV รายกอง: ล่าสุด ก่อนหน้า 1 วัน (f.prev) หรือ 2 วัน (f.prev2) จาก build_charts.py ใช้กับกราฟ ตาราง Copy และ PowerPoint
    จำไว้ระหว่างเปิดหน้านี้ รีเฟรชแล้วกลับเป็นล่าสุด */
 const NAVPICK = {};
-const viewOf = (f) => NAVPICK[f.name] === "prev" && f.prev ? { ...f, ...f.prev } : f;
+const viewOf = (f) => { const k = NAVPICK[f.name]; return k && k !== "last" && f[k] ? { ...f, ...f[k] } : f; };
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const dMon = (iso) => { if (!iso) return "–"; const [, m, d] = iso.split("-"); return `${+d} ${MON[m - 1]}`; };
 function refreshFunds() { DATA.funds = DATA.raw.map(viewOf); }
 function renderNavPick(raw) {
   const el = $("navpick");
   el.hidden = !raw.prev;
   if (!raw.prev) { el.innerHTML = ""; return; }
-  const on = NAVPICK[raw.name] === "prev" ? "prev" : "last";
-  el.innerHTML = [["last", raw.returns], ["prev", raw.prev.returns]].map(([k, r], i) =>
-    `<button type="button" data-k="${k}" aria-pressed="${on === k}">${i ? "ก่อนหน้า" : "ล่าสุด"} ${thDate(r && r.as_of)}</button>`).join("");
+  const opts = [["last", raw.returns], ...["prev", "prev2"].filter(k => raw[k]).map(k => [k, raw[k].returns])];
+  const on = opts.some(([k]) => k === NAVPICK[raw.name]) ? NAVPICK[raw.name] : "last";
+  el.innerHTML = opts.map(([k, r], i) =>
+    `<button type="button" data-k="${k}" aria-pressed="${on === k}">${i ? "" : "NAV ล่าสุด "}${dMon(r && r.as_of)}</button>`).join("");
 }
 
 const fmt = (v) => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
@@ -650,7 +653,7 @@ function renderTop() {
     const r = f.returns && f.returns.since_rec;
     const ret = (r == null || !isFinite(r)) ? "" :
       `<span class="ret ${r >= 0 ? "pos" : "neg"}" title="ผลตอบแทนตั้งแต่แนะนำ">${r >= 0 ? "+" : ""}${r.toFixed(2)}%</span>`;
-    const pick = NAVPICK[f.name] === "prev" && f.prev ? ` <small>${thDate(f.returns.as_of).slice(0, 5)}</small>` : "";
+    const pick = NAVPICK[f.name] && NAVPICK[f.name] !== "last" && f[NAVPICK[f.name]] ? ` <small>${dMon(f.returns.as_of)}</small>` : "";
     return `<button class="chip" data-name="${f.name}" aria-pressed="${f.name === sel}"><span class="nm">${f.name}${warn ? '<span class="dot" title="มีจุดต้องเช็ค"></span>' : ""}</span>${ret.replace("</span>", pick + "</span>")}</button>`;
   }).join("");
   renderTable();

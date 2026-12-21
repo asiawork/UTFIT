@@ -413,12 +413,16 @@ def main():
         }
         if f["name"] in series:
             entry.update(chart_entry(f, series, today))
-            # ชุดสำรอง: ตัด NAV วันล่าสุดของกองนี้ออก 1 วัน ให้หน้าเว็บเลือกใช้ได้เมื่อไฟล์หลักยังไม่มี NAV วันล่าสุด
-            last = series[f["name"]].index[-1]
-            prev = {n: v[v.index < last] for n, v in series.items()}
-            prev = {n: v for n, v in prev.items() if len(v) >= 2}
-            if f["name"] in prev:
-                entry["prev"] = chart_entry(f, prev, today, "-prev")
+            # ชุดสำรอง: ตัด NAV วันล่าสุดของกองนี้ออกทีละวัน (prev = ก่อนหน้า 1 วัน prev2 = 2 วัน)
+            # ให้หน้าเว็บเลือกใช้ได้เมื่อไฟล์หลักยังไม่มี NAV วันล่าสุด
+            cur = series
+            for key in ("prev", "prev2"):
+                last = cur[f["name"]].index[-1]
+                cur = {n: v[v.index < last] for n, v in cur.items()}
+                cur = {n: v for n, v in cur.items() if len(v) >= 2}
+                if f["name"] not in cur:
+                    break
+                entry[key] = chart_entry(f, cur, today, "-" + key)
         out["funds"].append(entry)
 
     (OUT / "data.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
