@@ -68,6 +68,14 @@
   .navpick button[aria-pressed="true"] { background: var(--navy); color: #fff; }
   .chip .ret small { font-weight: 500; opacity: .75; }
   .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .dl { position: relative; }
+  .dlmenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 170px; background: #fff;
+    border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 18px rgba(15, 26, 60, .12); padding: 4px; }
+  .dlmenu[hidden] { display: none; }
+  .dlmenu button { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; color: var(--ink);
+    background: none; border: 0; border-radius: 7px; padding: 8px 12px; cursor: pointer; }
+  .dlmenu button:hover:not(:disabled) { background: #f1f3f7; }
+  .dlmenu button:disabled { color: #9ca3af; cursor: default; }
   .btn { font: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--navy); }
   .btn.primary { background: var(--navy); color: #fff; }
   .btn.primary:hover { background: var(--navy-2); }
@@ -167,8 +175,14 @@
       <div class="actions">
         <label class="tgl"><input type="checkbox" id="nameShow"> แสดงชื่อกองบนกราฟ</label>
         <button class="btn primary" id="copy">Copy รูป</button>
-        <button class="btn ghost" id="download">ดาวน์โหลด PNG</button>
-        <button class="btn ghost" id="pptx">ดาวน์โหลด PowerPoint ทุกกอง</button>
+        <div class="dl">
+          <button class="btn ghost" id="dlBtn" aria-haspopup="menu" aria-expanded="false">ดาวน์โหลด <span aria-hidden="true">▾</span></button>
+          <div class="dlmenu" id="dlMenu" role="menu" hidden>
+            <button type="button" role="menuitem" id="download">PNG</button>
+            <button type="button" role="menuitem" id="pngAll">PNG ทุกกอง</button>
+            <button type="button" role="menuitem" id="pptx">PPTX ทุกกอง</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="chart" id="chartBox"><img id="img" alt=""><canvas id="ov" aria-label="คลิกเพื่อเพิ่มเส้นแนวรับแนวต้าน"></canvas></div>
@@ -549,7 +563,7 @@ async function downloadImage() {
   try {
     const url = URL.createObjectURL(await composeBlob());
     const a = document.createElement("a");
-    a.href = url; a.download = current.name.replace(/[^A-Za-z0-9]+/g, "-") + ".png";
+    a.href = url; a.download = fileSlug(current.name) + ".png";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   } catch (e) { toast("ดาวน์โหลดไม่สำเร็จ"); }
@@ -574,31 +588,53 @@ async function fundChartDataURL(f, keepState) {
   // ขนาดเท่ารูป PNG ที่ดาวน์โหลดจากหน้าเว็บ (กราฟสร้างที่ 300 dpi)
   return { data: c.toDataURL("image/png"), w: c.width / 300, h: c.height / 300 };
 }
-async function downloadPptx() {
-  const btn = $("pptx"), label = btn.textContent;
+/* วนทุกกองตามลำดับบนหน้าเว็บ ได้รูปแบบเดียวกับปุ่ม PNG (เส้นแนวรับแนวต้านและชื่อกองตามที่เลือกไว้) */
+async function eachFundImage(libs, fn, errMsg) {
+  const btn = $("dlBtn"), label = btn.innerHTML;
   btn.disabled = true; btn.textContent = "กำลังสร้าง…";
   const keep = current, keepLV = { ...LV, lines: LV.lines.map(l => ({ ...l })) };
   try {
-    await loadScript("https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js", () => window.PptxGenJS);
+    for (const [src, test] of libs) await loadScript(src, test);
     try { await Promise.all([document.fonts.load(LV_FONT), document.fonts.load(NAME_FONT)]); } catch (e) {}
-    const pptx = new PptxGenJS(); pptx.layout = "LAYOUT_WIDE";   // 13.333 x 7.5 นิ้ว
-    const NV = "0F1A3C";
+    const out = [];
     for (const f of DATA.funds) {
       if (!f.image) continue;
-      const s = pptx.addSlide();
       current = f;
-      const { data, w, h } = await fundChartDataURL(f, f === keep);
+      out.push([f, await fundChartDataURL(f, f === keep)]);
+    }
+    await fn(out);
+  } catch (e) {
+    console.error(e); toast(errMsg);
+  } finally {
+    current = keep; Object.assign(LV, keepLV); renderLevels();
+    btn.disabled = false; btn.innerHTML = label;
+  }
+}
+const fileSlug = (name) => name.replace(/[^A-Za-z0-9]+/g, "-");
+function downloadPptx() {
+  return eachFundImage([["https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js", () => window.PptxGenJS]], async (imgs) => {
+    const pptx = new PptxGenJS(); pptx.layout = "LAYOUT_WIDE";   // 13.333 x 7.5 นิ้ว
+    const NV = "0F1A3C";
+    for (const [f, { data, w, h }] of imgs) {
+      const s = pptx.addSlide();
       const x = (13.333 - w) / 2, y = (7.5 - h) / 2;
       s.addText(f.name, { x, y: y - 0.45, w, h: 0.4, fontFace: "BLS Bold", fontSize: 18, color: NV, margin: 0, valign: "bottom" });
       s.addImage({ data, x, y, w, h });
     }
     await pptx.writeFile({ fileName: `Top-Funds-Weekly-${DATA.updated}.pptx` });
-  } catch (e) {
-    console.error(e); toast("สร้าง PowerPoint ไม่สำเร็จ");
-  } finally {
-    current = keep; Object.assign(LV, keepLV); renderLevels();
-    btn.disabled = false; btn.textContent = label;
-  }
+  }, "สร้าง PowerPoint ไม่สำเร็จ");
+}
+/* PNG ทุกกอง: รวมเป็นไฟล์ zip ไฟล์เดียว (เบราว์เซอร์มักบล็อกการดาวน์โหลดหลายไฟล์พร้อมกัน) */
+function downloadPngAll() {
+  return eachFundImage([["https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", () => window.JSZip]], async (imgs) => {
+    const zip = new JSZip();
+    imgs.forEach(([f, { data }], i) => zip.file(`${String(i + 1).padStart(2, "0")}-${fileSlug(f.name)}.png`, data.split(",")[1], { base64: true }));
+    const url = URL.createObjectURL(await zip.generateAsync({ type: "blob" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `Top-Funds-Weekly-${DATA.updated}-PNG.zip`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }, "ดาวน์โหลดไม่สำเร็จ");
 }
 
 function renderTable() {
@@ -667,6 +703,12 @@ function renderTop() {
 $("copy").addEventListener("click", copyImage);
 $("download").addEventListener("click", downloadImage);
 $("pptx").addEventListener("click", downloadPptx);
+$("pngAll").addEventListener("click", downloadPngAll);
+const dlMenu = (open) => { $("dlMenu").hidden = !open; $("dlBtn").setAttribute("aria-expanded", open); };
+$("dlBtn").addEventListener("click", (e) => { e.stopPropagation(); dlMenu($("dlMenu").hidden); });
+$("dlMenu").addEventListener("click", () => dlMenu(false));
+document.addEventListener("click", (e) => { if (!e.target.closest(".dl")) dlMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") dlMenu(false); });
 setupLevels();
 $("copyTable").addEventListener("click", copyTable);
 init();
