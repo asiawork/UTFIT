@@ -58,7 +58,10 @@
   .head { display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .head h2 { margin: 0; font-size: 22px; color: var(--navy); }
   .head .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .navpick { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin-top: 8px; }
+  .navpick { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .navpick[hidden] { display: none; }
+  .navpick .lbl { font-size: 13px; color: var(--muted, #6b7280); }
+  .navpick .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
   .navpick button { font: inherit; font-size: 13px; border: 0; background: #fff; color: var(--ink); padding: 5px 12px; cursor: pointer; }
   .navpick button + button { border-left: 1px solid var(--line); }
   .navpick button[aria-pressed="true"] { background: var(--navy); color: #fff; }
@@ -213,8 +216,8 @@ function renderNavPick(raw) {
   if (!raw.prev) { el.innerHTML = ""; return; }
   const opts = [["last", raw.returns], ...["prev", "prev2"].filter(k => raw[k]).map(k => [k, raw[k].returns])];
   const on = opts.some(([k]) => k === NAVPICK[raw.name]) ? NAVPICK[raw.name] : "last";
-  el.innerHTML = opts.map(([k, r], i) =>
-    `<button type="button" data-k="${k}" aria-pressed="${on === k}">${i ? "" : "NAV ล่าสุด "}${dMon(r && r.as_of)}</button>`).join("");
+  el.innerHTML = `<span class="lbl">NAV</span><span class="seg">` + opts.map(([k, r], i) =>
+    `<button type="button" data-k="${k}" aria-pressed="${on === k}">${i ? "" : "ล่าสุด "}${dMon(r && r.as_of)}</button>`).join("") + `</span>`;
 }
 
 const fmt = (v) => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
