@@ -460,7 +460,7 @@ for(const k of[.62,.78]){cx.fillStyle='#e2b350';cx.beginPath();cx.arc(mx,bt+bh*k
 const arm=(sx,sy,tx,ty2,bend)=>{const dx=tx-sx,dy=ty2-sy,d=Math.hypot(dx,dy),l=R*.17,dd=Math.min(d,l*1.98),a=Math.atan2(dy,dx),e0=Math.acos(dd/(2*l));let e=e0*bend;if(bend>0&&Math.sin(a-e0)>Math.sin(a+e0))e=-e0;const ex=sx+Math.cos(a+e)*l,ey=sy+Math.sin(a+e)*l;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(ex,ey);cx.lineTo(tx,ty2);cx.strokeStyle='#d6a640';cx.lineWidth=R*.1+4;cx.stroke();cx.strokeStyle='#22337a';cx.lineWidth=R*.1;cx.stroke();cx.fillStyle='#f6d2a8';cx.beginPath();cx.arc(tx,ty2,R*.05,0,6.29);cx.fill()};
 arm(mx+bw*.44,bt+R*.08,mx+bw*.5,bt+bh*.66,-1);
 // head
-if(HF&&HF.cut){cx.save();cx.translate(mx,hcy+bob*.5);cx.scale(side,1);cx.rotate(Math.sin(ck*Math.PI*2)*.06*(ck<1?1:0));const S=hr*2.5;cx.shadowColor='rgba(246,220,140,.85)';cx.shadowBlur=hr*.14;cx.drawImage(HF,-S/2,hr*.78-S*.88,S,S);cx.restore()}else{
+if(HF&&HF.cut){cx.save();cx.translate(mx,hcy+bob*.5);cx.scale(side,1);cx.rotate(Math.sin(ck*Math.PI*2)*.06*(ck<1?1:0));const S=hr*3.1;cx.shadowColor='rgba(246,220,140,.85)';cx.shadowBlur=hr*.14;cx.drawImage(HF,-S/2,hr*.8-S*.83,S,S);cx.restore()}else{
 cx.save();cx.translate(mx,hcy+bob*.5);cx.rotate(Math.sin(ck*Math.PI*2)*.06*(ck<1?1:0));cx.beginPath();cx.arc(0,0,hr,0,6.29);cx.closePath();cx.save();cx.clip();{const FACE=HF;if(FACE){const w=FACE.width,h=FACE.height,s=Math.max(2*hr/w,2*hr/h);cx.drawImage(FACE,-w*s/2,-h*s/2,w*s,h*s)}else smiley(cx,0,0,hr)}cx.restore();
 const RG=cx.createLinearGradient(-hr,-hr,hr,hr);RG.addColorStop(0,'#fff1bf');RG.addColorStop(.5,'#e2b350');RG.addColorStop(1,'#9a6f1e');cx.lineWidth=Math.max(4,hr*.1);cx.strokeStyle=RG;cx.beginPath();cx.arc(0,0,hr,0,6.29);cx.stroke();cx.restore();}
 // cranking arm (drawn last, in front)
@@ -473,7 +473,7 @@ const o=document.createElement('canvas');o.width=o.height=c.width;const g=o.getC
 async function cropHead(im){let box=null;try{const d=await faceDet();const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,best=(r,ox,oy,sc)=>{let b=null;for(const x of r){const p=x.categories&&x.categories[0]?x.categories[0].score:0;if(!b||p>b.p)b={p,originX:ox+x.boundingBox.originX*sc,originY:oy+x.boundingBox.originY*sc,width:x.boundingBox.width*sc,height:x.boundingBox.height*sc}}return b};
 box=best(d.detect(im).detections||[],0,0,1);if(!box){const tc=document.createElement('canvas');tc.width=tc.height=384;const tg=tc.getContext('2d');let top=null;for(const k of[.7,.5,.35,.25]){const S=Math.min(W,H)*k,st=S/2;for(let y=0;y+S<=H+1;y+=st)for(let x=0;x+S<=W+1;x+=st){tg.drawImage(im,x,y,S,S,0,0,384,384);const b=best(d.detect(tc).detections||[],x,y,S/384);if(b&&(!top||b.p>top.p))top=b}if(top&&top.p>.6)break}box=top}}catch(e){console.warn('face detect',e)}
 const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');let sx,sy,z;
-if(box){z=Math.max(box.width,box.height)*1.75;sx=box.originX+box.width/2-z/2;sy=box.originY+box.height*.33-z/2}else{z=Math.min(im.width,im.height);sx=(im.width-z)/2;sy=(im.height-z)/2*.6}
+if(box){z=Math.max(box.width,box.height)*2.2;sx=box.originX+box.width/2-z/2;sy=box.originY+box.height*.22-z/2}else{z=Math.min(im.width,im.height);sx=(im.width-z)/2;sy=(im.height-z)/2*.6}
 g.fillStyle='#dfe4ee';g.fillRect(0,0,300,300);g.drawImage(im,sx,sy,z,z,0,0,300,300);const cut=box?await cutHead(c):null;return{d:cut||c.toDataURL('image/jpeg',.85),found:!!box}}
 loadFace();
 (function loop(){physics();draw();requestAnimationFrame(loop)})();
