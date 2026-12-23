@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>รูปสรุป Auto Top Funds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Bai+Jamjuree:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../../shared/utfit.css">
+<style>
+  /* ฟอนต์ในรูป: ใช้ BLS ในเครื่อง (ระบุช่วงน้ำหนักไว้ ไม่ให้เบราว์เซอร์กดตัวหนาซ้ำ) */
+  @font-face{font-family:"CX";font-weight:100 900;src:local("BLS ExtraBold"),local("BLS-ExtraBold"),local("BLSExtraBold"),local("BLS Extra Bold")}
+  @font-face{font-family:"CB";font-weight:100 900;src:local("BLS Bold"),local("BLS-Bold"),local("BLSBold")}
+  @font-face{font-family:"CT";font-weight:100 900;src:local("BLS Text"),local("BLS-Text"),local("BLSText"),local("BLS Text Regular")}
+  .mh{padding:40px 0 22px}
+  .mh h1{font-size:36px;line-height:1.2}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a o" "b o";grid-template-rows:auto 1fr;gap:20px 32px;align-items:start;padding-bottom:70px}
+  .in1{grid-area:a}.in2{grid-area:b}.out{grid-area:o}
+  .sec{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:#fff;padding:0 16px}
+  .sec[open]{padding-bottom:16px}
+  .sec summary{cursor:pointer;font:600 15.5px var(--head);padding:14px 0}
+  textarea{width:100%;min-height:190px;border:1.5px solid #d5daea;border-radius:12px;padding:14px;font:16px/1.6 var(--body);color:var(--ink);resize:vertical;display:block}
+  textarea:focus,.f input:focus{outline:2px solid #0f1a3c;outline-offset:1px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1.5px solid #0f1a3c;border-radius:12px;padding:9px 18px;font:600 15px var(--head);cursor:pointer;background:#fff;color:#0f1a3c}
+  .b:hover:not(:disabled){background:#eef1f8}
+  .b.p{background:#0f1a3c;color:#fff}
+  .b.p:hover:not(:disabled){background:#26345f}
+  .b:disabled{opacity:.4;cursor:default}
+  .drop{border:1.5px dashed #b9c2dc;border-radius:12px;padding:20px;text-align:center;color:var(--ink-2);cursor:pointer;display:block;background:var(--drop-bg)}
+  .drop.on,.drop:hover{background:var(--drop-hov)}
+  .drop:focus-within{outline:2px solid #0f1a3c}
+  .drop input{position:absolute;opacity:0;width:1px;height:1px}
+  .got{margin-top:10px;font-size:14.5px;color:var(--ink-2)}
+  .got div::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#c3cbe2;margin-right:9px}
+  .got .ok::before{background:var(--ok)}.got .bad::before{background:var(--red)}
+  .note{font-size:14.5px;line-height:1.55;color:#8a5a00;background:#fff7e6;border-radius:10px;padding:10px 13px;margin-top:12px}
+  .note div+div{margin-top:5px}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .f{font-size:13.5px;color:var(--ink-2);display:block}
+  .f input{display:block;width:100%;margin-top:3px;border:1.5px solid #d5daea;border-radius:9px;padding:8px 10px;font:16px var(--body);color:var(--ink)}
+  .f input.warn{border-color:var(--warn);background:#fffaf0}
+  .f input:disabled{background:#f4f6fb;color:var(--mute)}
+  .f.t{margin-top:14px;max-width:210px}
+  .out img{width:100%;height:auto;display:block;border-radius:6px}
+  .hold{aspect-ratio:1;border:1.5px dashed #d5daea;border-radius:16px;display:grid;place-items:center;text-align:center;color:var(--mute);padding:30px}
+  @media (max-width:760px){
+    .wrap{padding:0 16px}
+    .mh{padding:20px 0 14px}.mh h1{font-size:25px}
+    .cols{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "o" "b";grid-template-rows:none;gap:18px}
+    .row .b{flex:1 1 0;min-height:50px;padding:9px 8px;white-space:nowrap}
+    .hold{aspect-ratio:auto;padding:36px 20px}
+  }
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<script src="../../shared/nav.js" data-section="atf" data-title="รูปสรุป Auto Top Funds"></script>
+<main class="wrap">
+  <div class="mh"><h1>รูปสรุป Auto Top Funds</h1></div>
+  <div class="cols">
+    <section class="in1">
+      <textarea id="txt" aria-label="ข้อความ" spellcheck="false" placeholder="TOP FUND (Data as of: วว/ดด/ปปปป)&#10;Total AUM 0.0 M&#10;&#10;-Net Cash (2026) 0.0 M&#10;-Net Cash (2022-25) 0.0 M&#10;Total Net Cash = 0.0 M"></textarea>
+      <div class="row"><button class="b p" id="pst">วางข้อความ</button><button class="b" id="cpT" disabled>คัดลอกข้อความ</button></div>
+      <div class="note" id="note" role="status" hidden></div>
+      <div class="row"><button class="b p" id="make" hidden>ตรวจแล้ว สร้างรูป</button></div>
+    </section>
+    <section class="out">
+      <div class="hold" id="hold">ยังไม่มีข้อมูล</div>
+      <canvas id="cv" width="2040" height="2040" hidden></canvas>
+      <img id="im" alt="รูปสรุป Auto Top Funds Portfolio" hidden>
+      <div class="row"><button class="b p" id="sh" disabled hidden>แชร์รูป</button><button class="b" id="cpI" disabled>คัดลอกรูป</button><button class="b" id="dl" disabled>บันทึกรูป</button></div>
+      <div class="note" id="fnote" hidden>เครื่องนี้ไม่มีฟอนต์ BLS รูปจึงใช้ฟอนต์สำรอง</div>
+    </section>
+    <section class="in2">
+      <details class="sec" id="dS"><summary>ใส่รูปจาก Tableau แทนข้อความ</summary>
+        <label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple>เลือกรูป AUM และรูป Net Cash</label>
+        <div class="got" id="got" role="status"></div>
+      </details>
+      <details class="sec" id="dM"><summary id="mT">AUM รายเดือนในกราฟ</summary>
+        <div class="grid" id="months"></div>
+        <label class="f t">เป้า AUM (ล้านบาท)<input id="target" inputmode="decimal"></label>
+      </details>
+    </section>
+  </div>
+</main>
+<script>
+/* หน้าซ่อน ไม่มีลิงก์จากหน้าอื่น
+   repo นี้เป็นสาธารณะ: ห้ามใส่ตัวเลขจริงไว้ในไฟล์ ตัวเลขทั้งหมดมาจากผู้ใช้ เก็บใน localStorage ของเครื่องนั้น รูปอ่านในเบราว์เซอร์ ไม่ส่งออก */
+const $ = id => document.getElementById(id);
+const EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const KEY = 'utfit-aumcard';
+/* aum[ปี][เดือน 0-11] = {v: ล้านบาท, d: วันที่ของข้อมูล หรือ 0 ถ้าเป็นยอดเดือนที่จบแล้ว/กรอกเอง} */
+let S = {aum: {}, prior: {}, target: 10000, text: ''};
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let D = null;            // ข้อมูลที่อ่านได้จากข้อความ
+let review = false;      // true = ตัวเลขมาจากรูป รอผู้ใช้ตรวจก่อนสร้างรูป
+let suspect = new Set(); // เดือนที่อ่านจากรูปแล้วไม่ลงตัว
+let ocrWarn = [];
+
+const f1 = v => v.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const f01 = v => v.toLocaleString('en-US', {maximumFractionDigits: 1});
+const f0 = v => v.toLocaleString('en-US', {maximumFractionDigits: 0});
+const r1 = v => Math.round(v * 10) / 10;
+const num = s => { const m = String(s).replace(/[−–]/g, '-').match(/-?\d[\d,]*(?:\.\d+)?/); return m ? parseFloat(m[0].replace(/,/g, '')) : null; };
+const defPrior = y => '2022-' + String(y - 1).slice(2);
+
+/* ---------- ข้อความ ---------- */
+function parseText(t) {
+  const o = {err: []}, N = '\\s*[=:]?\\s*([-−–]?\\s*\\d[\\d,]*(?:\\.\\d+)?)';
+  const val = m => m ? num(m[1].replace(/\s/g, '')) : null;
+  const d = t.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/);
+  if (d) {
+    o.d = +d[1]; o.m = +d[2]; o.y = +d[3]; if (o.y > 2400) o.y -= 543;
+    if (o.m < 1 || o.m > 12 || o.d < 1 || o.d > new Date(o.y, o.m, 0).getDate()) { o.err.push('วันที่ไม่ถูกต้อง'); o.y = null; }
+  } else o.err.push('ไม่พบวันที่ของข้อมูล');
+  o.aum = val(t.match(new RegExp('Total\\s*AUM' + N, 'i')));
+  if (o.aum == null) o.err.push('ไม่พบ Total AUM');
+  for (const m of t.matchAll(new RegExp('Net\\s*Cash\\s*\\(\\s*(\\d{4})(?:\\s*[-–]\\s*(\\d{2,4}))?\\s*\\)' + N, 'gi'))) {
+    const v = num(m[3].replace(/\s/g, ''));
+    if (m[2]) { o.prior = v; o.pl = m[1] + '-' + m[2].slice(-2); } else { o.net = v; o.ny = +m[1]; }
+  }
+  if (o.net == null) o.err.push('ไม่พบ Net Cash ของปีนี้');
+  if (o.prior == null) o.err.push('ไม่พบ Net Cash (' + (o.y ? defPrior(o.y) : 'ปีก่อนหน้า') + ')');
+  if (o.ny && o.y && o.ny !== o.y) o.err.push('ปีของ Net Cash (' + o.ny + ') ไม่ตรงกับปีของวันที่ (' + o.y + ')');
+  o.given = val(t.match(new RegExp('Total\\s*Net\\s*Cash' + N, 'i')));
+  o.total = o.net != null && o.prior != null ? r1(o.net + o.prior) : null;
+  return o;
+}
+const dmy = o => String(o.d).padStart(2, '0') + '/' + String(o.m).padStart(2, '0') + '/' + o.y;
+const M = v => v == null ? '' : f1(v) + ' M';
+const toText = o => `TOP FUND (Data as of: ${dmy(o)})
+Total AUM ${M(o.aum)}
+
+-Net Cash (${o.y}) ${M(o.net)}
+-Net Cash (${o.pl || defPrior(o.y)}) ${M(o.prior)}
+Total Net Cash = ${M(o.total)}`;
+
+/* ---------- อัปเดตหน้า ---------- */
+function refresh(rebuild = true) {
+  const t = $('txt').value.trim();
+  D = t ? parseText(t) : null;
+  const ok = D && !D.err.length, notes = D ? [...D.err] : [];
+  if (ok) {
+    (S.aum[D.y] ||= {})[D.m - 1] = {v: D.aum, d: D.d};
+    S.prior[D.y] = D.prior; S.text = $('txt').value;
+    if (D.given != null && Math.abs(D.given - D.total) > 0.051) notes.push(`Total Net Cash ในข้อความคือ ${f1(D.given)} แต่ผลรวมคือ ${f1(D.total)} รูปและข้อความที่คัดลอกใช้ผลรวม`);
+    const A = S.aum[D.y], miss = [];
+    for (let i = 0; i < D.m - 1; i++) {
+      if (!A[i]) miss.push(TH[i]);
+      else if (A[i].d && new Date(D.y, i + 1, 0).getDate() - A[i].d > 3) notes.push(`แท่ง ${TH[i]} เป็นยอด ณ วันที่ ${A[i].d} ยังไม่ใช่ยอดสิ้นเดือน`);
+    }
+    if (miss.length) notes.push('กราฟยังไม่มี AUM ของ ' + miss.join(' ') + ' ใส่รูป AUM หรือกรอกเองครั้งเดียว เครื่องนี้จะจำไว้');
+    save();
+  }
+  notes.push(...ocrWarn);
+  $('note').hidden = !notes.length;
+  $('note').replaceChildren(...notes.map(s => { const e = document.createElement('div'); e.textContent = s; return e; }));
+  $('cpT').disabled = !ok;
+  $('make').hidden = !review; $('make').disabled = !ok;
+  if (rebuild) months();
+  const show = ok && !review;
+  $('im').hidden = !show; $('hold').hidden = !!show; $('sh').disabled = $('cpI').disabled = $('dl').disabled = !show;
+  $('hold').textContent = review ? 'ตรวจตัวเลขที่อ่านจากรูปก่อนสร้างรูป' : D ? 'ข้อมูลยังไม่ครบ' : 'ยังไม่มีข้อมูล';
+  if (show) { draw(); shoot(); }
+}
+function months() {
+  const y = D && D.y || new Date().getFullYear(), last = D && D.y ? D.m - 1 : 11, A = S.aum[y] || {};
+  $('mT').textContent = `AUM รายเดือนในกราฟ ปี ${y}`;
+  $('months').replaceChildren(...TH.map((n, i) => {
+    const l = document.createElement('label'), p = document.createElement('input');
+    l.className = 'f'; l.append(n, p); p.inputMode = 'decimal';
+    p.value = A[i] && i <= last ? f1(A[i].v) : '';
+    p.disabled = i > last || !!(D && D.y && i === last);   // เดือนล่าสุดมาจาก Total AUM ในข้อความ
+    if (suspect.has(i)) p.className = 'warn';
+    p.oninput = () => {
+      const v = num(p.value), Y = S.aum[y] ||= {};
+      if (v == null) delete Y[i]; else Y[i] = {v, d: 0};
+      suspect.delete(i); p.className = ''; save(); refresh(false);
+    };
+    return l;
+  }));
+}
+$('txt').oninput = () => { if (!review) { ocrWarn = []; suspect.clear(); } refresh(); };
+// วางข้อความใหม่ทั้งก้อน: แทนที่ของเดิม ไม่ต้องลบก่อน และได้รูปทันที
+function setText(t) { $('txt').value = t.trim(); review = false; ocrWarn = []; suspect.clear(); $('got').replaceChildren(); shots = {}; refresh(); if (matchMedia('(pointer:coarse)').matches) $('txt').blur(); }
+$('txt').addEventListener('paste', e => {
+  const t = e.clipboardData.getData('text/plain');
+  if (/Total\s*AUM/i.test(t) && /Net\s*Cash/i.test(t)) { e.preventDefault(); setText(t); }
+});
+$('pst').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (t.trim()) setText(t); else flash($('pst'), 'ไม่มีข้อความ'); }
+  catch (e) { $('txt').focus(); $('txt').select(); flash($('pst'), 'วางในช่องแทน'); }
+};
+$('make').onclick = () => { review = false; ocrWarn = []; suspect.clear(); refresh(); };
+$('target').value = f0(S.target);
+$('target').oninput = () => { const v = num($('target').value); if (v > 0) { S.target = v; save(); refresh(false); } };
+
+/* ---------- วาดรูป (พิกัดตามรูปต้นแบบ 1020x1020) ---------- */
+const FX = '"CX","Bai Jamjuree",sans-serif', FB = '"CB","Bai Jamjuree",sans-serif', FT = '"CT","Bai Jamjuree",sans-serif';
+const cx = $('cv').getContext('2d'), sizes = {};
+/* ขนาดฟอนต์คิดจากความกว้างของข้อความอ้างอิงในต้นแบบ จึงได้สัดส่วนเดิมไม่ว่าฟอนต์ไหน */
+function font(fam, w, ref, width) {
+  const k = fam + ref;
+  if (!sizes[k]) { cx.font = `${w} 100px ${fam}`; sizes[k] = 100 * width / cx.measureText(ref).width; }
+  return px => `${w} ${px || sizes[k]}px ${fam}`;
+}
+function put(s, x, y, f, col, align = 'left', max = 0) {
+  cx.font = f(); cx.fillStyle = col; cx.textAlign = align;
+  const w = cx.measureText(s).width;
+  if (max && w > max) cx.font = f(parseFloat(cx.font.match(/([\d.]+)px/)[1]) * max / w);
+  cx.fillText(s, x, y);
+  return Math.min(w, max || w);
+}
+function draw() {
+  const GOLD = '#f2c46d', LN = '#d4a646', BL = '#5ca9ff', W = '#fff', SOFT = '#dfe6f7';
+  const box = (x, y, w, h, c) => { cx.fillStyle = '#0d1a3f'; cx.fillRect(x, y, w, h); cx.strokeStyle = c; cx.lineWidth = 2; cx.strokeRect(x, y, w, h); };
+  const rect = (x, y, w, h, c) => { cx.fillStyle = c; cx.fillRect(x, y, w, h); };
+  cx.setTransform(2, 0, 0, 2, 0, 0); cx.textBaseline = 'alphabetic';
+  const g = cx.createLinearGradient(0, 0, 0, 1020); g.addColorStop(0, '#10265a'); g.addColorStop(1, '#040a1f');
+  rect(0, 0, 1020, 1020, g);
+  cx.strokeStyle = LN; cx.lineWidth = 4; cx.strokeRect(17, 17, 986, 986);
+  cx.strokeStyle = 'rgba(212,166,70,.3)'; cx.lineWidth = 1; cx.strokeRect(27.5, 27.5, 965, 965);
+  for (const [x, y] of [[17, 17], [1003, 17], [17, 1003], [1003, 1003]]) { cx.fillStyle = GOLD; cx.beginPath(); cx.moveTo(x, y - 12); cx.lineTo(x + 12, y); cx.lineTo(x, y + 12); cx.lineTo(x - 12, y); cx.fill(); }
+
+  const fLogo = font(FB, 700, 'Mutual Funds', 191), fAs = font(FT, 400, 'Data as of 22/12/2026', 250), fTi = font(FX, 700, 'Auto Top Funds Portfolio', 648),
+    fHd = font(FT, 400, 'Total Net Cash', 248), fBig = font(FX, 700, '0,000.0 M', 362), fS = font(FT, 400, '00.0% of the 10,000 M target', 309),
+    fY = font(FT, 400, '2022-25', 93), fV = font(FT, 400, '0,000.0 M', 119), fC = font(FT, 400, 'AUM 2026 (Million Baht)', 305), fN = font(FT, 400, '0,000', 59), fM = font(FT, 400, 'Jan', 39);
+  rect(63, 50, 2, 45, '#f3ebd7');
+  put('BLS', 72, 68, fLogo, '#f3ebd7'); put('Mutual Funds', 71, 95, fLogo, '#f3ebd7');
+  put('Data as of ' + dmy(D), 973, 84, fAs, '#b9c4e0', 'right');
+  put('Auto Top Funds Portfolio', 510, 173, fTi, W, 'center');
+
+  box(46, 203.5, 444, 313, LN); box(530, 203.5, 444, 313, '#3f7fd6'); box(46, 536.5, 928, 437, LN);
+  put('Total AUM', 70, 251, fHd, W); put('Total Net Cash', 554, 251, fHd, W);
+  put(f1(D.aum) + ' M', 72, 343, fBig, GOLD, 'left', 396); put(f1(D.total) + ' M', 556, 343, fBig, BL, 'left', 396);
+  rect(70, 373, 397, 21, '#2a3558'); rect(70, 373, 397 * Math.max(0, Math.min(1, D.aum / S.target)), 21, GOLD);
+  put(f1(D.aum / S.target * 100) + '% of the ' + f01(S.target) + ' M target', 70, 434, fS, W, 'left', 396);
+
+  const top = Math.max(D.prior, D.net, 1);
+  [[D.pl, D.prior, 380, '#3d74c6', W], [String(D.y), D.net, 437, BL, '#0a1433']].forEach(([l, v, y, c, tc]) => {
+    const w = 287 * Math.max(0, v) / top, s = f01(v) + ' M';
+    put(l, 554, y + 28, fY, '#d3dcf0'); rect(663, y, w, 47, c);
+    cx.font = fV(); const fits = cx.measureText(s).width + 16 <= w;
+    put(s, fits ? 674 : 663 + w + 10, y + 30, fV, fits ? tc : W);
+  });
+
+  put(`AUM ${D.y} (Million Baht)`, 82, 577, fC, GOLD);
+  const A = S.aum[D.y], n = D.m - 1; let mx = 1;
+  for (let i = 0; i <= n; i++) if (A[i]) mx = Math.max(mx, A[i].v);
+  rect(78, 895, 864, 1, '#333f5f');
+  EN.forEach((e, i) => {
+    const x = 114.5 + 72 * i;
+    put(e, x, 941, fM, i <= n ? SOFT : '#6d7a9e', 'center');
+    if (i > n || !A[i]) return;
+    const h = 253 * Math.max(0, A[i].v) / mx;
+    rect(x - 24, 895 - h, 48, h, i === n ? GOLD : '#4a5f96');
+    put(f0(A[i].v), x, 895 - h - 18, fN, W, 'center', 70);
+  });
+}
+
+/* ---------- คัดลอก / ดาวน์โหลด ---------- */
+/* เตรียมไฟล์ PNG ไว้ล่วงหน้า: iPhone ยอมให้แชร์/คัดลอกเฉพาะเมื่อไฟล์พร้อมตอนแตะปุ่ม และแสดงเป็น <img> เพื่อให้แตะค้างบันทึกได้ */
+let blob = null, seq = 0;
+const fileName = () => `AutoTopFunds_${D.y}-${String(D.m).padStart(2, '0')}-${String(D.d).padStart(2, '0')}.png`;
+function shoot() {
+  const n = ++seq; blob = null; $('sh').disabled = $('cpI').disabled = $('dl').disabled = true;
+  $('cv').toBlob(b => {
+    if (n !== seq || $('im').hidden) return;
+    blob = b; if ($('im').src) URL.revokeObjectURL($('im').src); $('im').src = URL.createObjectURL(b);
+    $('sh').disabled = $('cpI').disabled = $('dl').disabled = false;
+  }, 'image/png');
+}
+try { $('sh').hidden = !(matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files: [new File([''], 'a.png', {type: 'image/png'})]})); } catch (e) {}
+$('sh').onclick = async () => {
+  try { await navigator.share({files: [new File([blob], fileName(), {type: 'image/png'})]}); }
+  catch (e) { if (e.name !== 'AbortError') flash($('sh'), 'แชร์ไม่ได้'); }
+};
+function flash(b, s) { b.dataset.t ||= b.textContent; b.textContent = s; clearTimeout(b._t); b._t = setTimeout(() => b.textContent = b.dataset.t, 1800); }
+$('cpT').onclick = async e => {
+  const s = toText(D), b = e.currentTarget;
+  try { await navigator.clipboard.writeText(s); flash(b, 'คัดลอกแล้ว'); }
+  catch (x) { $('txt').value = s; $('txt').select(); flash(b, document.execCommand('copy') ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้'); }
+};
+$('cpI').onclick = async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]); flash(b, 'คัดลอกแล้ว'); }
+  catch (x) { flash(b, 'คัดลอกไม่ได้'); }
+};
+$('dl').onclick = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(); a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
+/* ---------- อ่านรูปจาก Tableau ----------
+   หาแท่งกราฟจากสีก่อน แล้วอ่านเฉพาะป้ายเหนือแท่ง จากนั้นเทียบกับความสูงแท่งและแถวส่วนต่างรายเดือน */
+let worker, shots = {};
+const script = src => new Promise((r, j) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = () => j(new Error('โหลดตัวอ่านรูปไม่ได้')); document.head.append(s); });
+const getWorker = () => worker ||= (async () => {
+  if (!window.Tesseract) await script('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  return Tesseract.createWorker('eng');
+})().catch(e => { worker = null; throw e; });
+
+function findBars(im) {
+  const {width: w, height: h, data: a} = im, on = new Uint8Array(w * h), q = [], out = [];
+  for (let i = 0, p = 0; i < on.length; i++, p += 4) on[i] = Math.abs(a[p] - 78) < 30 && Math.abs(a[p + 1] - 121) < 30 && Math.abs(a[p + 2] - 167) < 30 ? 1 : 0;
+  for (let i = 0; i < on.length; i++) if (on[i]) {
+    let x0 = w, x1 = 0, y0 = h, y1 = 0; on[i] = 0; q.push(i);
+    while (q.length) {
+      const k = q.pop(), x = k % w, y = (k - x) / w;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x && on[k - 1]) { on[k - 1] = 0; q.push(k - 1); } if (x < w - 1 && on[k + 1]) { on[k + 1] = 0; q.push(k + 1); }
+      if (y && on[k - w]) { on[k - w] = 0; q.push(k - w); } if (y < h - 1 && on[k + w]) { on[k + w] = 0; q.push(k + w); }
+    }
+    if (x1 - x0 > w * 0.015) out.push({x: (x0 + x1) / 2, w: x1 - x0 + 1, y: y0, b: y1 + 1, h: y1 - y0 + 1});
+  }
+  const rows = [];
+  for (const b of out.sort((p, r) => p.b - r.b)) { const r = rows.at(-1); if (r && Math.abs(r[0].b - b.b) <= Math.max(2, h * 0.004)) r.push(b); else rows.push([b]); }
+  rows.forEach(r => r.sort((p, s) => p.x - s.x));
+  // แถบเป้าด้านบน: ทุกชิ้นสูงเท่ากันและติดกัน
+  const r0 = rows[0];
+  if (r0 && r0.every(b => Math.abs(b.h - r0[0].h) <= 3) && r0.every((b, i) => !i || b.x - b.w / 2 - (r0[i - 1].x + r0[i - 1].w / 2) < w * 0.012)) return {strip: r0, rows: rows.slice(1)};
+  return {strip: null, rows};
+}
+async function readShot(file) {
+  const bmp = await createImageBitmap(file), c = document.createElement('canvas');
+  c.width = bmp.width; c.height = bmp.height;
+  const x = c.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0);
+  const {strip, rows} = findBars(x.getImageData(0, 0, c.width, c.height)), wk = await getWorker();
+  if (!strip || rows.length < 2) throw new Error('ไม่พบกราฟแท่งแบบ Tableau ในรูปนี้');
+  const crop = (l, t, w, h, k) => {
+    const o = document.createElement('canvas'), pad = 24; o.width = w * k + pad * 2; o.height = h * k + pad * 2;
+    const g = o.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height);
+    g.imageSmoothingQuality = 'high'; g.drawImage(c, l, t, w, h, pad, pad, w * k, h * k);
+    const d = g.getImageData(0, 0, o.width, o.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) { const v = Math.max(0, Math.min(255, (.3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2] - 40) * 1.7)); a[i] = a[i + 1] = a[i + 2] = v; }
+    g.putImageData(d, 0, 0); return o;
+  };
+  // หัวเรื่อง: ชนิดรูปและวันที่
+  await wk.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '6'});
+  const head = (await wk.recognize(crop(0, 0, c.width, Math.max(12, strip[0].y - 2), Math.max(1, 2700 / c.width)))).data.text;
+  const dt = head.match(/([A-Z][a-z]{2})[a-z]*\.?\s*(\d{1,2})\s*[,.]?\s*(20\d\d)/), mi = dt ? EN.indexOf(dt[1]) : -1;
+  if (mi < 0) throw new Error('อ่านวันที่ในหัวรูปไม่ได้');
+  const kind = /net|cash|deposit|withdraw/i.test(head) ? 'net' : /AUM/i.test(head) ? 'aum' : null;
+  if (!kind) throw new Error('หัวรูปไม่ใช่ AUM หรือ Net Cash');
+  await wk.setParameters({tessedit_char_whitelist: '0123456789.,M-', tessedit_pageseg_mode: '7'});
+  const main = kind === 'aum' ? rows[0] : rows[1], diff = kind === 'aum' ? rows[1] : rows[0];
+  const pitch = main.length > 1 ? (main.at(-1).x - main[0].x) / (main.length - 1) : main[0].w * 1.32;
+  /* อ่านทั้งแถว: รอบแรกหาอัตราส่วนค่าต่อความสูงแท่ง (ค่ากลาง) แล้วอ่านซ้ำหลายขนาดเฉพาะป้ายที่ไม่ลงตัวกับความสูงแท่ง
+     เช่น ตัวอ่านทำเลขซ้ำตกไปหนึ่งตัว */
+  const PX = [260, 340, 200, 420, 160, 300];
+  const read = async (b, px) => {
+    const t = (await wk.recognize(crop(Math.round(b.x - pitch * .49), Math.round(b.y - pitch * .275), Math.round(pitch * .98), Math.round(pitch * .26), px / pitch))).data.text.replace(/\s/g, '');
+    const n = t.replace(/\D/g, ''); return n.length < 2 ? null : (t[0] === '-' ? -1 : 1) * +n / 10;   // จุดกับจุลภาคอ่านพลาดบ่อย ใช้เฉพาะตัวเลข Tableau แสดงทศนิยม 1 ตำแหน่งเสมอ
+  };
+  const readRow = async row => {
+    const v = []; for (const b of row) v.push(await read(b, PX[0]));
+    const rt = v.map((n, i) => n / row[i].h).filter((n, i) => n > 0 && row[i].h > 8).sort((p, q) => p - q), k = rt[rt.length >> 1];
+    const fit = (n, b) => n != null && Math.abs(n / k - b.h) <= Math.max(2, b.h * .02);
+    for (let i = 0; i < row.length; i++) for (let j = 1; j < PX.length && !fit(v[i], row[i]); j++) { const n = await read(row[i], PX[j]); if (n != null && (v[i] == null || fit(n, row[i]))) v[i] = n; }
+    return {v, ok: v.map((n, i) => fit(n, row[i]))};
+  };
+  const R = await readRow(main), E = await readRow(diff), vals = R.v;
+  const gap = i => { const j = diff.findIndex(z => Math.abs(z.x - main[i].x) < pitch * .2); return j >= 0 && E.ok[j] ? E.v[j] : null; };
+  const bad = vals.map((v, i) => {
+    if (!R.ok[i]) return true;
+    const g = i ? gap(i) : null;
+    return g != null && R.ok[i - 1] && Math.abs(v - vals[i - 1] - g) > .16;
+  });
+  return {kind, d: +dt[2], m: mi + 1, y: +dt[3], vals, bad};
+}
+async function addFiles(list) {
+  const files = [...list].filter(f => f.type.startsWith('image/')); if (!files.length) return;
+  if (busy) return; busy = true; $('dS').open = true;
+  const line = (cls, s) => { const e = document.createElement('div'); e.className = cls; e.textContent = s; return e; };
+  const errs = [];
+  $('got').replaceChildren(line('', 'กำลังอ่านรูป'));
+  for (const f of files) try { const r = await readShot(f); shots[r.kind] = r; } catch (e) { errs.push(e && e.message || 'อ่านรูปไม่ได้'); }
+  busy = false;
+  const NAME = {aum: 'รูป AUM', net: 'รูป Net Cash'};
+  $('got').replaceChildren(...['aum', 'net'].map(k => shots[k] ? line('ok', `${NAME[k]} ข้อมูล ${dmy(shots[k])}`) : line('', `ยังไม่มี${NAME[k]}`)), ...errs.map(s => line('bad', s)));
+  const a = shots.aum, n = shots.net;
+  suspect.clear(); ocrWarn = [];
+  if (a) {
+    // ใช้เฉพาะเดือนในปีของข้อมูล แท่งสุดท้ายคือเดือนของวันที่ในหัวรูป
+    a.vals.forEach((v, i) => {
+      const mo = a.m - 1 - (a.vals.length - 1 - i); if (mo < 0) return;
+      const Y = S.aum[a.y] ||= {};
+      if (v == null) delete Y[mo]; else Y[mo] = {v, d: mo === a.m - 1 ? a.d : 0};
+      if (a.bad[i]) suspect.add(mo);
+    });
+    save();
+    if (suspect.size) ocrWarn.push('ตัวเลขที่อ่านจากรูป AUM อาจไม่ถูกต้อง: ' + [...suspect].map(i => TH[i]).join(' '));
+  }
+  if (a && n) {
+    if (dmy(a) !== dmy(n)) { ocrWarn.push('วันที่ของสองรูปไม่ตรงกัน'); review = false; return refresh(); }
+    if (n.bad.at(-1)) ocrWarn.push('ตัวเลข Net Cash ที่อ่านจากรูปอาจไม่ถูกต้อง');
+    const prior = S.prior[a.y] ?? null, net = n.vals.at(-1);
+    $('txt').value = toText({...a, aum: a.vals.at(-1), net, prior, pl: null, total: prior != null && net != null ? r1(net + prior) : null});
+    review = true; $('dM').open = true;
+  }
+  refresh();
+}
+let busy = false;
+$('file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+const dz = $('drop');
+addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('on'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('on'); });
+addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('on'); addFiles(e.dataTransfer.files); });
+addEventListener('paste', e => { if (e.clipboardData.files.length && !e.defaultPrevented) { e.preventDefault(); addFiles(e.clipboardData.files); } });
+
+/* ---------- เริ่ม ---------- */
+if (matchMedia('(pointer:fine)').matches) $('drop').append(document.createElement('br'), 'ลากมาวาง หรือวางจากคลิปบอร์ด');
+$('txt').value = S.text || '';
+refresh();
+Promise.allSettled([...['CX', 'CB', 'CT'].map(f => document.fonts.load(`20px "${f}"`)), ...[400, 700].map(w => document.fonts.load(`${w} 20px "Bai Jamjuree"`))]).then(() => {
+  $('fnote').hidden = [...document.fonts].filter(f => /^"?C[XBT]"?$/.test(f.family)).every(f => f.status === 'loaded');
+  for (const k in sizes) delete sizes[k];
+  refresh();
+});
+</script>
+</body>
+</html>
