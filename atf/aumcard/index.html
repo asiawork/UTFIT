@@ -224,7 +224,7 @@ const cx = $('cv').getContext('2d'), sizes = {};
 /* ขนาดฟอนต์คิดจากความกว้างของข้อความอ้างอิงในต้นแบบ จึงได้สัดส่วนเดิมไม่ว่าฟอนต์ไหน */
 function font(fam, w, ref, width) {
   const role = fam, R = ROLE[fam]; fam = R.css; if (R.ok) w = 400;   // BLS เลือกน้ำหนักด้วยตัวฟอนต์ ไม่กดหนาซ้ำ
-  const k = fam + ref;
+  const k = role + ref;
   if (!sizes[k]) { cx.font = `${w} 100px ${fam}`; sizes[k] = 100 * width / cx.measureText(ref).width; }
   return Object.assign(px => `${w} ${px || sizes[k]}px ${fam}`, {role});
 }
