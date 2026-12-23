@@ -52,6 +52,7 @@
     .row .b{flex:1 1 0;min-height:50px;padding:9px 8px;white-space:nowrap}
     .hold{aspect-ratio:auto;padding:36px 20px}
   }
+  .fb{position:relative;overflow:hidden}.fb input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.fb:focus-within{outline:2px solid #0f1a3c;outline-offset:2px}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -71,7 +72,7 @@
       <canvas id="cv" width="2040" height="2040" hidden></canvas>
       <img id="im" alt="รูปสรุป Auto Top Funds Portfolio" hidden>
       <div class="row"><button class="b p" id="sh" disabled hidden>แชร์รูป</button><button class="b" id="cpI" disabled>คัดลอกรูป</button><button class="b" id="dl" disabled>บันทึกรูป</button></div>
-      <div class="note" id="fnote" hidden>เครื่องนี้ไม่มีฟอนต์ BLS รูปจึงใช้ฟอนต์สำรอง</div>
+      <div class="note" id="fnote" hidden><div id="fmsg"></div><div class="row"><label class="b fb"><input type="file" id="ffile" multiple>เลือกไฟล์ฟอนต์ BLS</label></div></div>
     </section>
     <section class="in2">
       <details class="sec" id="dS"><summary>ใส่รูปจาก Tableau แทนข้อความ</summary>
@@ -214,14 +215,18 @@ $('target').value = f0(S.target);
 $('target').oninput = () => { const v = num($('target').value); if (v > 0) { S.target = v; save(); refresh(false); } };
 
 /* ---------- วาดรูป (พิกัดตามรูปต้นแบบ 1020x1020) ---------- */
-const FX = '"CX","Play",sans-serif', FB = '"CB","Play",sans-serif', FT = '"CT","Play",sans-serif';
-let noExtra = false;   // เครื่องนี้ไม่มี BLS ExtraBold
+/* ฟอนต์ 3 แบบในรูป หาตามลำดับ: ไฟล์ที่ผู้ใช้เลือกไว้ (U_) > ฟอนต์ในเครื่องผ่าน local() (C_) > ชื่อ family ในเครื่อง > Play
+   Safari และมือถือไม่ให้เว็บเห็นฟอนต์ที่ผู้ใช้ลงเอง จึงต้องเลือกไฟล์ */
+const ROLE = {X: {name: 'BLS ExtraBold', w: 700}, B: {name: 'BLS Bold', w: 700}, T: {name: 'BLS Text', w: 400}};
+for (const k in ROLE) ROLE[k].css = '"Play",sans-serif';
+let noExtra = true;
 const cx = $('cv').getContext('2d'), sizes = {};
 /* ขนาดฟอนต์คิดจากความกว้างของข้อความอ้างอิงในต้นแบบ จึงได้สัดส่วนเดิมไม่ว่าฟอนต์ไหน */
 function font(fam, w, ref, width) {
+  const role = fam, R = ROLE[fam]; fam = R.css; if (R.ok) w = 400;   // BLS เลือกน้ำหนักด้วยตัวฟอนต์ ไม่กดหนาซ้ำ
   const k = fam + ref;
   if (!sizes[k]) { cx.font = `${w} 100px ${fam}`; sizes[k] = 100 * width / cx.measureText(ref).width; }
-  return px => `${w} ${px || sizes[k]}px ${fam}`;
+  return Object.assign(px => `${w} ${px || sizes[k]}px ${fam}`, {role});
 }
 function put(s, x, y, f, col, align = 'left', max = 0) {
   cx.font = f(); cx.fillStyle = col; cx.textAlign = align;
@@ -229,7 +234,7 @@ function put(s, x, y, f, col, align = 'left', max = 0) {
   if (max && w > max) cx.font = f(parseFloat(cx.font.match(/([\d.]+)px/)[1]) * max / w);
   cx.fillText(s, x, y);
   // ฟอนต์สำรอง Play Bold บางกว่า BLS ExtraBold เล็กน้อย จึงเพิ่มเส้นขอบบาง ๆ ให้น้ำหนักใกล้กัน
-  if (noExtra && cx.font.includes('CX')) { cx.strokeStyle = col; cx.lineJoin = 'round'; cx.lineWidth = parseFloat(cx.font.match(/([\d.]+)px/)[1]) * .028; cx.strokeText(s, x, y); }
+  if (noExtra && f.role === 'X') { cx.strokeStyle = col; cx.lineJoin = 'round'; cx.lineWidth = parseFloat(cx.font.match(/([\d.]+)px/)[1]) * .028; cx.strokeText(s, x, y); }
   return Math.min(w, max || w);
 }
 function draw() {
@@ -243,9 +248,9 @@ function draw() {
   cx.strokeStyle = 'rgba(212,166,70,.3)'; cx.lineWidth = 1; cx.strokeRect(27.5, 27.5, 965, 965);
   for (const [x, y] of [[17, 17], [1003, 17], [17, 1003], [1003, 1003]]) { cx.fillStyle = GOLD; cx.beginPath(); cx.moveTo(x, y - 12); cx.lineTo(x + 12, y); cx.lineTo(x, y + 12); cx.lineTo(x - 12, y); cx.fill(); }
 
-  const fLogo = font(FB, 700, 'Mutual Funds', 191), fAs = font(FT, 400, 'Data as of 22/12/2026', 250), fTi = font(FX, 700, 'Auto Top Funds Portfolio', 648),
-    fHd = font(FT, 400, 'Total Net Cash', 248), fBig = font(FX, 700, '0,000.0 M', 362), fS = font(FT, 400, '00.0% of the 10,000 M target', 309),
-    fY = font(FT, 400, '2022-25', 93), fV = font(FT, 400, '0,000.0 M', 119), fC = font(FT, 400, 'AUM 2026 (Million Baht)', 305), fN = font(FT, 400, '0,000', 59), fM = font(FT, 400, 'Jan', 39);
+  const fLogo = font('B', 700, 'Mutual Funds', 191), fAs = font('T', 400, 'Data as of 22/12/2026', 250), fTi = font('X', 700, 'Auto Top Funds Portfolio', 648),
+    fHd = font('T', 400, 'Total Net Cash', 248), fBig = font('X', 700, '0,000.0 M', 362), fS = font('T', 400, '00.0% of the 10,000 M target', 309),
+    fY = font('T', 400, '2022-25', 93), fV = font('T', 400, '0,000.0 M', 119), fC = font('T', 400, 'AUM 2026 (Million Baht)', 305), fN = font('T', 400, '0,000', 59), fM = font('T', 400, 'Jan', 39);
   rect(63, 50, 2, 45, '#f3ebd7');
   put('BLS', 72, 68, fLogo, '#f3ebd7'); put('Mutual Funds', 71, 95, fLogo, '#f3ebd7');
   put('Data as of ' + dmy(D), 973, 84, fAs, '#b9c4e0', 'right');
@@ -434,12 +439,68 @@ addEventListener('hashchange', () => { fromLink(); refresh(); });
 if (matchMedia('(pointer:fine)').matches) $('drop').append(document.createElement('br'), 'ลากมาวาง หรือวางจากคลิปบอร์ด');
 $('txt').value = S.text || '';
 refresh();
-Promise.allSettled([...['CX', 'CB', 'CT'].map(f => document.fonts.load(`20px "${f}"`)), ...[400, 700].map(w => document.fonts.load(`${w} 20px "Play"`))]).then(() => {
-  $('fnote').hidden = [...document.fonts].filter(f => /^"?C[XBT]"?$/.test(f.family)).every(f => f.status === 'loaded');
-  noExtra = ![...document.fonts].some(f => /^"?CX"?$/.test(f.family) && f.status === 'loaded');
+
+/* ---------- ฟอนต์ ---------- */
+const fdb = (mode, fn) => new Promise((r, j) => {
+  const o = indexedDB.open('utfit-aumcard', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('fonts');
+  o.onerror = () => j(o.error);
+  o.onsuccess = () => { const t = o.result.transaction('fonts', mode), q = fn(t.objectStore('fonts')); t.oncomplete = () => { o.result.close(); r(q.result); }; t.onerror = t.onabort = () => j(t.error); };
+});
+/* ชื่อฟอนต์จริงจากตาราง name ในไฟล์ (ชื่อไฟล์อาจถูกเปลี่ยน) */
+function fontName(buf) {
+  try {
+    const v = new DataView(buf), n = v.getUint16(4);
+    for (let i = 0; i < n; i++) {
+      const p = 12 + i * 16; if (v.getUint32(p) !== 0x6e616d65) continue;
+      const o = v.getUint32(p + 8), c = v.getUint16(o + 2), so = o + v.getUint16(o + 4), out = [];
+      for (let j = 0; j < c; j++) {
+        const q = o + 6 + j * 12, pid = v.getUint16(q), id = v.getUint16(q + 6), len = v.getUint16(q + 8), at = so + v.getUint16(q + 10);
+        if (id !== 4 && id !== 6) continue;
+        let t = ''; for (let z = 0; z < len; z += pid === 1 ? 1 : 2) t += String.fromCharCode(pid === 1 ? v.getUint8(at + z) : v.getUint16(at + z));
+        out.push(t);
+      }
+      return out.join(' ');
+    }
+  } catch (e) {}
+  return '';
+}
+function roleOf(n) {
+  n = n.toLowerCase().replace(/[^a-z]/g, '');
+  if (!n.includes('bls') || /italic|oblique/.test(n)) return null;
+  return /extrabold/.test(n) ? 'X' : /text/.test(n) ? (/bold/.test(n) ? null : 'T') : /bold/.test(n) ? 'B' : null;
+}
+async function useFont(k, buf) { const f = new FontFace('U' + k, buf, {weight: '100 900'}); await f.load(); for (const o of [...document.fonts]) if (o.family.replace(/"/g, '') === 'U' + k) document.fonts.delete(o); document.fonts.add(f); }
+function hasFamily(name) {
+  const w = f => { cx.font = `400 80px ${f}`; return cx.measureText('Auto Top Funds 8,922.6 M').width; };
+  return ['monospace', 'serif'].every(g => Math.abs(w(`"${name}",${g}`) - w(g)) > .5);
+}
+function pickFonts() {
+  const on = f => [...document.fonts].some(o => o.family.replace(/"/g, '') === f && o.status === 'loaded'), miss = [];
+  for (const k in ROLE) {
+    const R = ROLE[k], f = on('U' + k) ? 'U' + k : on('C' + k) ? 'C' + k : hasFamily(R.name) ? R.name : null;
+    R.ok = !!f; R.css = (f ? `"${f}",` : '') + '"Play",sans-serif'; if (!f) miss.push(R.name);
+  }
+  noExtra = !ROLE.X.ok;
+  $('fnote').hidden = !miss.length;
+  $('fmsg').textContent = `เบราว์เซอร์นี้มองไม่เห็นฟอนต์ ${miss.map(m => `"${m}"`).join(' ')} รูปจึงใช้ฟอนต์สำรอง`;
   for (const k in sizes) delete sizes[k];
   refresh();
-});
+}
+$('ffile').onchange = async e => {
+  const files = [...e.target.files], bad = []; e.target.value = '';
+  for (const f of files) try {
+    const buf = await f.arrayBuffer(), k = roleOf(fontName(buf)) || roleOf(f.name);
+    if (!k) { bad.push(f.name); continue; }
+    await useFont(k, buf); await fdb('readwrite', st => st.put(buf, k)).catch(() => {});
+  } catch (x) { bad.push(f.name); }
+  pickFonts();
+  if (bad.length && !$('fnote').hidden) $('fmsg').textContent += ` ไฟล์ที่ใช้ไม่ได้ ${bad.map(m => `"${m}"`).join(' ')}`;
+};
+Promise.allSettled([
+  ...['CX', 'CB', 'CT'].map(f => document.fonts.load(`20px "${f}"`)), ...[400, 700].map(w => document.fonts.load(`${w} 20px "Play"`)),
+  ...Object.keys(ROLE).map(async k => { const b = await fdb('readonly', st => st.get(k)); if (b) await useFont(k, b); }),
+]).then(pickFonts);
 </script>
 </body>
 </html>
