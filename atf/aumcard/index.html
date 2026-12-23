@@ -62,7 +62,7 @@
   <div class="cols">
     <section class="in1">
       <textarea id="txt" aria-label="ข้อความ" spellcheck="false" placeholder="TOP FUND (Data as of: วว/ดด/ปปปป)&#10;Total AUM 0.0 M&#10;&#10;-Net Cash (2026) 0.0 M&#10;-Net Cash (2022-25) 0.0 M&#10;Total Net Cash = 0.0 M"></textarea>
-      <div class="row"><button class="b p" id="pst">วางข้อความ</button><button class="b" id="cpT" disabled>คัดลอกข้อความ</button></div>
+      <div class="row"><button class="b p" id="pst">วางข้อความ</button><button class="b" id="cpT" disabled>คัดลอกข้อความ</button><button class="b" id="clr" disabled>ลบข้อความ</button></div>
       <div class="note" id="note" role="status" hidden></div>
       <div class="row"><button class="b p" id="make" hidden>ตรวจแล้ว สร้างรูป</button></div>
     </section>
@@ -171,7 +171,7 @@ function refresh(rebuild = true) {
   notes.push(...ocrWarn);
   $('note').hidden = !notes.length;
   $('note').replaceChildren(...notes.map(s => { const e = document.createElement('div'); e.textContent = s; return e; }));
-  $('cpT').disabled = !ok;
+  $('cpT').disabled = !ok; $('clr').disabled = !$('txt').value;
   $('make').hidden = !review; $('make').disabled = !ok;
   if (rebuild) months();
   const show = ok && !review;
@@ -203,6 +203,8 @@ $('txt').addEventListener('paste', e => {
   const t = e.clipboardData.getData('text/plain');
   if (/Total\s*AUM/i.test(t) && /Net\s*Cash/i.test(t)) { e.preventDefault(); setText(t); }
 });
+// ลบเฉพาะข้อความ ยอดรายเดือนและเป้ายังจำไว้
+$('clr').onclick = () => { S.text = ''; save(); setText(''); };
 $('pst').onclick = async () => {
   try { const t = await navigator.clipboard.readText(); if (t.trim()) setText(t); else flash($('pst'), 'ไม่มีข้อความ'); }
   catch (e) { $('txt').focus(); $('txt').select(); flash($('pst'), 'วางในช่องแทน'); }
