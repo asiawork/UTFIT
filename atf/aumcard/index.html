@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>รูปสรุป Auto Top Funds</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Bai+Jamjuree:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Play:wght@400;700&display=swap">
 <link rel="stylesheet" href="../../shared/utfit.css">
 <style>
   /* ฟอนต์ในรูป: ใช้ BLS ในเครื่อง (ระบุช่วงน้ำหนักไว้ ไม่ให้เบราว์เซอร์กดตัวหนาซ้ำ) */
@@ -96,6 +96,18 @@ const KEY = 'utfit-aumcard';
 let S = {aum: {}, prior: {}, target: 10000, text: ''};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+/* ยอดเดือนที่จบแล้วส่งมากับลิงก์ได้: #2026=ม.ค.,ก.พ.,...&p=Net Cash ปีก่อนหน้า
+   ส่วนหลัง # ไม่ถูกส่งไปที่เซิร์ฟเวอร์และไม่อยู่ใน repo เติมเฉพาะเดือนที่เครื่องนี้ยังไม่มี */
+function fromLink() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  for (const [y, list] of h) if (/^20\d\d$/.test(y)) {
+    const Y = S.aum[y] ||= {};
+    list.split(',').slice(0, 12).forEach((s, i) => { const v = parseFloat(s); if (v > 0 && (!Y[i] || Y[i].d)) Y[i] = {v, d: 0}; });
+    const p = parseFloat(h.get('p')); if (p >= 0 && S.prior[y] == null) S.prior[y] = p;
+  }
+  save();
+}
+fromLink();
 let D = null;            // ข้อมูลที่อ่านได้จากข้อความ
 let review = false;      // true = ตัวเลขมาจากรูป รอผู้ใช้ตรวจก่อนสร้างรูป
 let suspect = new Set(); // เดือนที่อ่านจากรูปแล้วไม่ลงตัว
@@ -200,7 +212,8 @@ $('target').value = f0(S.target);
 $('target').oninput = () => { const v = num($('target').value); if (v > 0) { S.target = v; save(); refresh(false); } };
 
 /* ---------- วาดรูป (พิกัดตามรูปต้นแบบ 1020x1020) ---------- */
-const FX = '"CX","Bai Jamjuree",sans-serif', FB = '"CB","Bai Jamjuree",sans-serif', FT = '"CT","Bai Jamjuree",sans-serif';
+const FX = '"CX","Play",sans-serif', FB = '"CB","Play",sans-serif', FT = '"CT","Play",sans-serif';
+let noExtra = false;   // เครื่องนี้ไม่มี BLS ExtraBold
 const cx = $('cv').getContext('2d'), sizes = {};
 /* ขนาดฟอนต์คิดจากความกว้างของข้อความอ้างอิงในต้นแบบ จึงได้สัดส่วนเดิมไม่ว่าฟอนต์ไหน */
 function font(fam, w, ref, width) {
@@ -213,6 +226,8 @@ function put(s, x, y, f, col, align = 'left', max = 0) {
   const w = cx.measureText(s).width;
   if (max && w > max) cx.font = f(parseFloat(cx.font.match(/([\d.]+)px/)[1]) * max / w);
   cx.fillText(s, x, y);
+  // ฟอนต์สำรอง Play Bold บางกว่า BLS ExtraBold เล็กน้อย จึงเพิ่มเส้นขอบบาง ๆ ให้น้ำหนักใกล้กัน
+  if (noExtra && cx.font.includes('CX')) { cx.strokeStyle = col; cx.lineJoin = 'round'; cx.lineWidth = parseFloat(cx.font.match(/([\d.]+)px/)[1]) * .028; cx.strokeText(s, x, y); }
   return Math.min(w, max || w);
 }
 function draw() {
@@ -400,7 +415,7 @@ async function addFiles(list) {
     if (n.bad.at(-1)) ocrWarn.push('ตัวเลข Net Cash ที่อ่านจากรูปอาจไม่ถูกต้อง');
     const prior = S.prior[a.y] ?? null, net = n.vals.at(-1);
     $('txt').value = toText({...a, aum: a.vals.at(-1), net, prior, pl: null, total: prior != null && net != null ? r1(net + prior) : null});
-    review = true; $('dM').open = true;
+    review = true; if (suspect.size) $('dM').open = true;
   }
   refresh();
 }
@@ -413,11 +428,13 @@ addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('on'); a
 addEventListener('paste', e => { if (e.clipboardData.files.length && !e.defaultPrevented) { e.preventDefault(); addFiles(e.clipboardData.files); } });
 
 /* ---------- เริ่ม ---------- */
+addEventListener('hashchange', () => { fromLink(); refresh(); });
 if (matchMedia('(pointer:fine)').matches) $('drop').append(document.createElement('br'), 'ลากมาวาง หรือวางจากคลิปบอร์ด');
 $('txt').value = S.text || '';
 refresh();
-Promise.allSettled([...['CX', 'CB', 'CT'].map(f => document.fonts.load(`20px "${f}"`)), ...[400, 700].map(w => document.fonts.load(`${w} 20px "Bai Jamjuree"`))]).then(() => {
+Promise.allSettled([...['CX', 'CB', 'CT'].map(f => document.fonts.load(`20px "${f}"`)), ...[400, 700].map(w => document.fonts.load(`${w} 20px "Play"`))]).then(() => {
   $('fnote').hidden = [...document.fonts].filter(f => /^"?C[XBT]"?$/.test(f.family)).every(f => f.status === 'loaded');
+  noExtra = ![...document.fonts].some(f => /^"?CX"?$/.test(f.family) && f.status === 'loaded');
   for (const k in sizes) delete sizes[k];
   refresh();
 });
