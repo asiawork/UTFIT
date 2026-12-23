@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-22",
+"updated": "2026-12-23",
 "funds": [
 {
 "id": "M1110_2569|",
@@ -20,7 +20,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1110_2569.pdf",
 "retail": true,
-"seen": "2026-12-22"
+"seen": "2026-12-23"
 },
 {
 "id": "M1038_2569|",
@@ -524,7 +524,7 @@
 "ter": 0.11,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1189_2569.pdf",
 "retail": true,
-"seen": "2026-12-22"
+"seen": "2026-12-23"
 },
 {
 "id": "M1225_2569|",
@@ -545,7 +545,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1225_2569.pdf",
 "retail": true,
-"seen": "2026-12-22"
+"seen": "2026-12-23"
 },
 {
 "id": "M1238_2569|",
@@ -608,6 +608,69 @@
 "ter": 1.958,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M0979_2569.pdf",
 "retail": true,
+"seen": "2026-12-23"
+},
+{
+"id": "M1221_2569|",
+"name": "SCBSB3M128",
+"proj": "กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 3 เดือน 128",
+"amc": "ไทยพาณิชย์",
+"risk": 3,
+"start": "2026-12-14",
+"end": "2026-12-22",
+"period_txt": "เสนอขายครั้งเดียวในช่วงเปิดเสนอขาย IPO",
+"term": true,
+"tenor": "3 เดือน",
+"target": "ตราสารหนี้ ในประเทศ",
+"master": null,
+"fx": null,
+"fe": null,
+"mg": 0.0,
+"ter": 0.06,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1221_2569.pdf",
+"retail": true,
+"seen": "2026-12-22"
+},
+{
+"id": "M1223_2569|",
+"name": "SCBSB6M110",
+"proj": "กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 6 เดือน 110",
+"amc": "ไทยพาณิชย์",
+"risk": 3,
+"start": "2026-12-14",
+"end": "2026-12-22",
+"period_txt": "เสนอขายครั้งเดียวในช่วงเปิดเสนอขาย IPO",
+"term": true,
+"tenor": "6 เดือน",
+"target": "ตราสารหนี้ ในประเทศ",
+"master": null,
+"fx": null,
+"fe": null,
+"mg": 0.0,
+"ter": 0.06,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1223_2569.pdf",
+"retail": true,
+"seen": "2026-12-22"
+},
+{
+"id": "M1179_2569|",
+"name": "SCBUSDBTA",
+"proj": "กองทุนเปิดไทยพาณิชย์ Bond Term Trigger USD A",
+"amc": "ไทยพาณิชย์",
+"risk": 3,
+"start": "2026-11-30",
+"end": "2026-12-22",
+"period_txt": "ทุกวันทำการ",
+"term": false,
+"tenor": null,
+"target": "ตราสารหนี้ สหรัฐอเมริกา",
+"master": "iSHARES iBONDS DEC 2035 TERM TREASURY ETF",
+"fx": "ป้องกันตามดุลยพินิจ",
+"fe": 0.27,
+"mg": 0.32,
+"ter": 0.4,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1179_2569.pdf",
+"retail": true,
 "seen": "2026-12-22"
 },
 {
@@ -629,7 +692,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1212_2569.pdf",
 "retail": true,
-"seen": "2026-12-22"
+"seen": "2026-12-23"
 },
 {
 "id": "M1232_2569|",
@@ -650,7 +713,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1232_2569.pdf",
 "retail": true,
-"seen": "2026-12-22"
+"seen": "2026-12-23"
 },
 {
 "id": "M0609_2563|",
@@ -671,7 +734,7 @@
 "ter": null,
 "pros": null,
 "retail": true,
-"seen": "2026-12-22"
+"seen": "2026-12-23"
 },
 {
 "id": "M0056_2565|",
@@ -692,28 +755,7 @@
 "ter": null,
 "pros": null,
 "retail": false,
-"seen": "2026-12-22"
-},
-{
-"id": "M1221_2569|",
-"name": "SCBSB3M128",
-"proj": "กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 3 เดือน 128",
-"amc": "ไทยพาณิชย์",
-"risk": 3,
-"start": "2026-12-14",
-"end": null,
-"period_txt": "เสนอขายครั้งเดียวในช่วงเปิดเสนอขาย IPO",
-"term": true,
-"tenor": "3 เดือน",
-"target": "ตราสารหนี้ ในประเทศ",
-"master": null,
-"fx": null,
-"fe": null,
-"mg": 0.0,
-"ter": 0.06,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1221_2569.pdf",
-"retail": true,
-"seen": "2026-12-22"
+"seen": "2026-12-23"
 },
 {
 "id": "M1242_2569|",
@@ -734,28 +776,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1242_2569.pdf",
 "retail": true,
-"seen": "2026-12-22"
-},
-{
-"id": "M1223_2569|",
-"name": "SCBSB6M110",
-"proj": "กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 6 เดือน 110",
-"amc": "ไทยพาณิชย์",
-"risk": 3,
-"start": "2026-12-14",
-"end": null,
-"period_txt": "เสนอขายครั้งเดียวในช่วงเปิดเสนอขาย IPO",
-"term": true,
-"tenor": "6 เดือน",
-"target": "ตราสารหนี้ ในประเทศ",
-"master": null,
-"fx": null,
-"fe": null,
-"mg": 0.0,
-"ter": 0.06,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1223_2569.pdf",
-"retail": true,
-"seen": "2026-12-22"
+"seen": "2026-12-23"
 },
 {
 "id": "M1243_2569|",
@@ -776,28 +797,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1243_2569.pdf",
 "retail": true,
-"seen": "2026-12-22"
-},
-{
-"id": "M1179_2569|",
-"name": "SCBUSDBTA",
-"proj": "กองทุนเปิดไทยพาณิชย์ Bond Term Trigger USD A",
-"amc": "ไทยพาณิชย์",
-"risk": 3,
-"start": "2026-11-30",
-"end": null,
-"period_txt": "ทุกวันทำการ",
-"term": false,
-"tenor": null,
-"target": "ตราสารหนี้ สหรัฐอเมริกา",
-"master": "iSHARES iBONDS DEC 2035 TERM TREASURY ETF",
-"fx": "ป้องกันตามดุลยพินิจ",
-"fe": 0.27,
-"mg": 0.32,
-"ter": 0.4,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1179_2569.pdf",
-"retail": true,
-"seen": "2026-12-22"
+"seen": "2026-12-23"
 },
 {
 "id": "M1072_2569|",
@@ -818,7 +818,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1072_2569.pdf",
 "retail": true,
-"seen": "2026-12-22"
+"seen": "2026-12-23"
 }
 ]
 }
