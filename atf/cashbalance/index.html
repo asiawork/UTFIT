@@ -28,7 +28,7 @@
   .card h2 { margin: 0 0 14px; font-size: 18px; color: var(--navy); }
 
   /* ช่องกรอก */
-  .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  .inputs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; align-items: start; }
   .fld label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 7px; }
   .fld .box { display: flex; align-items: center; border: 1px solid #d6dbe6; border-radius: 12px; padding: 0 14px; background: #fff; height: 48px; }
   .fld .box:focus-within { border-color: var(--navy); }
@@ -149,6 +149,14 @@
         <div class="box"><input type="text" id="w" inputmode="numeric" maxlength="3" value="50"><span class="unit">%</span></div>
         <div class="split-lab"><span class="c" id="wCash"></span><span class="f" id="wFx"></span></div>
       </div>
+      <div class="fld">
+        <label for="cn">ชื่อบัญชีพักเงิน</label>
+        <div class="box"><input type="text" id="cn" maxlength="40" value="Cash Balance"></div>
+      </div>
+      <div class="fld">
+        <label for="cr">อัตราดอกเบี้ยต่อปี</label>
+        <div class="box"><input type="text" id="cr" inputmode="decimal" maxlength="5" value="0.40"><span class="unit">%</span></div>
+      </div>
     </div>
   </section>
 
@@ -205,7 +213,7 @@ const $ = (id) => document.getElementById(id);
 const fmtB = (x) => Math.round(x).toLocaleString("en-US");
 const num = (el) => Math.max(0, +String(el.value).replace(/[^\d.]/g, "") || 0);
 const MONTHS = [1, 3, 6, 12];
-const CASH_RATE = 0.0075;  // ดอกเบี้ย Cash Balance ต่อปี
+const CASH_RATE = 0.004;   // ดอกเบี้ย Cash Balance ต่อปี (ค่าเริ่มต้น แก้ได้ในช่อง #cr)
 const FX_RATE = 0.01;      // ผลตอบแทนคาดหวัง FIXEDSP ต่อปี (ตามสไลด์รายละเอียดพอร์ตใน SP Only)
 const monTxt = (m) => m === 12 ? "1 ปี" : m + " เดือน";
 const grow = (a, r, m) => a * (Math.pow(1 + r, m / 12) - 1);       // ผลตอบแทนเป็นบาท ทบต้นรายปี
@@ -327,8 +335,15 @@ function fxPct() {
   return isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 0;
 }
 
+const CN = () => $("cn").value.trim() || "Cash Balance";
+
+function cashRate() {
+  const v = parseFloat(String($("cr").value).replace(/[^\d.]/g, ""));
+  return isFinite(v) ? Math.min(20, Math.max(0, v)) / 100 : CASH_RATE;
+}
+
 function calc() {
-  const amt = num($("amt")), rate = CASH_RATE, fxr = FX_RATE, w = fxPct() / 100;
+  const amt = num($("amt")), rate = cashRate(), fxr = FX_RATE, w = fxPct() / 100;
   const past = !!FX && MONTHS.every(m => fxPast(m) != null);
   const fxRet = (m) => past ? fxPast(m) : Math.pow(1 + fxr, m / 12) - 1;
   const rows = MONTHS.map(m => {
@@ -426,8 +441,8 @@ function drawPie(cv, w, S = 220) {
 }
 
 const T = (c) => ({
-  title: "เปรียบเทียบผลตอบแทน FIXEDSP กับ Cash Balance",
-  sub: `ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน Cash Balance ${100 - c.wp}%`,
+  title: "เปรียบเทียบผลตอบแทน FIXEDSP กับ " + CN(),
+  sub: `ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน ${CN()} ${100 - c.wp}%`,
   sumT: `ผลตอบแทนส่วนเพิ่ม${c.past ? "ย้อนหลัง" : "โดยประมาณ"} ${monTxt(c.rows.at(-1).m)}`,
   barT: `ผลตอบแทน${c.past ? "ย้อนหลัง" : "คาดหวัง"}ตามระยะเวลาพักเงิน (บาท)`,
   sumV: `${sgn(c.rows.at(-1).add)} บาท`,
@@ -436,7 +451,7 @@ const T = (c) => ({
   ],
   lineT: `ผลตอบแทนสะสม${c.past ? "ย้อนหลัง" : "คาดหวัง"} 1 ปี (%)`,
   title2: "ผลตอบแทนส่วนเพิ่มจากการแบ่งเงินลงทุนใน FIXEDSP",
-  mixName: `Cash Balance ${100 - c.wp}% FIXEDSP ${c.wp}%`,
+  mixName: `${CN()} ${100 - c.wp}% FIXEDSP ${c.wp}%`,
 });
 
 /* ---------- PowerPoint: ไฟล์ Ver. SP Only (สร้างจากหน้า Auto Top Funds vs รายกองใน iframe) แล้วแทรกหน้านี้เป็นหน้า 2 */
@@ -464,7 +479,7 @@ async function cashSlidePptx(c, kind) {
   s.addText(t.sub, { x: I(43), y: I(LAY.subY), w: I(1194), h: I(28), fontFace: TX, fontSize: 13, color: "1F2937", margin: 0 });
   if (kind === "a") {
     const L = LAY.a;
-    const rows = [[["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName]], ...chunk(fl, 3)], h = L.chart.h - 22 * (rows.length - 1);
+    const rows = [[["3478F6", "FIXEDSP"], ["9AA3B2", CN()], [NAVY, t.mixName]], ...chunk(fl, 3)], h = L.chart.h - 22 * (rows.length - 1);
     sec(t.lineT, L.sec); chart(drawLine, { ...L.chart, h });
     rows.forEach((r, i) => legend(r, L.chart.x, L.chart.y + h + 10 + 22 * i, L.chart.w));
   } else {
@@ -475,7 +490,7 @@ async function cashSlidePptx(c, kind) {
     s.addText([
       { text: "■ ", options: { color: "3478F6" } }, { text: `FIXEDSP ${c.wp}%*`, options: { breakLine: true } },
       { text: `${fmtB(c.amt * c.w)} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 14, breakLine: true } },
-      { text: "■ ", options: { color: "9AA3B2" } }, { text: `Cash Balance ${100 - c.wp}%`, options: { breakLine: true } },
+      { text: "■ ", options: { color: "9AA3B2" } }, { text: `${CN()} ${100 - c.wp}%`, options: { breakLine: true } },
       { text: `${fmtB(c.amt * (1 - c.w))} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 14 } },
     ], { x: I(L.left.x + L.pie.s + 18), y: I(L.pie.y), w: I(L.left.w - L.pie.s - 18), h: I(L.pie.s), fontFace: TX, fontSize: 11, color: "1F2937", valign: "middle", margin: 0 });
     s.addShape(pptx.ShapeType.rect, { x: I(L.sum.x), y: I(L.sum.y), w: I(L.sum.w), h: I(L.sum.h), fill: { color: "FFFFFF" }, line: { color: "C9D0DE", width: 1 } });
@@ -483,8 +498,8 @@ async function cashSlidePptx(c, kind) {
     s.addText(t.sumV, { x: I(L.sum.x + 14), y: I(L.sum.y + 46), w: I(L.sum.w - 28), h: I(60), fontFace: HB, fontSize: 30, color: GREEN, margin: 0, valign: "middle" });
     const bh = L.chart.h - (fl.length ? 22 : 0);
     sec(t.barT, L.bar); chart(drawBars, { ...L.chart, h: bh });
-    if (fl.length) { legend([["9AA3B2", "Cash Balance"], ...fl], L.chart.x, L.chart.y + bh + 12, L.chart.w); legend([[NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], L.chart.x, L.chart.y + bh + 34, L.chart.w); }
-    else legend([["9AA3B2", "Cash Balance"], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], L.chart.x, L.chart.y + bh + 12, L.chart.w);
+    if (fl.length) { legend([["9AA3B2", CN()], ...fl], L.chart.x, L.chart.y + bh + 12, L.chart.w); legend([[NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], L.chart.x, L.chart.y + bh + 34, L.chart.w); }
+    else legend([["9AA3B2", CN()], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], L.chart.x, L.chart.y + bh + 12, L.chart.w);
   }
   s.addText(t.notes.map((x, i) => ({ text: x, options: { breakLine: i < t.notes.length - 1 } })),
     { x: I(43), y: I(LAY.noteY), w: I(1194), h: I(58), fontFace: TX, fontSize: 9, color: MUTE, margin: 0, valign: "top" });
@@ -657,7 +672,7 @@ async function onePagePptx(c) {
       { text: txt + (i < items.length - 1 ? gap : ""), options: green ? { color: GREEN, fontFace: TB } : {} }]),
     { x: I(X0), y: I(y), w: I(W), h: I(20), fontFace: TX, fontSize: 9.5, color: INK, align: "center", margin: 0 });
   // กราฟเส้น %
-  const rows = [[["3478F6", "FIXEDSP"], ["9AA3B2", "Cash Balance"], [NAVY, t.mixName]], ...chunk(fl, 2)], lh = 300 - 17 * (rows.length - 1);
+  const rows = [[["3478F6", "FIXEDSP"], ["9AA3B2", CN()], [NAVY, t.mixName]], ...chunk(fl, 2)], lh = 300 - 17 * (rows.length - 1);
   sec(t.lineT, 124); chart(drawLine, 164, lh);
   rows.forEach((r, i) => legend(r, 170 + lh + 17 * i));
   // การจัดสรรเงิน + ผลตอบแทนส่วนเพิ่ม
@@ -667,7 +682,7 @@ async function onePagePptx(c) {
   s.addText([
     { text: "■ ", options: { color: "3478F6" } }, { text: `FIXEDSP ${c.wp}%*`, options: { breakLine: true } },
     { text: `${fmtB(c.amt * c.w)} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 12.5, breakLine: true } },
-    { text: "■ ", options: { color: "9AA3B2" } }, { text: `Cash Balance ${100 - c.wp}%`, options: { breakLine: true } },
+    { text: "■ ", options: { color: "9AA3B2" } }, { text: `${CN()} ${100 - c.wp}%`, options: { breakLine: true } },
     { text: `${fmtB(c.amt * (1 - c.w))} บาท`, options: { fontFace: HB, color: NAVY, fontSize: 12.5 } },
   ], { x: I(X0 + 122), y: I(552), w: I(220), h: I(104), fontFace: TX, fontSize: 10, color: INK, valign: "middle", margin: 0 });
   s.addShape(pptx.ShapeType.rect, { x: I(X0 + 384), y: I(560), w: I(330), h: I(90), fill: { color: "FFFFFF" }, line: { color: "C9D0DE", width: 1 } });
@@ -676,8 +691,8 @@ async function onePagePptx(c) {
   // กราฟแท่ง (บาท)
   const bh = 290 - (fl.length ? 17 : 0);
   sec(t.barT, 684); chart(drawBars, 722, bh);
-  if (fl.length) { legend([["9AA3B2", "Cash Balance"], ...fl], 728 + bh - 2); legend([[NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], 728 + bh + 15); }
-  else legend([["9AA3B2", "Cash Balance"], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], 728 + bh - 2);
+  if (fl.length) { legend([["9AA3B2", CN()], ...fl], 728 + bh - 2); legend([[NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], 728 + bh + 15); }
+  else legend([["9AA3B2", CN()], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], 728 + bh - 2);
   // หมายเหตุ
   s.addShape(pptx.ShapeType.line, { x: I(X0), y: I(1050), w: I(W), h: 0, line: { color: "E3E7EF", width: 0.75 } });
   s.addText(t.notes.map((x, i) => ({ text: x, options: { breakLine: i < t.notes.length - 1 } })),
@@ -733,7 +748,7 @@ function fundExtra(c) {                  // ผลตอบแทนสะสม
   if (!c.past) return [];
   return FSEL.filter(f => f.d).map(f => {
     let j = 0; const at = (iso) => { while (j + 1 < f.d.length && f.d[j + 1] <= iso) j++; return f.d[j] <= iso ? f.v[j] : null; };
-    const name = `Cash Balance ${100 - c.wp}% ${f.name} ${c.wp}%`;   // แบ่งเงินสัดส่วนเดียวกับ FIXEDSP
+    const name = `${CN()} ${100 - c.wp}% ${f.name} ${c.wp}%`;   // แบ่งเงินสัดส่วนเดียวกับ FIXEDSP
     const base = at(c.line[0].d); if (base == null) return { name, col: f.col, vals: c.line.map(() => null) };
     const last = f.d.at(-1);
     return { name, col: f.col, vals: c.line.map(p => p.d > last ? null : (1 - c.w) * p.cash + c.w * (at(p.d) / base - 1) * 100) };
@@ -783,13 +798,13 @@ renderFunds(); fundIndex().then(drawGroups).catch(() => { $("fundGroups").innerH
 function render() {
   const c = calc(), t = T(c), box = (b, h) => `left:${b.x}px;top:${b.y}px;width:${b.w}px${h ? `;height:${h}px` : ""}`;
   $("peerYear").textContent = String(+(FX ? FX.d.at(-1) : new Date().toISOString()).slice(0, 4) + 543);
-  $("wCash").textContent = `Cash Balance ${100 - c.wp}% (${fmtB(c.amt * (1 - c.w))} บาท)`; $("wFx").textContent = `FIXEDSP ${c.wp}% (${fmtB(c.amt * c.w)} บาท)`;
+  $("wCash").textContent = `${CN()} ${100 - c.wp}% (${fmtB(c.amt * (1 - c.w))} บาท)`; $("wFx").textContent = `FIXEDSP ${c.wp}% (${fmtB(c.amt * c.w)} บาท)`;
   const leg = (items, x, y, w) => `<div class="leg" style="left:${x}px;top:${y}px;width:${w}px">${items.map(([col, txt, green]) =>
     `<span${green ? ' style="color:#0f8a4b;font-weight:600"' : ""}>${col ? `<i style="background:${col}"></i>` : ""}${txt}</span>`).join("")}</div>`;
   const head = (title) => `<div class="op-top"><h3>${title}</h3></div><p class="sub" style="left:43px;top:${LAY.subY}px">${t.sub}</p>`;
   const foot = `<div class="op-foot" style="left:43px;top:${LAY.noteY}px;width:1194px">${t.notes.join("<br>")}</div>`;
   const A = LAY.a, B = LAY.b, ext = fundExtra(c);
-  const lrows = [[["#3478f6", "FIXEDSP"], ["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName]], ...chunk(ext.map(e => [e.col, e.name]), 3)], lh = A.chart.h - 24 * (lrows.length - 1), bh = B.chart.h - (ext.length ? 24 : 0);
+  const lrows = [[["#3478f6", "FIXEDSP"], ["#9aa3b2", CN()], ["#0f1a3c", t.mixName]], ...chunk(ext.map(e => [e.col, e.name]), 3)], lh = A.chart.h - 24 * (lrows.length - 1), bh = B.chart.h - (ext.length ? 24 : 0);
   $("op1").innerHTML = head(t.title) + `
     <p class="sec" style="${box(A.sec)}">${t.lineT}</p>
     <canvas id="opline" style="left:${A.chart.x}px;top:${A.chart.y}px"></canvas>` +
@@ -799,14 +814,14 @@ function render() {
     <canvas id="oppie" style="left:${B.left.x}px;top:${B.pie.y}px"></canvas>
     <div class="alloc-leg" style="left:${B.left.x + B.pie.s + 18}px;top:${B.pie.y}px;height:${B.pie.s}px">
       <div><i style="background:#3478f6"></i>FIXEDSP ${c.wp}%*<b>${fmtB(c.amt * c.w)} บาท</b></div>
-      <div><i style="background:#9aa3b2"></i>Cash Balance ${100 - c.wp}%<b>${fmtB(c.amt * (1 - c.w))} บาท</b></div>
+      <div><i style="background:#9aa3b2"></i>${CN()} ${100 - c.wp}%<b>${fmtB(c.amt * (1 - c.w))} บาท</b></div>
     </div>
     <div class="sum" style="${box(B.sum, B.sum.h)}"><div class="t">${t.sumT}</div><div class="v">${t.sumV}</div></div>
     <p class="sec" style="${box(B.bar)}">${t.barT}</p>
     <canvas id="opbar" style="left:${B.chart.x}px;top:${B.chart.y}px"></canvas>` +
-    (ext.length ? leg([["#9aa3b2", "Cash Balance"], ...ext.map(e => [e.col, e.name])], B.chart.x, B.chart.y + bh + 12, B.chart.w) +
-      leg([["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], B.chart.x, B.chart.y + bh + 36, B.chart.w)
-    : leg([["#9aa3b2", "Cash Balance"], ["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก Cash Balance", true]], B.chart.x, B.chart.y + bh + 12, B.chart.w)) + foot;
+    (ext.length ? leg([["#9aa3b2", CN()], ...ext.map(e => [e.col, e.name])], B.chart.x, B.chart.y + bh + 12, B.chart.w) +
+      leg([["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], B.chart.x, B.chart.y + bh + 36, B.chart.w)
+    : leg([["#9aa3b2", CN()], ["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], B.chart.x, B.chart.y + bh + 12, B.chart.w)) + foot;
   drawLine($("opline"), c, { w: A.chart.w, h: lh, extra: ext });
   drawPie($("oppie"), c.w); $("oppie").style.width = $("oppie").style.height = B.pie.s + "px";
   drawBars($("opbar"), c, { w: B.chart.w, h: bh });
@@ -823,6 +838,9 @@ $("amt").addEventListener("input", (e) => {
 });
 $("w").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); if (+e.target.value > 100) e.target.value = "100"; render(); });
 $("w").addEventListener("blur", (e) => { e.target.value = fxPct(); });
+$("cn").addEventListener("input", render);
+$("cr").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1"); render(); });
+$("cr").addEventListener("blur", (e) => { e.target.value = +(cashRate() * 100).toFixed(2); render(); });
 window.addEventListener("resize", render);
 render(); loadFx().then(render);
 </script>
