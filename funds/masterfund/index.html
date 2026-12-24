@@ -173,9 +173,9 @@ let READY = {};                                             // ช่วงเ�
 const ASSET = [["", "ทุกประเภท"], ["Equity", "หุ้น"], ["Fixed Income", "ตราสารหนี้"], ["Commodity", "ทองคำ/สินค้าโภคภัณฑ์"], ["Multi-Asset", "ผสม"], ["Real Estate", "อสังหาฯ"], ["Alternative", "ทางเลือก"]];
 const MGMT = [["", "ทุกกลยุทธ์"], ["Active", "Active"], ["Passive", "Passive"]];
 const FX = [["", "ทุกแบบ"], ["hedged", "ป้องกันทั้งหมด"], ["dynamic", "ดุลยพินิจ"], ["none", "ไม่ป้องกัน"]];
-const TAX = [["", "ทุกกอง"], ["gen", "ทั่วไป"], ["rmf", "RMF"], ["ssf", "SSF"]];
-// ชนิดกองตามสิทธิภาษีของ class: RMF ดูจากชื่อ (SEC ไม่ระบุ) SSF ดูจาก fund_class_tax_incentive_type หรือชื่อ
-const taxOf = c => /RMF/i.test(c.Search_Name || c.proj_abbr_name || "") ? "rmf" : /SSF/.test((c.fund_class_tax_incentive_type || "") + " " + (c.Search_Name || "")) ? "ssf" : "gen";
+const TAX = [["", "ทุกกอง"], ["rmf", "RMF"]];
+// RMF ดูจากชื่อ class (SEC ไม่ระบุ)
+const taxOf = c => /RMF/i.test(c.Search_Name || c.proj_abbr_name || "") ? "rmf" : "";
 const TH_COUNTRY = {"United States": "สหรัฐฯ", "Japan": "ญี่ปุ่น", "China": "จีน", "India": "อินเดีย", "Vietnam": "เวียดนาม", "Taiwan": "ไต้หวัน",
   "South Korea": "เกาหลีใต้", "Indonesia": "อินโดนีเซีย", "Hong Kong": "ฮ่องกง", "Germany": "เยอรมนี", "United Kingdom": "อังกฤษ", "Brazil": "บราซิล",
   "Australia": "ออสเตรเลีย", "Bangladesh": "บังกลาเทศ", "Cambodia": "กัมพูชา", "Canada": "แคนาดา", "France": "ฝรั่งเศส", "Italy": "อิตาลี", "Macau": "มาเก๊า",
