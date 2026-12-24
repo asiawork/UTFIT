@@ -345,7 +345,9 @@ function cashRate() {
 function calc() {
   const amt = num($("amt")), rate = cashRate(), fxr = FX_RATE, w = fxPct() / 100;
   const past = !!FX && MONTHS.every(m => fxPast(m) != null);
-  const fxRet = (m) => past ? fxPast(m) : Math.pow(1 + fxr, m / 12) - 1;
+  // ย้อนหลังจริง: ใช้ผลตอบแทน 1 ปีจริง แล้วเฉลี่ยลงเป็นช่วงสั้น (ทบต้น) ช่วงสั้นจึงไม่แกว่งตามเดือนล่าสุด
+  const fx1y = past ? fxPast(12) : null;
+  const fxRet = (m) => past ? Math.pow(1 + fx1y, m / 12) - 1 : Math.pow(1 + fxr, m / 12) - 1;
   const rows = MONTHS.map(m => {
     const cash = grow(amt, rate, m), mix = amt * w * fxRet(m) + grow(amt * (1 - w), rate, m);
     return { m, cash, mix, add: mix - cash };
@@ -444,7 +446,7 @@ const T = (c) => ({
   title: "เปรียบเทียบผลตอบแทน FIXEDSP กับ " + CN(),
   sub: `ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน ${CN()} ${100 - c.wp}%`,
   sumT: `ผลตอบแทนส่วนเพิ่ม${c.past ? "ย้อนหลัง" : "โดยประมาณ"} ${monTxt(c.rows.at(-1).m)}`,
-  barT: `ผลตอบแทน${c.past ? "ย้อนหลัง" : "คาดหวัง"}ตามระยะเวลาพักเงิน (บาท)`,
+  barT: c.past ? "ผลตอบแทนตามระยะเวลาพักเงิน เฉลี่ยจากผลตอบแทนย้อนหลัง 1 ปี (บาท)" : "ผลตอบแทนคาดหวังตามระยะเวลาพักเงิน (บาท)",
   sumV: `${sgn(c.rows.at(-1).add)} บาท`,
   notes: [
     "* FIXEDSP ชำระเงินค่าขายคืนภายใน T+2",
@@ -758,10 +760,11 @@ function fundBars(c) {                  // เงินที่ได้ (บ�
   if (!c.past) return [];
   return FSEL.filter(f => f.d).map(f => {
     const at = (iso) => { let j = f.d.length - 1; while (j >= 0 && f.d[j] > iso) j--; return j < 0 ? null : f.v[j]; };
-    const end = at(c.asOf);
+    const end = at(c.asOf), ret = (m) => { const b = f.d[0] <= minusMonths(c.asOf, m) ? at(minusMonths(c.asOf, m)) : null; return b == null || end == null ? null : end / b - 1; };
+    const r1y = ret(12);   // เฉลี่ยจาก 1 ปีเหมือน FIXEDSP ถ้ากองทุนมีข้อมูลไม่ถึง 1 ปี ใช้ช่วงจริง
     return { name: f.name, col: f.col, vals: c.rows.map(r => {
-      const b = f.d[0] <= minusMonths(c.asOf, r.m) ? at(minusMonths(c.asOf, r.m)) : null;
-      return b == null || end == null ? null : c.amt * c.w * (end / b - 1) + grow(c.amt * (1 - c.w), c.rate, r.m);
+      const x = r1y != null ? Math.pow(1 + r1y, r.m / 12) - 1 : ret(r.m);
+      return x == null ? null : c.amt * c.w * x + grow(c.amt * (1 - c.w), c.rate, r.m);
     }) };
   });
 }
