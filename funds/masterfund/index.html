@@ -91,7 +91,19 @@
   .fsl:hover{background:#eef1ff}
   td.fsc{text-align:right;padding-left:14px}
   td.last{padding-right:4px}
-  .cls{font-size:12px;font-weight:500;color:var(--mute);margin-left:8px}
+  .cls{font:inherit;font-size:12px;font-weight:500;color:var(--mute);margin-left:8px;border:0;background:var(--p-50);border-radius:6px;padding:1px 7px;cursor:pointer}
+  .cls:hover,.cls[aria-expanded=true]{color:var(--ink);background:#e6e9f2}
+  .clsp{position:fixed;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(15,26,60,.14);padding:12px 14px;width:max-content;max-width:min(720px,calc(100vw - 32px));max-height:60vh;overflow:auto;font-size:13px}
+  .clsp[hidden]{display:none}
+  .clsp h3{font-size:13.5px;margin:0 0 8px;color:var(--ink)}
+  .clsp table{width:100%;border-collapse:collapse}
+  .clsp th{font-size:12px;font-weight:500;color:var(--mute);text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .clsp td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .clsp tr:last-child td{border-bottom:0}
+  .clsp th.n,.clsp td.n{text-align:right;white-space:nowrap}
+  .clsp td.cn{font-weight:600;white-space:nowrap}
+  .clsp td.cd{color:var(--ink-2);min-width:110px;max-width:220px}
+  .clsp .on{font-size:11px;font-weight:500;color:#2f56ff;margin-left:6px}
   td.mg{font-size:14px;color:var(--ink-2)}
   .ra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
   .ra .btn-p{padding:8px 16px;font-size:14px}
@@ -137,6 +149,7 @@
     <div class="seg" id="fAsset"></div>
     <div class="seg" id="fMgmt"></div>
     <div class="seg" id="fFx"></div>
+    <div class="seg" id="fTax"></div>
   </div>
 
   <section class="res" id="res"></section>
@@ -160,6 +173,9 @@ let READY = {};                                             // ช่วงเ�
 const ASSET = [["", "ทุกประเภท"], ["Equity", "หุ้น"], ["Fixed Income", "ตราสารหนี้"], ["Commodity", "ทองคำ/สินค้าโภคภัณฑ์"], ["Multi-Asset", "ผสม"], ["Real Estate", "อสังหาฯ"], ["Alternative", "ทางเลือก"]];
 const MGMT = [["", "ทุกกลยุทธ์"], ["Active", "Active"], ["Passive", "Passive"]];
 const FX = [["", "ทุกแบบ"], ["hedged", "ป้องกันทั้งหมด"], ["dynamic", "ดุลยพินิจ"], ["none", "ไม่ป้องกัน"]];
+const TAX = [["", "ทุกกอง"], ["gen", "ทั่วไป"], ["rmf", "RMF"], ["ssf", "SSF"]];
+// ชนิดกองตามสิทธิภาษีของ class: RMF ดูจากชื่อ (SEC ไม่ระบุ) SSF ดูจาก fund_class_tax_incentive_type หรือชื่อ
+const taxOf = c => /RMF/i.test(c.Search_Name || c.proj_abbr_name || "") ? "rmf" : /SSF/.test((c.fund_class_tax_incentive_type || "") + " " + (c.Search_Name || "")) ? "ssf" : "gen";
 const TH_COUNTRY = {"United States": "สหรัฐฯ", "Japan": "ญี่ปุ่น", "China": "จีน", "India": "อินเดีย", "Vietnam": "เวียดนาม", "Taiwan": "ไต้หวัน",
   "South Korea": "เกาหลีใต้", "Indonesia": "อินโดนีเซีย", "Hong Kong": "ฮ่องกง", "Germany": "เยอรมนี", "United Kingdom": "อังกฤษ", "Brazil": "บราซิล",
   "Australia": "ออสเตรเลีย", "Bangladesh": "บังกลาเทศ", "Cambodia": "กัมพูชา", "Canada": "แคนาดา", "France": "ฝรั่งเศส", "Italy": "อิตาลี", "Macau": "มาเก๊า",
@@ -230,9 +246,15 @@ async function load() {
     FUNDS.push({
       name: main, abbr: r0.proj_abbr_name, th: r0.proj_name_th, amc: amcOf(r0.comp_name_th),
       master: r0.Master_Fund_Search, mgmt: mg, fx: fxKind(r0.exchange_rate_protection_policy), fxFull: r0.exchange_rate_protection_policy || "",
-      ncls: cls.length, ssf: cls.some(c => /SSF/.test(c.fund_class_tax_incentive_type || "")) || /RMF|SSF|ESG/.test(names.join(" ")),
+      ncls: cls.length, tax: [...new Set(cls.map(taxOf))], ssf: cls.some(c => /SSF/.test(c.fund_class_tax_incentive_type || "")) || /RMF|SSF|ESG/.test(names.join(" ")),
       perf: Object.fromEntries(Object.entries(PER_COL).map(([p, [ri, si]]) => [p, [s[ri] ?? null, s[si] ?? null]])), fe: s[1], be: s[2], mg: s[3], ter: s[4], status, pid: r0.proj_id,
       fs: s[5] || `https://secdocumentstorage.blob.core.windows.net/fundfactsheet/${r0.proj_id}.pdf`, asset: tag.asset || "",
+      classes: cls.map(c => {      // รายละเอียดแต่ละ class สำหรับป้าย "+N class"
+        const n = c.Search_Name || c.proj_abbr_name, sf = SUM.funds[n], sc = (SUM.classes || {})[ckey(c.proj_id, c.fund_class_name)];
+        const fee = sf ? [sf[1], sf[2], sf[4]] : sc ? [sc[0], sc[1], sc[3]] : [null, null, null];
+        return {name: n, detail: c.fund_class_detail || "", tax: c.fund_class_tax_incentive_type || "", main: n === main,
+          perf: Object.fromEntries(Object.entries(PER_COL).map(([p, [ri]]) => [p, sf ? sf[ri] ?? null : null])), fe: fee[0], be: fee[1], ter: fee[2]};
+      }).sort((a, b) => b.main - a.main || a.name.localeCompare(b.name)),
     });
   }
   MASTERS = new Map();
@@ -244,7 +266,7 @@ async function load() {
 }
 
 /* ---------- สถานะ ---------- */
-const S = {toks: [], asset: "", mgmt: "", fx: "", sort: {k: "ret", asc: false}, per: "1Y", picked: new Set(), show: 30, msort: "n"};
+const S = {toks: [], asset: "", mgmt: "", fx: "", tax: "", sort: {k: "ret", asc: false}, per: "1Y", picked: new Set(), show: 30, msort: "n"};
 const listOf = (tag, k) => String(tag[k] || "").split(";").map(x => x.trim()).filter(Boolean);
 function masterMatches(m, t) {
   const g = m.tags;
@@ -264,7 +286,7 @@ function matchAll(m, toks) {
   return kinds.every(k => rest.some(t => t.kind === k && masterMatches(m, t)));
 }
 const selMasters = () => [...MASTERS.values()].filter(m => matchAll(m, S.toks));
-const passFilters = f => (!S.asset || f.asset === S.asset) && (!S.mgmt || f.mgmt === S.mgmt) && (!S.fx || f.fx === S.fx);
+const passFilters = f => (!S.asset || f.asset === S.asset) && (!S.mgmt || f.mgmt === S.mgmt) && (!S.fx || f.fx === S.fx) && (!S.tax || f.tax.includes(S.tax));
 
 /* ---------- ค้นหา ---------- */
 let opts = [], act = -1;
@@ -380,7 +402,7 @@ function renderResults() {
   const short = n => { n = n.replace(/\s+(UCITS\s+)?(ETF|Fund|Trust|Portfolio)(\s+Trust)?$/i, ""); return n.length > 20 ? n.slice(0, 18) + "…" : n; };
   const rows = funds.slice(0, S.show).map(f => `<tr${S.focus === f.name ? ' class="focus"' : ""}>
     <td class="ck"><input type="checkbox" data-n="${esc(f.name)}" ${S.picked.has(f.name) ? "checked" : ""} ${f.status === "ok" ? "" : "disabled title=\"ยังไม่มีข้อมูล NAV ในหน้า Auto Top Funds vs รายกอง\""}></td>
-    <td><div class="nm" title="${esc(f.th)}">${esc(f.name)}${f.ncls > 1 ? `<span class="cls" title="กองนี้มี ${f.ncls} class">+${f.ncls - 1} class</span>` : ""}</div>
+    <td><div class="nm" title="${esc(f.th)}">${esc(f.name)}${f.ncls > 1 ? `<button type="button" class="cls" data-cls="${esc(f.name)}" aria-haspopup="dialog">+${f.ncls - 1} class</button>` : ""}</div>
       <div class="sub2">${esc(f.amc)}${f.mgmt ? `<span>${f.mgmt}</span>` : ""}</div></td>
     ${ms.length > 1 ? `<td class="mcol"><button type="button" class="mlink" data-master="${esc(f.master)}" title="${esc(f.master)}">${esc(short(f.master))}</button></td>` : ""}
     <td><span class="pill ${FX_CLS[f.fx] || ""}" title="${esc(f.fxFull)}">${FX_LABEL[f.fx]}</span></td>
@@ -430,10 +452,51 @@ $("res").addEventListener("change", e => {
   if (c.checked) { if (S.picked.size >= 8) { c.checked = false; return; } S.picked.add(c.dataset.n); } else S.picked.delete(c.dataset.n);
   updCmp();
 });
+/* ---------- ป้าย "+N class": วางเมาส์หรือกดแล้วขึ้นรายละเอียดแต่ละ class ---------- */
+const CLSP = document.createElement("div");
+CLSP.className = "clsp"; CLSP.hidden = true; CLSP.setAttribute("role", "dialog");
+document.body.appendChild(CLSP);
+let clsBtn = null, clsPinned = false, clsTimer = 0;
+function showCls(b, pin) {
+  const f = FUNDS.find(x => x.name === b.dataset.cls); if (!f) return;
+  clearTimeout(clsTimer);
+  if (clsBtn && clsBtn !== b) clsBtn.setAttribute("aria-expanded", "false");
+  clsBtn = b; clsPinned = pin || (clsPinned && clsBtn === b);
+  b.setAttribute("aria-expanded", "true");
+  const ret = v => v == null ? `<td class="n na">–</td>` : `<td class="n ${v >= 0 ? "pos" : "neg"}">${pct(v)}</td>`;
+  const fee = v => v == null ? `<td class="n na">–</td>` : `<td class="n">${(+v).toFixed(2)}</td>`;
+  CLSP.innerHTML = `<h3>${esc(f.abbr)} มี ${f.classes.length} class</h3><table><thead><tr><th>Class</th><th>ชนิด</th>
+    <th class="n">${S.per === "3Y" ? "3Y ต่อปี" : S.per}</th><th class="n">ขาย</th><th class="n">รับซื้อคืน</th><th class="n">รวมต่อปี</th></tr></thead><tbody>
+    ${f.classes.map(c => `<tr><td class="cn">${esc(c.name)}${c.main ? `<span class="on">แสดงในตาราง</span>` : ""}</td>
+      <td class="cd">${esc(c.detail || "–")}</td>${ret(c.perf[S.per])}${fee(c.fe)}${fee(c.be)}${fee(c.ter)}</tr>`).join("")}</tbody></table>`;
+  CLSP.hidden = false;
+  const r = b.getBoundingClientRect(), w = CLSP.offsetWidth, h = CLSP.offsetHeight;
+  const left = Math.max(16, Math.min(r.left, innerWidth - w - 16));
+  const top = r.bottom + 6 + h > innerHeight - 8 && r.top - 6 - h > 8 ? r.top - 6 - h : r.bottom + 6;
+  CLSP.style.left = left + "px"; CLSP.style.top = top + "px";
+}
+function hideCls() {
+  clsTimer = 0; CLSP.hidden = true; clsPinned = false;
+  if (clsBtn) clsBtn.setAttribute("aria-expanded", "false");
+  clsBtn = null;
+}
+const hideClsSoon = () => { if (!clsPinned) { clearTimeout(clsTimer); clsTimer = setTimeout(hideCls, 180); } };
+$("res").addEventListener("mouseover", e => { const b = e.target.closest("button[data-cls]"); if (b && !(clsPinned && clsBtn !== b)) showCls(b, false); });
+$("res").addEventListener("mouseout", e => { if (e.target.closest("button[data-cls]")) hideClsSoon(); });
+CLSP.addEventListener("mouseenter", () => clearTimeout(clsTimer));
+CLSP.addEventListener("mouseleave", hideClsSoon);
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-cls]");
+  if (b) { e.stopPropagation(); if (clsPinned && clsBtn === b) hideCls(); else showCls(b, true); return; }
+  if (!CLSP.contains(e.target)) hideCls();
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !CLSP.hidden) { const b = clsBtn; hideCls(); b && b.focus(); } });
+addEventListener("scroll", () => { if (!CLSP.hidden) hideCls(); }, {passive: true});
+
 function render() {
   $("toks").innerHTML = S.toks.map((t, i) => `<span class="tok">${t.kind === "master" ? "" : `<small>${KIND_TH[t.kind]}</small>`}${esc(label(t))}<button type="button" data-i="${i}" aria-label="เอาออก">✕</button></span>`).join("");
   $("q").placeholder = S.toks.length ? "เพิ่ม master fund ดัชนี หรือประเทศ" : "ชื่อกองไทย master fund ดัชนี หรือประเทศ";
-  seg("fAsset", ASSET, "asset"); seg("fMgmt", MGMT, "mgmt"); seg("fFx", FX, "fx");
+  seg("fAsset", ASSET, "asset"); seg("fMgmt", MGMT, "mgmt"); seg("fFx", FX, "fx"); seg("fTax", TAX, "tax");
   renderQuick();
   if (S.toks.length) renderResults(); else renderMasterList();
   try { history.replaceState(null, "", S.toks.length ? "#" + S.toks.map(t => t.kind + ":" + encodeURIComponent(t.v)).join("|") : location.pathname); } catch (e) {}
