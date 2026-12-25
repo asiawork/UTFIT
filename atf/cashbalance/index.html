@@ -52,6 +52,12 @@
   .op .sum { background: #fff; border: 1px solid #c9d0de; padding: 12px 16px; box-sizing: border-box; }
   .op .sum .t { font-size: 14.5px; color: var(--muted); }
   .op .sum .v { font: 700 38px var(--font-head); color: var(--pos); margin-top: 8px; }
+  .op .duo-lab { position: absolute; text-align: center; white-space: nowrap; }
+  .op .duo-lab b { display: block; font: 700 19px var(--font-head); }
+  .op .duo-lab span { font-size: 13.5px; color: var(--muted); display: block; line-height: 1.35; margin-top: 2px; }
+  .op .sum .r { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }
+  .op .sum .r b { font: 700 18px var(--font-head); white-space: nowrap; }
+  .op .sum .r em { font: 700 27px var(--font-head); color: var(--pos); font-style: normal; white-space: nowrap; }
   .op .leg { display: flex; flex-wrap: wrap; gap: 6px 26px; justify-content: center; font-size: 14px; }
   .op .leg span { white-space: nowrap; }
   .op .leg i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
@@ -349,8 +355,8 @@ function calc() {
   const fx1y = past ? fxPast(12) : null;
   const fxRet = (m) => past ? Math.pow(1 + fx1y, m / 12) - 1 : Math.pow(1 + fxr, m / 12) - 1;
   const rows = MONTHS.map(m => {
-    const cash = grow(amt, rate, m), mix = amt * w * fxRet(m) + grow(amt * (1 - w), rate, m);
-    return { m, cash, mix, add: mix - cash };
+    const cash = grow(amt, rate, m), mix = amt * w * fxRet(m) + grow(amt * (1 - w), rate, m), full = amt * fxRet(m);
+    return { m, cash, mix, add: mix - cash, full, addF: full - cash };
   });
   // กราฟเส้น: ผลตอบแทนสะสม (%) ตลอด 1 ปี ของ FIXEDSP, Cash Balance และแบบแบ่งเงิน (ย้อนหลังจริงรายวัน หรือประมาณการรายสัปดาห์)
   const line = [], cashAt = (f) => Math.pow(1 + rate, f) - 1, pt = (x, d, fx, f) => ({ x, d, fx: fx * 100, cash: cashAt(f) * 100, mix: (w * fx + (1 - w) * cashAt(f)) * 100 });
@@ -373,15 +379,15 @@ function drawBars(cv, c, o = {}) {
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const F = (wt, s) => `${wt} ${s}px "IBM Plex Sans Thai", system-ui, sans-serif`;
   const fb = o.funds || fundBars(c), fv = fb.flatMap(f => f.vals.filter(v => v != null));
-  const L = 64, R = 8, T = 34, B = 30, max = Math.max(...c.rows.map(r => r.mix), ...fv, 1) * 1.12;
+  const D = duo(c), L = 64, R = 8, T = D ? 54 : 34, B = 30, max = Math.max(...c.rows.map(r => D ? r.full : r.mix), ...c.rows.map(r => r.mix), ...fv, 1) * 1.12;
   const step = niceStep(max / 4), top = Math.ceil(max / step) * step, bot = Math.min(0, ...fv) < 0 ? -Math.ceil(-Math.min(...fv) / step) * step : 0;
   const Y = (v) => T + (H - T - B) * (top - v) / (top - bot);
   g.font = F(400, 11.5); g.fillStyle = "#8a93a3"; g.textAlign = "right"; g.textBaseline = "middle"; g.strokeStyle = "#eef0f5";
   for (let v = bot; v <= top + 1e-9; v += step) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(fmtB(v), L - 8, Y(v)); }
-  const nb = 2 + fb.length, gw = (W - L - R) / c.rows.length, gap = 4, bw = Math.min(46, (gw * 0.72 - gap * (nb - 1)) / nb), fs = nb > 2 ? Math.max(8.5, Math.min(10.5, bw / 3.2)) : 11;
+  const nb = 2 + fb.length + (D ? 1 : 0), gw = (W - L - R) / c.rows.length, gap = 4, bw = Math.min(46, (gw * 0.72 - gap * (nb - 1)) / nb), fs = nb > 2 ? Math.max(8.5, Math.min(10.5, bw / 3.2)) : 11;
   c.rows.forEach((r, i) => {
     const cx = L + gw * (i + 0.5), x0 = cx - (nb * bw + (nb - 1) * gap) / 2;
-    const bars = [[r.cash, "#9aa3b2"], ...fb.map(f => [f.vals[i], f.col]), [r.mix, "#0f1a3c"]];
+    const bars = [[r.cash, "#9aa3b2"], ...fb.map(f => [f.vals[i], f.col]), [r.mix, "#0f1a3c"], ...(D ? [[r.full, "#3478f6"]] : [])];
     bars.forEach(([v, col], k) => {
       if (v == null) return; const x = x0 + k * (bw + gap);
       g.fillStyle = col; g.fillRect(x, Math.min(Y(v), Y(0)), bw, Math.abs(Y(0) - Y(v)));
@@ -389,8 +395,15 @@ function drawBars(cv, c, o = {}) {
       g.textBaseline = v < 0 ? "top" : "bottom"; g.fillText(fmtB(v), x + bw / 2, v < 0 ? Y(v) + 3 : Y(v) - 3);
     });
     const hi = Math.max(...bars.map(b => b[0] ?? 0));
-    g.fillStyle = "#0f8a4b"; g.font = F(700, 13.5); g.textBaseline = "bottom"; g.textAlign = "center";
-    g.fillText(sgn(r.add) + " บาท", fb.length ? x0 + (nb - 1) * (bw + gap) + bw / 2 : cx, Y(hi) - 19);
+    g.textBaseline = "bottom"; g.textAlign = "center";
+    if (D) {   // 2 บรรทัด: แบ่งเงิน (กรมท่า) และ FIXEDSP 100% (ฟ้า)
+      const lx = cx, fz = Math.min(13, Math.max(10, gw / 13.5));
+      g.font = F(700, fz); g.fillStyle = "#0f1a3c"; g.fillText(`FIXEDSP ${c.wp}%  ${sgn(r.add)}`, lx, Y(hi) - 19 - fz * 1.45);
+      g.fillStyle = "#3478f6"; g.fillText(`FIXEDSP 100%  ${sgn(r.addF)}`, lx, Y(hi) - 19);
+    } else {
+      g.fillStyle = "#0f8a4b"; g.font = F(700, 13.5);
+      g.fillText(sgn(r.add) + " บาท", fb.length ? x0 + (nb - 1) * (bw + gap) + bw / 2 : cx, Y(hi) - 19);
+    }
     g.fillStyle = "#1f2937"; g.font = F(600, 12.5); g.textBaseline = "top";
     g.fillText(monTxt(r.m), cx, Y(bot) + 8);
   });
@@ -400,6 +413,7 @@ function drawBars(cv, c, o = {}) {
 const chunk = (a, n) => a.reduce((r, x, i) => (i % n ? r[r.length - 1].push(x) : r.push([x]), r), []);
 const LINES = [["fx", "#3478f6", 2.2, "FIXEDSP"], ["cash", "#9aa3b2", 2.2, "Cash Balance"], ["mix", "#0f1a3c", 3, null]];
 // 100% เส้นแบ่งเงินทับ FIXEDSP และ 0% ทับบัญชีพักเงิน จึงเหลือ 2 เส้น (เส้นกรมท่าแทน FIXEDSP เมื่อ 100%)
+const duo = (c) => c.wp > 0 && c.wp < 100;   // หน้า 3 แสดงทั้งแบบแบ่งเงินและ FIXEDSP 100% (asia 2026-12-25)
 const hideKey = (c) => c.wp === 100 ? "fx" : c.wp === 0 ? "mix" : null;
 const linesOf = (c) => LINES.filter(l => l[0] !== hideKey(c));
 const baseRow = (c, t, fx, cash, navy) => [["fx", [fx, "FIXEDSP"]], ["cash", [cash, CN()]], ["mix", [navy, t.mixName]]].filter(([k]) => k !== hideKey(c)).map(([, v]) => v);
@@ -446,12 +460,19 @@ function drawPie(cv, w, S = 220) {
   g.beginPath(); g.arc(r, r, r * 0.58, 0, 7); g.fillStyle = "#fff"; g.fill();
 }
 
+// legend กราฟแท่งแบบ 2 ทางเลือก (แบ่งเงิน + FIXEDSP 100%) แถวแรกบัญชีพักเงินกับกองทุน แถวสองแบ่งเงินกับ FIXEDSP 100%
+const duoLeg = (c, t, fl, grey, navy, blue) => fl.length ? [[[grey, `${CN()} 100%`], ...fl], [[navy, t.mixName], [blue, "FIXEDSP 100%"]]]
+  : [[[grey, `${CN()} 100%`], [navy, t.mixName], [blue, "FIXEDSP 100%"]]];
+// ผังฝั่งซ้ายแบบ 2 วง (px บนสไลด์ 1280 x 720)
+const DUO = { pieY: 214, s: 108, labY: 330, sum: { x: 43, y: 424, w: 360, h: 150 } };
 const T = (c) => ({
   title: "เปรียบเทียบผลตอบแทน FIXEDSP กับ " + CN(),
   sub: `ตัวอย่างการแบ่งเงินพักรอซื้อหุ้น ${fmtB(c.amt)} บาท ลงทุนใน FIXEDSP ${c.wp}% และพักไว้ใน ${CN()} ${100 - c.wp}%`,
   sumT: `ผลตอบแทนส่วนเพิ่ม${c.past ? "ย้อนหลัง" : "โดยประมาณ"} ${monTxt(c.rows.at(-1).m)}`,
   barT: c.past ? "ผลตอบแทนตามระยะเวลาพักเงิน เฉลี่ยจากผลตอบแทนย้อนหลัง 1 ปี (บาท)" : "ผลตอบแทนคาดหวังตามระยะเวลาพักเงิน (บาท)",
   sumV: `${sgn(c.rows.at(-1).add)} บาท`,
+  sumT2: `ส่วนเพิ่ม${c.past ? "ย้อนหลัง" : "โดยประมาณ"} ${monTxt(c.rows.at(-1).m)} เทียบกับ ${CN()} 100%`,
+  sumRows: [[`FIXEDSP ${c.wp}%`, "0F1A3C", `${sgn(c.rows.at(-1).add)} บาท`], ["FIXEDSP 100%", "3478F6", `${sgn(c.rows.at(-1).addF)} บาท`]],
   notes: [
     "* FIXEDSP ชำระเงินค่าขายคืนภายใน T+2",
   ],
@@ -491,6 +512,26 @@ async function cashSlidePptx(c, kind) {
   } else {
     const L = LAY.b;
     sec("การจัดสรรเงิน", L.left);
+    if (duo(c)) {
+      const hw = L.left.w / 2, pieImg = (w) => { const cv = document.createElement("canvas"); drawPie(cv, w, 400); return cv.toDataURL("image/png"); };
+      [[c.w, `FIXEDSP ${c.wp}%*`, NAVY, `${CN()} ${100 - c.wp}%\n${fmtB(c.amt * (1 - c.w))} บาท`], [1, "FIXEDSP 100%", "3478F6", `ลงทุนทั้งหมด\n${fmtB(c.amt)} บาท`]].forEach(([w, n, col, sub], i) => {
+        const x = L.left.x + hw * i;
+        s.addImage({ data: pieImg(w), x: I(x + hw / 2 - DUO.s / 2), y: I(DUO.pieY), w: I(DUO.s), h: I(DUO.s) });
+        s.addText(n, { x: I(x), y: I(DUO.labY), w: I(hw), h: I(26), fontFace: HB, fontSize: 14, color: col, align: "center", margin: 0 });
+        s.addText(sub, { x: I(x), y: I(DUO.labY + 28), w: I(hw), h: I(40), fontFace: TX, fontSize: 10, color: MUTE, align: "center", valign: "top", margin: 0 });
+      });
+      const S2 = DUO.sum;
+      s.addShape(pptx.ShapeType.rect, { x: I(S2.x), y: I(S2.y), w: I(S2.w), h: I(S2.h), fill: { color: "FFFFFF" }, line: { color: "C9D0DE", width: 1 } });
+      s.addText(t.sumT2, { x: I(S2.x + 14), y: I(S2.y + 10), w: I(S2.w - 28), h: I(30), fontFace: TX, fontSize: 10.5, color: MUTE, margin: 0, valign: "top" });
+      t.sumRows.forEach(([n, col, v], i) => {
+        const y = S2.y + 50 + 46 * i;
+        s.addText(n, { x: I(S2.x + 14), y: I(y), w: I(140), h: I(40), fontFace: HB, fontSize: 13, color: col, margin: 0, valign: "middle" });
+        s.addText(v, { x: I(S2.x + 150), y: I(y), w: I(S2.w - 164), h: I(40), fontFace: HB, fontSize: 22, color: GREEN, margin: 0, align: "right", valign: "middle" });
+      });
+      const lr = duoLeg(c, t, fl, "9AA3B2", NAVY, "3478F6"), bh = L.chart.h - 22 * (lr.length - 1);
+      sec(t.barT, L.bar); chart(drawBars, { ...L.chart, h: bh });
+      lr.forEach((r, i) => legend(r, L.chart.x, L.chart.y + bh + 12 + 22 * i, L.chart.w));
+    } else {
     const pie = document.createElement("canvas"); drawPie(pie, c.w, 400);
     s.addImage({ data: pie.toDataURL("image/png"), x: I(L.left.x), y: I(L.pie.y), w: I(L.pie.s), h: I(L.pie.s) });
     s.addText([
@@ -506,6 +547,7 @@ async function cashSlidePptx(c, kind) {
     sec(t.barT, L.bar); chart(drawBars, { ...L.chart, h: bh });
     if (fl.length) { legend([["9AA3B2", CN()], ...fl], L.chart.x, L.chart.y + bh + 12, L.chart.w); legend([[NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], L.chart.x, L.chart.y + bh + 34, L.chart.w); }
     else legend([["9AA3B2", CN()], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], L.chart.x, L.chart.y + bh + 12, L.chart.w);
+    }
   }
   s.addText(t.notes.map((x, i) => ({ text: x, options: { breakLine: i < t.notes.length - 1 } })),
     { x: I(43), y: I(LAY.noteY), w: I(1194), h: I(58), fontFace: TX, fontSize: 9, color: MUTE, margin: 0, valign: "top" });
@@ -683,6 +725,25 @@ async function onePagePptx(c) {
   rows.forEach((r, i) => legend(r, 170 + lh + 17 * i));
   // การจัดสรรเงิน + ผลตอบแทนส่วนเพิ่ม
   sec("การจัดสรรเงิน", 510);
+  if (duo(c)) {
+    const pieImg = (w) => { const cv = document.createElement("canvas"); drawPie(cv, w, 400); return cv.toDataURL("image/png"); };
+    [[c.w, `FIXEDSP ${c.wp}%*`, NAVY, `${CN()} ${100 - c.wp}% (${fmtB(c.amt * (1 - c.w))} บาท)`], [1, "FIXEDSP 100%", "3478F6", `ลงทุนทั้งหมด ${fmtB(c.amt)} บาท`]].forEach(([w, n, col, sub], i) => {
+      const x = X0 + 180 * i;   // กว้าง 180 ต่อวง ข้อความเล็กพอบรรทัดเดียว
+      s.addImage({ data: pieImg(w), x: I(x + 90 - 40), y: I(550), w: I(80), h: I(80) });
+      s.addText(n, { x: I(x), y: I(634), w: I(180), h: I(20), fontFace: HB, fontSize: 11.5, color: col, align: "center", margin: 0 });
+      s.addText(sub, { x: I(x), y: I(654), w: I(180), h: I(16), fontFace: TX, fontSize: 8, color: MUTE, align: "center", margin: 0 });
+    });
+    s.addShape(pptx.ShapeType.rect, { x: I(X0 + 384), y: I(548), w: I(330), h: I(124), fill: { color: "FFFFFF" }, line: { color: "C9D0DE", width: 1 } });
+    s.addText(t.sumT2, { x: I(X0 + 398), y: I(554), w: I(302), h: I(30), fontFace: TX, fontSize: 9, color: MUTE, margin: 0, valign: "middle" });
+    t.sumRows.forEach(([n, col, v], i) => {
+      const y = 588 + 40 * i;
+      s.addText(n, { x: I(X0 + 398), y: I(y), w: I(120), h: I(36), fontFace: HB, fontSize: 11.5, color: col, margin: 0, valign: "middle" });
+      s.addText(v, { x: I(X0 + 510), y: I(y), w: I(190), h: I(36), fontFace: HB, fontSize: 19, color: GREEN, margin: 0, align: "right", valign: "middle" });
+    });
+    const lr = duoLeg(c, t, fl, "9AA3B2", NAVY, "3478F6"), bh = 290 - 17 * (lr.length - 1);
+    sec(t.barT, 684); chart(drawBars, 722, bh);
+    lr.forEach((r, i) => legend(r, 728 + bh - 2 + 17 * i));
+  } else {
   const pie = document.createElement("canvas"); drawPie(pie, c.w, 400);
   s.addImage({ data: pie.toDataURL("image/png"), x: I(X0), y: I(552), w: I(104), h: I(104) });
   s.addText([
@@ -699,6 +760,7 @@ async function onePagePptx(c) {
   sec(t.barT, 684); chart(drawBars, 722, bh);
   if (fl.length) { legend([["9AA3B2", CN()], ...fl], 728 + bh - 2); legend([[NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], 728 + bh + 15); }
   else legend([["9AA3B2", CN()], [NAVY, t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], 728 + bh - 2);
+  }
   // หมายเหตุ
   s.addShape(pptx.ShapeType.line, { x: I(X0), y: I(1050), w: I(W), h: 0, line: { color: "E3E7EF", width: 0.75 } });
   s.addText(t.notes.map((x, i) => ({ text: x, options: { breakLine: i < t.notes.length - 1 } })),
@@ -816,21 +878,30 @@ function render() {
     <p class="sec" style="${box(A.sec)}">${t.lineT}</p>
     <canvas id="opline" style="left:${A.chart.x}px;top:${A.chart.y}px"></canvas>` +
     lrows.map((r, i) => leg(r, A.chart.x, A.chart.y + lh + 10 + 24 * i, A.chart.w)).join("") + foot;
+  const D = duo(c), hw = B.left.w / 2;
+  const left = D ? `
+    <canvas id="oppie" style="left:${B.left.x + hw / 2 - DUO.s / 2}px;top:${DUO.pieY}px"></canvas>
+    <canvas id="oppie2" style="left:${B.left.x + hw * 1.5 - DUO.s / 2}px;top:${DUO.pieY}px"></canvas>
+    <div class="duo-lab" style="left:${B.left.x}px;top:${DUO.labY}px;width:${hw}px"><b style="color:#0f1a3c">FIXEDSP ${c.wp}%*</b><span>${CN()} ${100 - c.wp}%<br>${fmtB(c.amt * (1 - c.w))} บาท</span></div>
+    <div class="duo-lab" style="left:${B.left.x + hw}px;top:${DUO.labY}px;width:${hw}px"><b style="color:#3478f6">FIXEDSP 100%</b><span>ลงทุนทั้งหมด<br>${fmtB(c.amt)} บาท</span></div>
+    <div class="sum" style="${box(DUO.sum, DUO.sum.h)}"><div class="t">${t.sumT2}</div>${t.sumRows.map(([n, col, v]) => `<div class="r"><b style="color:#${col}">${n}</b><em>${v}</em></div>`).join("")}</div>` : "";
   $("op2").innerHTML = head(t.title2) + `
-    <p class="sec" style="${box(B.left)}">การจัดสรรเงิน</p>
+    <p class="sec" style="${box(B.left)}">การจัดสรรเงิน</p>` + (D ? left : `
     <canvas id="oppie" style="left:${B.left.x}px;top:${B.pie.y}px"></canvas>
     <div class="alloc-leg" style="left:${B.left.x + B.pie.s + 18}px;top:${B.pie.y}px;height:${B.pie.s}px">
       <div><i style="background:#3478f6"></i>FIXEDSP ${c.wp}%*<b>${fmtB(c.amt * c.w)} บาท</b></div>
       <div><i style="background:#9aa3b2"></i>${CN()} ${100 - c.wp}%<b>${fmtB(c.amt * (1 - c.w))} บาท</b></div>
     </div>
-    <div class="sum" style="${box(B.sum, B.sum.h)}"><div class="t">${t.sumT}</div><div class="v">${t.sumV}</div></div>
+    <div class="sum" style="${box(B.sum, B.sum.h)}"><div class="t">${t.sumT}</div><div class="v">${t.sumV}</div></div>`) + `
     <p class="sec" style="${box(B.bar)}">${t.barT}</p>
     <canvas id="opbar" style="left:${B.chart.x}px;top:${B.chart.y}px"></canvas>` +
-    (ext.length ? leg([["#9aa3b2", CN()], ...ext.map(e => [e.col, e.name])], B.chart.x, B.chart.y + bh + 12, B.chart.w) +
+    (D ? duoLeg(c, t, ext.map(e => [e.col, e.name]), "#9aa3b2", "#0f1a3c", "#3478f6").map((r, i) => leg(r, B.chart.x, B.chart.y + bh + 12 + 24 * i, B.chart.w)).join("")
+    : ext.length ? leg([["#9aa3b2", CN()], ...ext.map(e => [e.col, e.name])], B.chart.x, B.chart.y + bh + 12, B.chart.w) +
       leg([["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], B.chart.x, B.chart.y + bh + 36, B.chart.w)
     : leg([["#9aa3b2", CN()], ["#0f1a3c", t.mixName], [null, "+ ผลตอบแทนส่วนเพิ่มจาก " + CN(), true]], B.chart.x, B.chart.y + bh + 12, B.chart.w)) + foot;
   drawLine($("opline"), c, { w: A.chart.w, h: lh, extra: ext });
-  drawPie($("oppie"), c.w); $("oppie").style.width = $("oppie").style.height = B.pie.s + "px";
+  drawPie($("oppie"), c.w); $("oppie").style.width = $("oppie").style.height = (D ? DUO.s : B.pie.s) + "px";
+  if (D) { drawPie($("oppie2"), 1); $("oppie2").style.width = $("oppie2").style.height = DUO.s + "px"; }
   drawBars($("opbar"), c, { w: B.chart.w, h: bh });
   document.querySelectorAll(".op-wrap").forEach(wrap => {
     const k = Math.min(1, wrap.clientWidth / 1280), op = wrap.firstElementChild;
