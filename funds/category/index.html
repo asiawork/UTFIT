@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>จัดประเภทกองทุน | UTFIT</title>
+<title>Fund Type | UTFIT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../shared/utfit.css">
-<script src="../../shared/nav.js" data-section="funds" data-title="จัดประเภทกองทุน"></script>
+<script src="../../shared/nav.js" data-section="funds" data-title="Fund Type"></script>
 <script src="../../shared/ui.js"></script>
 <style>
   .wrap,.utfit-nav .in{max-width:1280px}
@@ -15,7 +15,8 @@
   .ct-h h1{font-size:44px;line-height:1.1;letter-spacing:-.03em}
   .ct-h .asof{font-size:13.5px;color:var(--mute)}
 
-  .kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:26px}
+  .ct-a{margin-top:18px;font-size:13.5px;color:var(--mute)}
+    .kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:8px}
   .kpi button{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px 18px;cursor:pointer;color:var(--ink)}
   .kpi button[aria-pressed=true]{border-color:var(--p);box-shadow:0 0 0 3px var(--p-50),var(--shadow)}
   .kpi b{display:block;font-family:var(--head);font-size:28px;line-height:1.1}
@@ -110,12 +111,47 @@
   .more{display:block;margin:12px auto 14px;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 18px;cursor:pointer}
   .empty{color:var(--mute);padding:14px 2px 18px}
   .foot{color:var(--mute);font-size:13px;margin:28px 0 40px}
+  /* ปัจจุบัน: ค้นหา Fund Type ที่ใช้อยู่ */
+  .seg.big{margin-top:22px}
+  .seg.big button{font-size:17px;padding:10px 26px}
+  #cq{font-size:17px;padding:12px 16px}
+  .cnt.top{margin-top:16px;padding:0;font-size:15px;color:var(--ink-2)}
+  #cdir{columns:3;column-gap:14px;margin-top:12px}
+  #cdir .oc{break-inside:avoid;margin-bottom:14px}
+  #cdir .oc h3{cursor:default}
+  #cdir .oc h3:hover{color:inherit}
+  #cdir button{font:inherit;font-size:14.5px;color:var(--ink);display:grid;grid-template-columns:1fr auto;gap:10px;width:calc(100% + 12px);margin:0 -6px;padding:7px 6px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+  #cdir button:hover{background:var(--p-50)}
+  #cdir i{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+  #ctbl{min-width:0}
+  #ctbl .ty{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--p-50);border:0;border-radius:12px;padding:6px 13px;text-align:left;cursor:pointer}
+  #ctbl .ty:hover{background:var(--p-100)}
+  #ctbl .nm{white-space:normal;overflow-wrap:anywhere}
+  #ctbl .th{max-width:none}
+  @media(max-width:1000px){#cdir{columns:2}}
+  @media(max-width:640px){#cdir{columns:1}.seg.big{display:flex}.seg.big button{flex:1;padding:10px 6px}#ctbl td:last-child{width:46%}}
   @media (max-width:820px){.filters select{flex:1 1 100%}.ct-h h1{font-size:34px}.kpi{grid-template-columns:repeat(3,1fr);gap:8px}.kpi button{padding:10px 12px}.kpi b{font-size:22px}.kpi span{font-size:12.5px}.sec{padding:12px}}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <header class="ct-h"><h1>จัดประเภทกองทุน</h1><span class="asof" id="asof"></span></header>
+  <header class="ct-h"><h1>Fund Type</h1></header>
+  <div class="seg big" id="mode"><button data-m="now" aria-pressed="true">ปัจจุบัน</button><button data-m="plan" aria-pressed="false">แนวทางปรับ</button></div>
+  <div id="mnow">
+  <div class="filters">
+    <input id="cq" type="search" autocomplete="off" aria-label="ค้นหากอง" placeholder="ค้นหารหัสกอง ชื่อกอง หรือ Fund Type">
+    <select id="cty" aria-label="Fund Type"><option value="">ทุก Fund Type</option></select>
+    <button class="dl" id="cdl"><span data-i="file"></span>ดาวน์โหลด CSV</button>
+  </div>
+  <div class="cnt top" id="ccnt" role="status"></div>
+  <div id="cdir"></div>
+  <section class="sec" id="cres" hidden>
+    <table id="ctbl"><thead><tr><th>Fund Code</th><th>Fund Type</th></tr></thead><tbody id="ctb"></tbody></table>
+    <button class="more" id="cmore">แสดงเพิ่ม</button>
+  </section>
+  </div>
+  <div id="mplan" hidden>
+  <div class="ct-a"><span class="asof" id="asof"></span></div>
   <div class="kpi" id="kpi"></div>
   <div class="seg tabs" id="tabs"><button data-v="ov" aria-pressed="true">ภาพรวมกลุ่มย่อย</button><button data-v="tb" aria-pressed="false">รายกอง</button></div>
   <div id="vov">
@@ -140,6 +176,7 @@
   </section>
   </div>
   <footer class="foot">ดัชนีชี้วัดจาก SEC Open API ไม่รวมกอง Trigger และ Term Fund หมวด AIMC ไตรมาส 3/2569</footer>
+  </div>
 </main>
 <script>
 document.querySelectorAll("[data-i]").forEach(e => e.innerHTML = UI.icon(e.dataset.i));
@@ -302,7 +339,7 @@ function download() {
   const lines = [H.map(q).join(",")].concat(filtered().map(f => [f.new, f.c, f.th, f.en, f.amc, f.aimc, f.sg, f.sk, f.tg, idxText(f), refText(f)].map(q).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}));
-  a.download = "จัดประเภทกองทุน.csv"; a.click();
+  a.download = "Fund Type.csv"; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 fetch("data.json?v=" + Date.now()).then(r => r.json()).then(J => {
@@ -320,6 +357,92 @@ fetch("data.json?v=" + Date.now()).then(r => r.json()).then(J => {
   document.getElementById("dl").onclick = download;
   kpi(); draw();
 });
+</script>
+<script>
+// ปัจจุบัน: Fund Type ที่ใช้อยู่ (current.json แถวละ [รหัส, Fund Type, ชื่อไทย, ชื่ออังกฤษ] นับทุก class)
+{
+  const $ = i => document.getElementById(i);
+  const nz = s => s.toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
+  const SEC = [
+    ["หุ้นไทย", /^(Equity |SET 50)/],
+    ["หุ้นเทคโนโลยี", /^Technology/],
+    ["หุ้นรายประเทศและภูมิภาค", /^(US Equity|European|Japan|Greater China|China|Asia Pacific|ASEAN|Vietnam|India|Indonesia|Korea|Emerging Market$)/],
+    ["หุ้นทั่วโลกและรายอุตสาหกรรม", /^(Global Equity|Health|Other Global|Energy)/],
+    ["ตราสารหนี้และตลาดเงิน", /Bond|^Money Market/],
+    ["กองผสม", /Allocation$/],
+    ["อสังหาริมทรัพย์", /^Fund of Property/],
+    ["สินค้าโภคภัณฑ์และสินทรัพย์ดิจิทัล", /^(Commodities|Digital)/],
+    ["อื่นๆ", /./],
+  ];
+  let C = [], cur = [], lim = 100;
+  const setMode = m => {
+    $("mnow").hidden = m !== "now"; $("mplan").hidden = m !== "plan";
+    document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
+  };
+  const byHash = () => setMode(location.hash === "#plan" ? "plan" : "now");
+  document.querySelectorAll("#mode button").forEach(b => b.onclick = () => { history.replaceState(null, "", b.dataset.m === "plan" ? "#plan" : location.pathname); setMode(b.dataset.m); });
+  addEventListener("hashchange", byHash); byHash();
+
+  // วางหลายรหัส (คั่นด้วย , หรือขึ้นบรรทัดใหม่จาก Excel) = ค้นทีละรหัส
+  function find() {
+    const s = $("cq").value.trim(), A = $("cty").value ? C.filter(f => f.t === $("cty").value) : C;
+    if (!s) return A.map(f => ({f}));
+    if (/[,;]/.test(s)) {
+      const out = [], used = new Set(), seen = new Set();
+      s.split(/[,;]+/).map(x => x.trim()).filter(Boolean).forEach(p => {
+        const k = nz(p); if (!k || seen.has(k)) return; seen.add(k);
+        let m = A.filter(f => f.k === k); if (!m.length) m = A.filter(f => f.k.startsWith(k));
+        if (!m.length) out.push({miss: p});
+        m.forEach(f => { if (!used.has(f)) { used.add(f); out.push({f}); } });
+      });
+      return out;
+    }
+    const k = nz(s), w = s.split(/\s+/).map(nz).filter(Boolean); if (!k) return [];
+    const r = f => f.k === k ? 0 : f.k.startsWith(k) ? 1 : f.k.includes(k) ? 2 : nz(f.t).includes(k) ? 3 : w.every(x => f.h.includes(x)) ? 4 : 9;
+    return A.map(f => ({f, r: r(f)})).filter(o => o.r < 9).sort((a, b) => a.r - b.r);
+  }
+  function show() {
+    if (!C.length) return;
+    const on = $("cq").value.trim() || $("cty").value;
+    cur = find();
+    const hit = cur.filter(o => o.f).length, miss = cur.length - hit;
+    $("cdir").hidden = !!on; $("cres").hidden = !on || !cur.length;
+    $("ccnt").textContent = on ? (hit ? `พบ ${hit.toLocaleString()} กอง` : "ไม่พบกองที่ค้นหา") + (miss ? ` ไม่พบ ${miss} รหัส` : "")
+      : `${C.length.toLocaleString()} กอง (นับทุก class) ใน ${new Set(C.map(f => f.t)).size} Fund Type`;
+    $("cmore").hidden = cur.length <= lim;
+    $("ctb").innerHTML = on ? cur.slice(0, lim).map(o => o.f
+      ? `<tr><td><div class="nm">${esc(o.f.c)}</div><div class="th">${esc(o.f.th || o.f.en)}</div></td><td><button class="ty">${esc(o.f.t)}</button></td></tr>`
+      : `<tr><td><div class="nm">${esc(o.miss)}</div></td><td class="none">ไม่พบ</td></tr>`).join("") : "";
+  }
+  const go = () => { lim = 100; show(); };
+  const pickType = t => { $("cq").value = ""; $("cty").value = t; go(); scrollTo(0, 0); };
+  $("cq").oninput = go; $("cty").onchange = go;
+  $("cq").onpaste = e => {
+    const t = e.clipboardData.getData("text").trim();
+    if (!/[\n\t]/.test(t)) return;
+    e.preventDefault();
+    const q = $("cq"); q.setRangeText(t.split(/[\r\n\t]+/).map(x => x.trim()).filter(Boolean).join(", "), q.selectionStart, q.selectionEnd, "end"); go();
+  };
+  $("cmore").onclick = () => { lim += 500; show(); };
+  $("ctb").onclick = e => { const b = e.target.closest(".ty"); if (b) pickType(b.textContent); };
+  $("cdir").onclick = e => { const b = e.target.closest("button"); if (b) pickType(b.dataset.t); };
+  $("cdl").onclick = () => {
+    const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const L = [["Fund Code", "Fund Type", "Fund Name (TH)", "Fund Name (EN)"]].concat(cur.map(o => o.f ? [o.f.c, o.f.t, o.f.th, o.f.en] : [o.miss, "ไม่พบ", "", ""]));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + L.map(r => r.map(q).join(",")).join("\r\n")], {type: "text/csv;charset=utf-8"}));
+    a.download = "Fund Type ปัจจุบัน.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  fetch("current.json?v=" + Date.now()).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(J => {
+    C = J.map(([c, t, th, en]) => ({c, t, th, en, k: nz(c), h: nz(c + t + th + en)}));
+    const N = {}; C.forEach(f => N[f.t] = (N[f.t] || 0) + 1);
+    const G = SEC.map(() => []); Object.keys(N).sort().forEach(t => G[SEC.findIndex(s => s[1].test(t))].push(t));
+    $("cdir").innerHTML = SEC.map(([name], i) => G[i].length ? `<div class="oc"><h3>${name}<span>${G[i].reduce((x, t) => x + N[t], 0).toLocaleString()}</span></h3>${G[i].map(t => `<button data-t="${esc(t)}"><span>${esc(t)}</span><i>${N[t]}</i></button>`).join("")}</div>` : "").join("");
+    $("cty").insertAdjacentHTML("beforeend", SEC.map(([name], i) => G[i].length ? `<optgroup label="${name}">${G[i].map(t => `<option>${esc(t)}</option>`).join("")}</optgroup>` : "").join(""));
+    show();
+  }).catch(() => { $("ccnt").textContent = "โหลดข้อมูลไม่สำเร็จ"; });
+}
 </script>
 </body>
 </html>

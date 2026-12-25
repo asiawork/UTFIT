@@ -16,7 +16,7 @@
   - `atf/compare/` Auto Top Funds vs รายกอง
   - `atf/cashbalance/` FIXEDSP & Cash Balance (เงินพักรอซื้อหุ้น แบ่งไป FIXEDSP) รายงานใช้แม่แบบ Ver. SP Only ของ compare ผ่าน `window.CMPAPI` ใน iframe แทรกหน้า 2–3
   - `atf/aumcard/` รูปสรุป AUM และ Net Cash (หน้าซ่อน ห้ามใส่ลิงก์จากหน้าอื่น) วางข้อความแล้วได้รูป หรืออ่านจากรูป Tableau ในเบราว์เซอร์ ห้ามใส่ตัวเลขจริงไว้ใน repo ตัวเลขเก็บใน localStorage
-- `funds/` หมวดรายกองทุน (ข้อมูล SEC): `funds/weekly/` กราฟ Weekly, `funds/masterfund/` ค้นหาด้วย Master Fund, `funds/ipo/` กองทุน IPO (`pipelines/ipo/fetch_ipo.py` ทุกวัน ช่วงเสนอขายจาก SEC ถ้าไม่มีอ่านจาก PDF หนังสือชี้ชวน)
+- `funds/` หมวดรายกองทุน (ข้อมูล SEC): `funds/weekly/` กราฟ Weekly, `funds/masterfund/` ค้นหาด้วย Master Fund, `funds/category/` Fund Type (แท็บ "ปัจจุบัน" ใช้ `current.json` จากไฟล์ Fund_type ของทีม แท็บ "แนวทางปรับ" `#plan` ใช้ `data.json` จาก `pipelines/benchmark/`), `funds/ipo/` กองทุน IPO (`pipelines/ipo/fetch_ipo.py` ทุกวัน ช่วงเสนอขายจาก SEC ถ้าไม่มีอ่านจาก PDF หนังสือชี้ชวน)
 - `shared/` nav, สไตล์ร่วม (`utfit.css`, `tool-theme.css`), ไอคอน (`ui.js`), รูปตัวอย่าง (`previews/`)
 - `pipelines/` + `.github/workflows/` ดึงข้อมูล SEC Open API (secret `SEC_API_KEY`)
 
