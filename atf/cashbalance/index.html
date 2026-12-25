@@ -399,6 +399,10 @@ function drawBars(cv, c, o = {}) {
 /* กราฟเส้น: ผลตอบแทนสะสม (%) 3 เส้น ตลอด 1 ปี */
 const chunk = (a, n) => a.reduce((r, x, i) => (i % n ? r[r.length - 1].push(x) : r.push([x]), r), []);
 const LINES = [["fx", "#3478f6", 2.2, "FIXEDSP"], ["cash", "#9aa3b2", 2.2, "Cash Balance"], ["mix", "#0f1a3c", 3, null]];
+// 100% เส้นแบ่งเงินทับ FIXEDSP และ 0% ทับบัญชีพักเงิน จึงเหลือ 2 เส้น (เส้นกรมท่าแทน FIXEDSP เมื่อ 100%)
+const hideKey = (c) => c.wp === 100 ? "fx" : c.wp === 0 ? "mix" : null;
+const linesOf = (c) => LINES.filter(l => l[0] !== hideKey(c));
+const baseRow = (c, t, fx, cash, navy) => [["fx", [fx, "FIXEDSP"]], ["cash", [cash, CN()]], ["mix", [navy, t.mixName]]].filter(([k]) => k !== hideKey(c)).map(([, v]) => v);
 function drawLine(cv, c, o = {}) {
   const W = o.w || 620, H = o.h || 300, dpr = o.dpr || 2, pts = c.line;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
@@ -423,10 +427,10 @@ function drawLine(cv, c, o = {}) {
     pts.forEach((p, i) => { const v = e.vals[i]; if (v == null) return; (on ? g.lineTo : g.moveTo).call(g, X(p.x), Y(v)); on = true; });
     g.strokeStyle = e.col; g.lineWidth = 1.8; g.lineJoin = "round"; g.stroke();
   }
-  for (const [k, col, lw] of LINES) { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo : g.moveTo).call(g, X(p.x), Y(p[k]))); g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = "round"; g.stroke(); }
+  for (const [k, col, lw] of linesOf(c)) { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo : g.moveTo).call(g, X(p.x), Y(p[k]))); g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = "round"; g.stroke(); }
   g.lineWidth = 1;
   // ป้ายค่าปลายเส้น (กันทับกัน)
-  const e = pts.at(-1), labs = LINES.map(([k, col]) => ({ v: e[k], y: Y(e[k]), col }));
+  const e = pts.at(-1), labs = linesOf(c).map(([k, col]) => ({ v: e[k], y: Y(e[k]), col }));
   for (const x of extra) { let j = x.vals.length - 1; while (j >= 0 && x.vals[j] == null) j--; if (j >= 0) labs.push({ v: x.vals[j], y: Y(x.vals[j]), col: x.col }); }
   labs.sort((a, b) => a.y - b.y);
   for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 17);
@@ -453,7 +457,7 @@ const T = (c) => ({
   ],
   lineT: `ผลตอบแทนสะสม${c.past ? "ย้อนหลัง" : "คาดหวัง"} 1 ปี (%)`,
   title2: "ผลตอบแทนส่วนเพิ่มจากการแบ่งเงินลงทุนใน FIXEDSP",
-  mixName: `${CN()} ${100 - c.wp}% FIXEDSP ${c.wp}%`,
+  mixName: c.wp === 100 ? "FIXEDSP" : `${CN()} ${100 - c.wp}% FIXEDSP ${c.wp}%`,
 });
 
 /* ---------- PowerPoint: ไฟล์ Ver. SP Only (สร้างจากหน้า Auto Top Funds vs รายกองใน iframe) แล้วแทรกหน้านี้เป็นหน้า 2 */
@@ -481,7 +485,7 @@ async function cashSlidePptx(c, kind) {
   s.addText(t.sub, { x: I(43), y: I(LAY.subY), w: I(1194), h: I(28), fontFace: TX, fontSize: 13, color: "1F2937", margin: 0 });
   if (kind === "a") {
     const L = LAY.a;
-    const rows = [[["3478F6", "FIXEDSP"], ["9AA3B2", CN()], [NAVY, t.mixName]], ...chunk(fl, 3)], h = L.chart.h - 22 * (rows.length - 1);
+    const rows = [baseRow(c, t, "3478F6", "9AA3B2", NAVY), ...chunk(fl, 3)], h = L.chart.h - 22 * (rows.length - 1);
     sec(t.lineT, L.sec); chart(drawLine, { ...L.chart, h });
     rows.forEach((r, i) => legend(r, L.chart.x, L.chart.y + h + 10 + 22 * i, L.chart.w));
   } else {
@@ -674,7 +678,7 @@ async function onePagePptx(c) {
       { text: txt + (i < items.length - 1 ? gap : ""), options: green ? { color: GREEN, fontFace: TB } : {} }]),
     { x: I(X0), y: I(y), w: I(W), h: I(20), fontFace: TX, fontSize: 9.5, color: INK, align: "center", margin: 0 });
   // กราฟเส้น %
-  const rows = [[["3478F6", "FIXEDSP"], ["9AA3B2", CN()], [NAVY, t.mixName]], ...chunk(fl, 2)], lh = 300 - 17 * (rows.length - 1);
+  const rows = [baseRow(c, t, "3478F6", "9AA3B2", NAVY), ...chunk(fl, 2)], lh = 300 - 17 * (rows.length - 1);
   sec(t.lineT, 124); chart(drawLine, 164, lh);
   rows.forEach((r, i) => legend(r, 170 + lh + 17 * i));
   // การจัดสรรเงิน + ผลตอบแทนส่วนเพิ่ม
@@ -750,7 +754,7 @@ function fundExtra(c) {                  // ผลตอบแทนสะสม
   if (!c.past) return [];
   return FSEL.filter(f => f.d).map(f => {
     let j = 0; const at = (iso) => { while (j + 1 < f.d.length && f.d[j + 1] <= iso) j++; return f.d[j] <= iso ? f.v[j] : null; };
-    const name = `${CN()} ${100 - c.wp}% ${f.name} ${c.wp}%`;   // แบ่งเงินสัดส่วนเดียวกับ FIXEDSP
+    const name = c.wp === 100 ? f.name : `${CN()} ${100 - c.wp}% ${f.name} ${c.wp}%`;   // แบ่งเงินสัดส่วนเดียวกับ FIXEDSP
     const base = at(c.line[0].d); if (base == null) return { name, col: f.col, vals: c.line.map(() => null) };
     const last = f.d.at(-1);
     return { name, col: f.col, vals: c.line.map(p => p.d > last ? null : (1 - c.w) * p.cash + c.w * (at(p.d) / base - 1) * 100) };
@@ -807,7 +811,7 @@ function render() {
   const head = (title) => `<div class="op-top"><h3>${title}</h3></div><p class="sub" style="left:43px;top:${LAY.subY}px">${t.sub}</p>`;
   const foot = `<div class="op-foot" style="left:43px;top:${LAY.noteY}px;width:1194px">${t.notes.join("<br>")}</div>`;
   const A = LAY.a, B = LAY.b, ext = fundExtra(c);
-  const lrows = [[["#3478f6", "FIXEDSP"], ["#9aa3b2", CN()], ["#0f1a3c", t.mixName]], ...chunk(ext.map(e => [e.col, e.name]), 3)], lh = A.chart.h - 24 * (lrows.length - 1), bh = B.chart.h - (ext.length ? 24 : 0);
+  const lrows = [baseRow(c, t, "#3478f6", "#9aa3b2", "#0f1a3c"), ...chunk(ext.map(e => [e.col, e.name]), 3)], lh = A.chart.h - 24 * (lrows.length - 1), bh = B.chart.h - (ext.length ? 24 : 0);
   $("op1").innerHTML = head(t.title) + `
     <p class="sec" style="${box(A.sec)}">${t.lineT}</p>
     <canvas id="opline" style="left:${A.chart.x}px;top:${A.chart.y}px"></canvas>` +
