@@ -199,7 +199,7 @@ function months() {
 }
 $('txt').oninput = () => { if (!review) { ocrWarn = []; suspect.clear(); } refresh(); };
 // วางข้อความใหม่ทั้งก้อน: แทนที่ของเดิม ไม่ต้องลบก่อน และได้รูปทันที
-function setText(t) { $('txt').value = t.trim(); review = false; ocrWarn = []; suspect.clear(); $('got').replaceChildren(); shots = {}; refresh(); if (matchMedia('(pointer:coarse)').matches) $('txt').blur(); }
+function setText(t) { fromShot = false; $('txt').value = t.trim(); review = false; ocrWarn = []; suspect.clear(); $('got').replaceChildren(); shots = {}; refresh(); if (matchMedia('(pointer:coarse)').matches) $('txt').blur(); }
 $('txt').addEventListener('paste', e => {
   const t = e.clipboardData.getData('text/plain');
   if (/Total\s*AUM/i.test(t) && /Net\s*Cash/i.test(t)) { e.preventDefault(); setText(t); }
@@ -318,7 +318,8 @@ $('dl').onclick = () => {
 };
 
 /* ---------- อ่านรูปจาก Tableau ----------
-   หาแท่งกราฟจากสีก่อน แล้วอ่านเฉพาะป้ายเหนือแท่ง จากนั้นเทียบกับความสูงแท่งและแถวส่วนต่างรายเดือน */
+   หาแท่งกราฟจากสีก่อน แล้วอ่านเฉพาะป้ายเหนือแท่งหลายรอบ เลือกค่าที่ลงตัวกับความสูงแท่งและกับแถวส่วนต่างรายเดือน
+   ความสัมพันธ์ยอดสะสม/ส่วนต่างยังใช้บอกว่าเป็นรูปไหนและแถวไหน จึงไม่ต้องแคปให้ติดหัวเรื่องครบ */
 let worker, shots = {};
 const script = src => new Promise((r, j) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = () => j(new Error('โหลดตัวอ่านรูปไม่ได้')); document.head.append(s); });
 const getWorker = () => worker ||= (async () => {
@@ -351,48 +352,81 @@ async function readShot(file) {
   const bmp = await createImageBitmap(file), c = document.createElement('canvas');
   c.width = bmp.width; c.height = bmp.height;
   const x = c.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0);
-  const {strip, rows} = findBars(x.getImageData(0, 0, c.width, c.height)), wk = await getWorker();
-  if (!strip || rows.length < 2) throw new Error('ไม่พบกราฟแท่งแบบ Tableau ในรูปนี้');
-  const crop = (l, t, w, h, k) => {
+  const {strip, rows} = findBars(x.getImageData(0, 0, c.width, c.height));
+  if (!rows.length) throw new Error('ไม่พบกราฟแท่งในรูปนี้');
+  const big = rows.reduce((p, q) => q.length > p.length ? q : p);
+  const pitch = big.length > 1 ? Math.min(...big.slice(1).map((b, i) => b.x - big[i].x)) : big[0].w * 1.32;
+  const wd = big.map(b => b.w).sort((p, q) => p - q)[big.length >> 1];
+  if (big.some(b => b.w < wd * .85)) throw new Error('รูปถูกตัดกลางแท่งกราฟ แคปให้เห็นครบทุกแท่ง');
+  const wk = await getWorker();
+  // cut, gain = ปรับคอนทราสต์ (แรงไปจะทำให้จุดและขอบเลข 8 9 หาย)
+  const crop = (l, t, w, h, k, cut, gain) => {
     const o = document.createElement('canvas'), pad = 24; o.width = w * k + pad * 2; o.height = h * k + pad * 2;
     const g = o.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height);
     g.imageSmoothingQuality = 'high'; g.drawImage(c, l, t, w, h, pad, pad, w * k, h * k);
     const d = g.getImageData(0, 0, o.width, o.height), a = d.data;
-    for (let i = 0; i < a.length; i += 4) { const v = Math.max(0, Math.min(255, (.3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2] - 40) * 1.7)); a[i] = a[i + 1] = a[i + 2] = v; }
+    for (let i = 0; i < a.length; i += 4) { const v = Math.max(0, Math.min(255, (.3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2] - cut) * gain)); a[i] = a[i + 1] = a[i + 2] = v; }
     g.putImageData(d, 0, 0); return o;
   };
-  // หัวเรื่อง: ชนิดรูปและวันที่
-  await wk.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '6'});
-  const head = (await wk.recognize(crop(0, 0, c.width, Math.max(12, strip[0].y - 2), Math.max(1, 2700 / c.width)))).data.text;
-  const dt = head.match(/([A-Z][a-z]{2})[a-z]*\.?\s*(\d{1,2})\s*[,.]?\s*(20\d\d)/), mi = dt ? EN.indexOf(dt[1]) : -1;
-  if (mi < 0) throw new Error('อ่านวันที่ในหัวรูปไม่ได้');
-  const kind = /net|cash|deposit|withdraw/i.test(head) ? 'net' : /AUM/i.test(head) ? 'aum' : null;
-  if (!kind) throw new Error('หัวรูปไม่ใช่ AUM หรือ Net Cash');
+  // หัวเรื่อง: วันที่และชนิดรูป (อาจไม่ติดมาในรูป)
+  const MON = new RegExp('(' + EN.join('|') + ')[a-z]*[.,]?\\s*(\\d{1,2})\\s*[,.]?\\s*(20\\d\\d)', 'i');
+  const headH = Math.round(strip ? strip[0].y - 2 : Math.min(...rows[0].map(b => b.y)) - pitch * .3);
+  let dt = null, title = null;
+  if (headH >= 12) {
+    await wk.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '6'});
+    for (const [w, cut, gain] of [[2700, 20, 1.25], [2000, 0, 1], [3400, 40, 1.7]]) {
+      const t = (await wk.recognize(crop(0, 0, c.width, headH, Math.max(1, w / c.width), cut, gain))).data.text;
+      title ||= /net|cash|deposit|withdraw/i.test(t) ? 'net' : /AUM/i.test(t) ? 'aum' : null;
+      if (dt = t.match(MON)) break;
+    }
+  }
   await wk.setParameters({tessedit_char_whitelist: '0123456789.,M-', tessedit_pageseg_mode: '7'});
-  const main = kind === 'aum' ? rows[0] : rows[1], diff = kind === 'aum' ? rows[1] : rows[0];
-  const pitch = main.length > 1 ? (main.at(-1).x - main[0].x) / (main.length - 1) : main[0].w * 1.32;
-  /* อ่านทั้งแถว: รอบแรกหาอัตราส่วนค่าต่อความสูงแท่ง (ค่ากลาง) แล้วอ่านซ้ำหลายขนาดเฉพาะป้ายที่ไม่ลงตัวกับความสูงแท่ง
-     เช่น ตัวอ่านทำเลขซ้ำตกไปหนึ่งตัว */
-  const PX = [260, 340, 200, 420, 160, 300];
-  const read = async (b, px) => {
-    const t = (await wk.recognize(crop(Math.round(b.x - pitch * .49), Math.round(b.y - pitch * .275), Math.round(pitch * .98), Math.round(pitch * .26), px / pitch))).data.text.replace(/\s/g, '');
-    const n = t.replace(/\D/g, ''); return n.length < 2 ? null : (t[0] === '-' ? -1 : 1) * +n / 10;   // จุดกับจุลภาคอ่านพลาดบ่อย ใช้เฉพาะตัวเลข Tableau แสดงทศนิยม 1 ตำแหน่งเสมอ
+  /* อ่านแต่ละป้าย 3 แบบ ได้ค่าที่เป็นไปได้พร้อมจำนวนครั้งที่ตรงกัน จุดกับจุลภาคอ่านพลาดบ่อย จึงใช้เฉพาะตัวเลข Tableau แสดงทศนิยม 1 ตำแหน่งเสมอ */
+  const cands = {};
+  const readRow = async q => {
+    if (cands[q]) return cands[q];
+    const row = rows[q], C = [];
+    for (const b of row) {
+      const m = new Map();
+      for (const [px, cut, gain] of [[160, 20, 1.25], [260, 0, 1], [340, 20, 1.25]]) {
+        const t = (await wk.recognize(crop(Math.round(b.x - pitch * .49), Math.round(b.y - pitch * .275), Math.round(pitch * .98), Math.round(pitch * .26), px / pitch, cut, gain))).data.text.replace(/\s/g, '');
+        const n = t.replace(/\D/g, ''); if (n.length > 1) { const v = (t[0] === '-' ? -1 : 1) * +n / 10; m.set(v, (m.get(v) || 0) + 1); }
+      }
+      C.push([...m]);
+    }
+    const best = C.map(o => o.length ? o.reduce((p, z) => z[1] > p[1] ? z : p)[0] : null);
+    const rt = best.map((n, i) => n / row[i].h).filter((n, i) => n > 0 && row[i].h > 8).sort((p, z) => p - z), k = rt[rt.length >> 1];
+    return cands[q] = row.map((b, i) => ({x: b.x, o: C[i].map(([v, n]) => ({v, n, fit: !k || Math.abs(Math.abs(v) / k - b.h) <= Math.max(2, b.h * .02)}))}));
   };
-  const readRow = async row => {
-    const v = []; for (const b of row) v.push(await read(b, PX[0]));
-    const rt = v.map((n, i) => n / row[i].h).filter((n, i) => n > 0 && row[i].h > 8).sort((p, q) => p - q), k = rt[rt.length >> 1];
-    const fit = (n, b) => n != null && Math.abs(n / k - b.h) <= Math.max(2, b.h * .02);
-    for (let i = 0; i < row.length; i++) for (let j = 1; j < PX.length && !fit(v[i], row[i]); j++) { const n = await read(row[i], PX[j]); if (n != null && (v[i] == null || fit(n, row[i]))) v[i] = n; }
-    return {v, ok: v.map((n, i) => fit(n, row[i]))};
+  /* เลือกค่าทั้งแถวพร้อมกัน: ยอดสะสมเดือนนี้ลบเดือนก่อนต้องเท่ากับแถวส่วนต่าง */
+  const solve = (cum, dif) => {
+    const G = cum.map(z => (dif.find(d => Math.abs(d.x - z.x) < pitch * .2) || {o: []}).o.filter(g => g.fit));
+    const link = (i, v, u) => { const g = G[i].filter(g => Math.abs(v - u - g.v) < .16); return g.length ? 4 + Math.max(...g.map(g => g.n)) / 2 : 0; };
+    let prev = [{s: 0, path: []}];
+    cum.forEach((z, i) => {
+      const o = z.o.length ? z.o : [{v: null, n: 0, fit: false}];
+      prev = o.map(a => prev.map(p => {
+        const u = i ? p.path[i - 1].v : 0, l = a.v != null && u != null ? link(i, a.v, u) : 0;
+        return {s: p.s + a.n - (a.fit ? 0 : 6) + l, path: [...p.path, {v: a.v, fit: a.fit, l: l > 0}]};
+      }).reduce((p, q) => q.s > p.s ? q : p));
+    });
+    const path = prev.reduce((p, q) => q.s > p.s ? q : p).path;
+    return {path, links: path.filter(z => z.l).length, need: G.filter((g, i) => i && g.length).length};
   };
-  const R = await readRow(main), E = await readRow(diff), vals = R.v;
-  const gap = i => { const j = diff.findIndex(z => Math.abs(z.x - main[i].x) < pitch * .2); return j >= 0 && E.ok[j] ? E.v[j] : null; };
-  const bad = vals.map((v, i) => {
-    if (!R.ok[i]) return true;
-    const g = i ? gap(i) : null;
-    return g != null && R.ok[i - 1] && Math.abs(v - vals[i - 1] - g) > .16;
-  });
-  return {kind, d: +dt[2], m: mi + 1, y: +dt[3], vals, bad};
+  let kind = null, path = null;
+  for (let q = 0; q + 1 < Math.min(rows.length, 4) && !kind; q++) {
+    if (rows[q].length < 3 || rows[q + 1].length < 2) continue;
+    const a = await readRow(q), b = await readRow(q + 1);
+    for (const [k, S1] of [['aum', solve(a, b)], ['net', solve(b, a)]]) if (S1.need > 1 && S1.links >= S1.need * .6) { kind = k; path = S1.path; break; }
+  }
+  if (!kind) {
+    // มีน้อยแท่ง (ต้นปี) หรืออ่านไม่พอจะเทียบกันได้: ใช้ชื่อเรื่องและลำดับแถวปกติ
+    kind = title; const q = kind === 'net' ? 1 : 0;
+    if (!kind || !rows[q] || !strip) throw new Error('บอกไม่ได้ว่าเป็นรูป AUM หรือ Net Cash แคปให้เห็นหัวเรื่องและกราฟ 2 แถวแรก');
+    path = solve(await readRow(q), rows[1 - q] ? await readRow(1 - q) : []).path;
+  }
+  const bad = path.map((z, i) => !z.fit || !(z.l || (path[i + 1] && path[i + 1].l) || path.length === 1));
+  return {kind, d: dt ? +dt[2] : null, m: dt ? EN.findIndex(e => e.toLowerCase() === dt[1].toLowerCase()) + 1 : null, y: dt ? +dt[3] : null, vals: path.map(z => z.v), bad, sure: title === kind || kind === 'aum'};
 }
 async function addFiles(list) {
   const files = [...list].filter(f => f.type.startsWith('image/')); if (!files.length) return;
@@ -400,17 +434,31 @@ async function addFiles(list) {
   const line = (cls, s) => { const e = document.createElement('div'); e.className = cls; e.textContent = s; return e; };
   const errs = [];
   $('got').replaceChildren(line('', 'กำลังอ่านรูป'));
-  for (const f of files) try { const r = await readShot(f); shots[r.kind] = r; } catch (e) { errs.push(e && e.message || 'อ่านรูปไม่ได้'); }
+  const NAME = {aum: 'รูป AUM', net: 'รูป Net Cash'}, fresh = {};
+  for (const f of files) try {
+    const r = await readShot(f), o = r.kind === 'aum' ? 'net' : 'aum';
+    if (fresh[r.kind]) errs.push('ได้' + NAME[r.kind] + ' มาสองรูป ใช้รูปหลังสุด');
+    shots[r.kind] = fresh[r.kind] = r;
+    // รูปอีกชนิดที่ค้างจากวันอื่น: ไม่เอามาปนกัน
+    if (!fresh[o] && shots[o] && r.d && shots[o].d && dmy(shots[o]) !== dmy(r)) delete shots[o];
+  } catch (e) { errs.push(e && e.message || 'อ่านรูปไม่ได้'); }
+  // รูปที่ไม่ติดวันที่ ใช้วันที่ของอีกรูป
+  for (const [k, o] of [['aum', 'net'], ['net', 'aum']]) if (shots[k] && !shots[k].d && shots[o] && shots[o].d) for (const z of 'dmy') shots[k][z] = shots[o][z];
+  for (const k in shots) if (!shots[k].d) { errs.push('ไม่เห็นวันที่ใน' + NAME[k] + ' แคปให้ติดหัวเรื่องอย่างน้อยหนึ่งรูป'); }
   busy = false;
-  const NAME = {aum: 'รูป AUM', net: 'รูป Net Cash'};
-  $('got').replaceChildren(...['aum', 'net'].map(k => shots[k] ? line('ok', `${NAME[k]} ข้อมูล ${dmy(shots[k])}`) : line('', `ยังไม่มี${NAME[k]}`)), ...errs.map(s => line('bad', s)));
-  const a = shots.aum, n = shots.net;
+  // เห็นแท่งน้อยกว่าเดือนของข้อมูล = แคปขาด ถ้าใช้ต่อเดือนจะเลื่อนผิด
+  for (const k in shots) if (shots[k].d && shots[k].vals.length < shots[k].m) { errs.push(`${NAME[k]} เห็นแค่ ${shots[k].vals.length} แท่ง แต่ข้อมูลถึงเดือน ${TH[shots[k].m - 1]} แคปให้ครบทุกเดือน`); delete shots[k]; }
+  $('got').replaceChildren(...['aum', 'net'].map(k => shots[k] ? line('ok', NAME[k] + (shots[k].d ? ` ข้อมูล ${dmy(shots[k])}` : '')) : line('', `ยังไม่มี${NAME[k]}`)), ...errs.map(s => line('bad', s)));
+  const a = shots.aum && shots.aum.d ? shots.aum : null, n = shots.net && shots.net.d ? shots.net : null;
   suspect.clear(); ocrWarn = [];
+  // ข้อความชุดก่อนที่อ่านจากรูป ต้องไม่ค้างอยู่เมื่อชุดใหม่ยังไม่ครบ (ข้อความที่ผู้ใช้วางเองเก็บไว้)
+  if (fromShot) { $('txt').value = S.text = ''; review = fromShot = false; }
   if (a) {
     // ใช้เฉพาะเดือนในปีของข้อมูล แท่งสุดท้ายคือเดือนของวันที่ในหัวรูป
     a.vals.forEach((v, i) => {
       const mo = a.m - 1 - (a.vals.length - 1 - i); if (mo < 0) return;
       const Y = S.aum[a.y] ||= {};
+      if (a.bad[i] && mo < a.m - 1 && Y[mo] && !Y[mo].d) return;   // อ่านไม่ชัดแต่เครื่องนี้มียอดสิ้นเดือนอยู่แล้ว ใช้ของเดิม
       if (v == null) delete Y[mo]; else Y[mo] = {v, d: mo === a.m - 1 ? a.d : 0};
       if (a.bad[i]) suspect.add(mo);
     });
@@ -418,15 +466,16 @@ async function addFiles(list) {
     if (suspect.size) ocrWarn.push('ตัวเลขที่อ่านจากรูป AUM อาจไม่ถูกต้อง: ' + [...suspect].map(i => TH[i]).join(' '));
   }
   if (a && n) {
-    if (dmy(a) !== dmy(n)) { ocrWarn.push('วันที่ของสองรูปไม่ตรงกัน'); review = false; return refresh(); }
+    if (dmy(a) !== dmy(n)) { ocrWarn.push('วันที่ของสองรูปไม่ตรงกัน'); return refresh(); }
     if (n.bad.at(-1)) ocrWarn.push('ตัวเลข Net Cash ที่อ่านจากรูปอาจไม่ถูกต้อง');
+    if (!n.sure) ocrWarn.push('รูป Net Cash ไม่ติดหัวเรื่อง ตรวจว่าเป็นกราฟ Net ไม่ใช่ Deposit');
     const prior = S.prior[a.y] ?? null, net = n.vals.at(-1);
     $('txt').value = toText({...a, aum: a.vals.at(-1), net, prior, pl: null, total: prior != null && net != null ? r1(net + prior) : null});
-    review = true; if (suspect.size) $('dM').open = true;
+    review = fromShot = true; if (suspect.size) $('dM').open = true;
   }
   refresh();
 }
-let busy = false;
+let busy = false, fromShot = false;   // fromShot = ข้อความในช่องมาจากรูป
 $('file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
 const dz = $('drop');
 addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('on'); });
