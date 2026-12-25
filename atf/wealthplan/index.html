@@ -1984,7 +1984,7 @@ function reboundInto(box, R){
     <div class="rb-tabbar"><div class="rb-tabs" role="tablist" aria-label="นับผลตอบแทนจาก"><button role="tab" data-rbbase="med" aria-selected="${isM && !isL}"><i class="dia" style="border-color:${MC}"></i>นับจาก Median</button><button role="tab" data-rbbase="avg" aria-selected="${isL}"><i class="dia" style="border-color:${MC}"></i>นับจาก Average</button><button role="tab" data-rbbase="max" aria-selected="${!isM}"><i class="dia" style="border-color:var(--neg)"></i>นับจาก Max Drawdown</button></div><div class="rb-bench"><span>ดัชนีเปรียบเทียบ</span>${RB_BENCH.filter(b => b.id !== R.ix).map(b => `<label><input type="checkbox" data-rbbm="${b.id}" ${bOn.has(b.id) ? 'checked' : ''}><i style="background:${b.c}"></i>${b.name}</label>`).join('')}</div></div>
     <div class="hint" style="margin:0 0 6px">ช่วงที่ลงจากจุดสูงสุดลึกกว่า ${isL ? `Average Drawdown (<b>${pct(thr)}</b> ค่าเฉลี่ยของทุกรอบที่ลงลึกกว่า Median ${pct(med)})` : `Median Drawdown (<b>${pct(med)}</b>)`} แล้วดูผลตอบแทนเมื่อผ่านไป 3 เดือน 6 เดือน และ 1 ปี นับจาก${isM ? 'วันแรกที่ลงถึง ' + TN : 'จุดต่ำสุดของช่วงนั้น (Max Drawdown)'} ค่าเฉลี่ยคิดจากรอบที่เลือกไว้</div>
     ${ev.length ? kpi : `<div class="hint">ไม่มีช่วงที่ลงลึกกว่า ${TN} ในช่วงเวลานี้</div>`}
-    <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button></div>
+    <div class="rb-figbar"><button class="secimg" id="rbCopy" title="คัดลอกรูปกราฟไปวางใน PowerPoint / LINE / อีเมล">⧉ คัดลอกรูปกราฟ</button><button class="secimg" id="rbPpt" title="สไลด์ PowerPoint ของหน้านี้">⬇ PowerPoint</button></div>
     <div id="rbFig" class="rb-fig rb-big">
     <div class="eq-sub">ผลตอบแทนสะสม${R.title ? ' ' + esc(R.title) : ''}</div>
     <div class="eq-legend">${isM && pOn ? `<span><i class="dia" style="border-color:${MC}"></i>วันแรกที่ลงถึง ${TN}</span>` : ''}${isM || !pOn ? '' : `<span><i class="dia" style="border-color:var(--neg)"></i>จุดต่ำสุดของรอบ</span>`}<span><i class="box" style="background:rgba(227,25,27,.18)"></i>ช่วงลงจากจุดสูงสุดถึง${isM ? ' ' + TN : 'จุดต่ำสุด'}</span><span><i class="box" style="background:rgba(22,163,74,.22)"></i>6 เดือนหลัง${isM ? 'ลงถึง ' + TN : 'จุดต่ำสุด'}</span>${pOn ? `<span><i class="thin" style="border-color:#8b93a3;border-top-style:dashed"></i>${isM ? TN : 'จุดต่ำสุด'} ไป 3M 6M 1Y</span>` : ''}${bLines.map(l => `<span><i class="thin" style="border-color:${l.b.c};border-top-width:2.5px"></i>${l.b.name}</span>`).join('')}</div>${svg1}
@@ -1999,9 +1999,90 @@ function reboundInto(box, R){
   box.querySelectorAll('[data-rbbm]').forEach(c => c.onchange = () => { c.checked ? bOn.add(c.dataset.rbbm) : bOn.delete(c.dataset.rbbm); reboundInto(box, R); });
   box.querySelectorAll('[data-rbbase]').forEach(b => b.onclick = () => { EQ.rbBase = b.dataset.rbbase; reboundInto(box, R); });
   box.querySelector('#rbCopy').onclick = () => copyImg('rbFig', box.querySelector('#rbCopy'));
+  box.querySelector('#rbPpt').onclick = () => rbPptx(box, R, box.querySelector('#rbPpt'));
   box.querySelectorAll('[data-rball]').forEach(b => b.onclick = () => { if (b.dataset.rball === '1') off.clear(); else ev.forEach(e => off.add(key(e))); reboundInto(box, R); });
 }
 
+/* Rebound slides (asia 2026-12-25): slide 1 = heading, KPI boxes and the chart as a picture; then the table of rounds
+   as native PowerPoint tables, 14 rows a slide. Numbers are read from what is on screen, so the file matches the page. */
+async function rbPptx(box, R, btn){
+  if (!window.PptxGenJS || !window.htmlToImage){ btn.textContent = 'โหลดตัวช่วยสร้างไฟล์ไม่สำเร็จ'; return; }
+  const label = btn.textContent; btn.textContent = 'กำลังสร้างไฟล์…';
+  try{
+    // same look as the white detail slides of the monthly report (lotus + heading, navy header bars, navy bottom rule)
+    const XB = 'BLS ExtraBold', HF = 'BLS Bold', BF = 'BLS Text', NAVY = '16233A', POS = '16A34A', NEG = 'E3191B', GREY = '6B7385', OFF = 'B0B7C3';
+    const W = 13.333, X0 = 0.458, CW = W - X0 - 0.354, IN = px => px / 96;
+    const colOf = el => (el.matches('.pos') || el.querySelector('.pos')) ? POS : (el.matches('.neg') || el.querySelector('.neg')) ? NEG : NAVY;
+    const txt = el => el ? (el.innerText || el.textContent || '').replace(/\s*\n\s*/g, ' ').trim() : '';
+    const tab = txt(box.querySelector('[data-rbbase][aria-selected="true"]'));
+    const em = `${tab}   ${thDate(R.start)} – ${thDate(R.end)}`;
+    const lotusPNG = await svgToPNG(BRAND.lotus, 148, 200);
+    const pptx = new PptxGenJS(); pptx.layout = 'LAYOUT_WIDE';
+    const head = s => {
+      s.background = {color: 'FFFFFF'};
+      s.addImage({data: lotusPNG, x: X0, y: IN(26), w: IN(46), h: IN(62)});
+      s.addText('Rebound after Drawdown: ' + (R.title || ''), {x: IN(110), y: IN(26), w: W - IN(110) - 0.354, h: IN(62), margin: 0, fontFace: XB, fontSize: 32, color: NAVY, valign: 'middle', fit: 'shrink'});
+    };
+    const bar = (s, y, h, left, right) => {
+      s.addShape(pptx.ShapeType.rect, {x: X0, y, w: CW, h, fill: {color: NAVY}, line: {type: 'none'}});
+      s.addText(left, {x: X0 + IN(16), y, w: CW - IN(32), h, margin: 0, fontFace: HF, fontSize: 13.5, color: 'FFFFFF', valign: 'middle'});
+      if (right) s.addText(right, {x: X0 + IN(16), y, w: CW - IN(32), h, margin: 0, fontFace: BF, fontSize: 10.5, color: 'DFE5EF', align: 'right', valign: 'middle'});
+    };
+    const rule = (s, y) => s.addShape(pptx.ShapeType.rect, {x: X0, y, w: CW, h: IN(4), fill: {color: NAVY}, line: {type: 'none'}});
+    // slide 1: KPI boxes like .dp-stat, chart in a panel like .dp-panel
+    const s1 = pptx.addSlide(); head(s1);
+    const ks = [...box.querySelectorAll('.rb-kpi>div')];
+    let y = IN(118);
+    if (ks.length){
+      const g = IN(10), kw = (CW - g * (ks.length - 1)) / ks.length, hh = IN(36), vh = IN(46), sh = IN(22);
+      ks.forEach((k, i) => {
+        const x = X0 + i * (kw + g), b = k.querySelector('b'), sm = k.querySelectorAll(':scope>small');
+        s1.addShape(pptx.ShapeType.rect, {x, y, w: kw, h: hh, fill: {color: NAVY}, line: {type: 'none'}});
+        s1.addText(txt(k.querySelector('span')), {x, y, w: kw, h: hh, margin: 0, fontFace: HF, fontSize: 10.5, color: 'FFFFFF', align: 'center', valign: 'middle', fit: 'shrink'});
+        s1.addText(txt(b), {x, y: y + hh, w: kw, h: vh, margin: 0, fontFace: HF, fontSize: 20, color: colOf(b), align: 'center', valign: 'middle', fit: 'shrink'});
+        s1.addText(sm.length ? txt(sm[sm.length - 1]) : '', {x, y: y + hh + vh, w: kw, h: sh, margin: 0, fontFace: BF, fontSize: 9.5, color: GREY, align: 'center', valign: 'top', fit: 'shrink'});
+        s1.addShape(pptx.ShapeType.rect, {x, y: y + hh + vh + sh + IN(4), w: kw, h: IN(4), fill: {color: NAVY}, line: {type: 'none'}});
+      });
+      y += IN(36 + 46 + 22 + 8) + IN(16);
+    }
+    bar(s1, y, IN(40), 'ผลตอบแทนหลังจุดต่ำสุดของ Drawdown', em); y += IN(40) + IN(8);
+    const c = await capture('rbFig');
+    const bottom = 7.5 - IN(30);
+    if (c){
+      const ah = bottom - IN(12) - y, ar = c.w / c.h;
+      let iw = CW, ih = CW / ar; if (ih > ah){ ih = ah; iw = ah * ar; }
+      s1.addImage({data: c.url, x: X0 + (CW - iw) / 2, y, w: iw, h: ih});
+    }
+    rule(s1, bottom - IN(4));
+    // table slides: like the tables of the monthly detail slides
+    const t = box.querySelector('.rb-tbl table');
+    if (t){
+      const cap = txt(box.querySelector('.rb-tools span'));
+      const note = box.querySelector('.rb-tbl + .hint');
+      const colW = [0.55, 1.7, 1.7, 1.2, 1.7, 1.2, 1.2, 1.2]; colW.push(CW - colW.reduce((a, v) => a + v, 0));
+      const none = {type: 'none'}, thin = {type: 'solid', pt: 0.75, color: 'D5D9E1'};
+      const hdr = [...t.tHead.rows[0].cells].slice(1).map(th => ({text: txt(th), options: {fontFace: HF, color: NAVY, fill: {color: 'E8EBF1'}, align: 'center', border: none}}));
+      const body = [...t.tBodies[0].rows].map((tr, ri) => { const off = tr.classList.contains('off');
+        return [...tr.cells].slice(1).map((td, i) => ({text: txt(td), options: {color: off ? OFF : (i >= 3 ? colOf(td) : NAVY), align: 'center', border: [none, none, thin, none],
+          fill: ri % 2 ? {color: 'F5F6F9'} : {color: 'FFFFFF'}}})); });
+      const foot = [...t.tFoot.rows].map(tr => [...tr.cells].map((td, i) => ({text: txt(td), options: {fontFace: HF, color: i ? colOf(td) : NAVY, align: i ? 'center' : 'left',
+        colspan: i === 0 ? Math.max(1, td.colSpan - 1) : undefined, fill: {color: 'E8EBF1'}, border: [none, none, thin, none]}})));
+      const PER = 11, pages = Math.max(1, Math.ceil(body.length / PER));
+      for (let pg = 0; pg < pages; pg++){
+        const s = pptx.addSlide(); head(s);
+        let ty = IN(118);
+        bar(s, ty, IN(40), cap + (pages > 1 ? ` (${pg + 1}/${pages})` : ''), em); ty += IN(40);
+        const rows = [hdr, ...body.slice(pg * PER, (pg + 1) * PER), ...(pg === pages - 1 ? foot : [])];
+        s.addTable(rows, {x: X0, y: ty, w: CW, colW, rowH: 0.36, fontFace: HF, fontSize: 12, color: NAVY, valign: 'middle', margin: [0, 0.06, 0, 0.14], autoPage: false});
+        rule(s, ty + rows.length * 0.36 + IN(2));
+        if (note && pg === pages - 1) s.addText(txt(note), {x: X0, y: 7.5 - IN(30) - 0.3, w: CW, h: 0.3, margin: 0, fontFace: BF, fontSize: 10, color: '333333'});
+      }
+    }
+    await pptx.writeFile({fileName: ('Rebound ' + (R.title || '')).trim().replace(/[\\/:*?"<>|]/g, '') + '.pptx'});
+    btn.textContent = '✓ ดาวน์โหลดแล้ว';
+  }catch(e){ console.error(e); btn.textContent = 'สร้างไฟล์ไม่สำเร็จ'; }
+  setTimeout(() => { btn.textContent = label; }, 2200);
+}
 /* ================= Rebound page: every plan 1-5 and every model (atf/wealthplan/rebound/ loads this page in an iframe) ================= */
 const RBP = {sel: 'p1'};
 function reboundPage(root){
