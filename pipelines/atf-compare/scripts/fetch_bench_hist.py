@@ -15,7 +15,7 @@ import fetch_nav as fn  # noqa: E402
 import fetch_funds as ff  # noqa: E402
 import fetch_closed as fc  # noqa: E402
 
-FUNDS = ["SCBS&P500A", "K-USXNDQ-A(A)", "ES-GTECH"]
+FUNDS = ["SCBS&P500A", "K-USXNDQ-A(A)", "ES-GTECH", "KKP S-PLUS"]
 # class that carried the fund before it was split into classes (SCBS&P500A starts Aug 2021)
 OLDER = {"SCBS&P500A": "SCBS&P500"}
 START = date(2018, 12, 1)
