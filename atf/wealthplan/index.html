@@ -1776,7 +1776,7 @@ const RB_BENCH = [
   {id: 'sp', file: 'SCBS-P500A', name: 'S&P 500', fund: 'SCBS&P500A', c: '#8ea2c3'},
   {id: 'nd', file: 'K-USXNDQ-A-A', name: 'Nasdaq 100', fund: 'K-USXNDQ-A(A)', c: '#b39cc4'},
   {id: 'gt', file: 'ES-GTECH', name: 'ES-GTECH', fund: null, c: '#9cbfa7'},   // a fund itself (asia 2026-12-21), no index behind it
-  {id: 'ks', file: 'KKP-S-PLUS', name: 'KKP S-PLUS', fund: null, c: '#c9a979', tick: true},   // tick box only, not in the picker (asia 2026-12-25, to compare with แผน 1)
+  {id: 'ks', file: 'KKP-S-PLUS', name: 'KKP S-PLUS', fund: null, c: '#c9a979', filter: 0.05},   // asia 2026-12-25, to compare with แผน 1; a bond fund, so its own Median (filter as FIXEDSP) instead of -10%
 ];
 const RB_IX_MED = -0.10;   // asia: indices use -10% as their Median
 function rbBenchLoad(b){
@@ -2027,7 +2027,7 @@ function reboundPage(root){
       if (st === undefined){ rbBenchLoad(b).then(v => { (EQ.rbBmData = EQ.rbBmData || {})[b.id] = v; if (root.isConnected) draw(); }); }
       else if (st){ const idx = st.d.map((d, i) => i).filter(i => st.d[i] >= state.start && st.d[i] <= state.end);
         const pf = {dates: idx.map(i => st.d[i]), nav: idx.map(i => st.v[i])};
-        if (pf.dates.length >= 30) R = {pf, med: RB_IX_MED, start: pf.dates[0], end: pf.dates[pf.dates.length - 1], okey: 'rbi-' + b.id, title, ix: b.id}; }
+        if (pf.dates.length >= 30) R = {pf, med: b.filter != null ? WP.stats(pf, b.filter / 100).cycDDMedian : RB_IX_MED, start: pf.dates[0], end: pf.dates[pf.dates.length - 1], okey: 'rbi-' + b.id, title, ix: b.id}; }
     } else {
       const m = RBP.sel, pf = WP.portfolio(FULL, {[m]: 1}, state.start, state.end); title = m;
       if (pf.dates.length >= 30) R = {pf, med: WP.stats(pf, MODEL_INFO[m].filter / 100).cycDDMedian, start: pf.dates[0], end: pf.dates[pf.dates.length - 1], okey: 'rbm-' + m, title};
@@ -2071,7 +2071,7 @@ function reboundPage(root){
     root.innerHTML = `<div class="rbp-pick">
         <div class="rbp-row"><div class="rbp-top"><div class="rbp-grp"><span>แผน</span><div class="rbp-pl"><div class="rbp-seg" role="radiogroup" aria-label="แผน">${plans.map(p => btn(p.id, 'แผน ' + p.no, p.name)).join('')}</div><div class="rbp-seg rbp-diyb">${btn('diy', '<span class="dtag">DIY</span>จัดสัดส่วนเอง')}</div></div></div>
         <div class="rbp-grp"><span>โมเดล</span><div class="rbp-seg" role="radiogroup" aria-label="โมเดล">${models.map(m => btn(m, m)).join('')}</div></div>
-        <div class="rbp-grp"><span>ดัชนี</span><div class="rbp-seg rbp-ix" role="radiogroup" aria-label="ดัชนี">${RB_BENCH.filter(b => !b.tick).map(b => btn('ix-' + b.id, b.fund ? `${b.name}<small>(${b.fund})</small>` : b.name, b.fund ? 'ใช้ NAV ของกองทุน ' + b.fund + ' แทนดัชนี ใช้ Median −10%' : 'NAV ของกองทุน ใช้ Median −10%')).join('')}</div></div></div>
+        <div class="rbp-grp"><span>ดัชนี</span><div class="rbp-seg rbp-ix" role="radiogroup" aria-label="ดัชนี">${RB_BENCH.map(b => btn('ix-' + b.id, b.fund ? `${b.name}<small>(${b.fund})</small>` : b.name, b.fund ? 'ใช้ NAV ของกองทุน ' + b.fund + ' แทนดัชนี ใช้ Median −10%' : (b.filter != null ? 'NAV ของกองทุน ใช้ Median ของกองเอง' : 'NAV ของกองทุน ใช้ Median −10%'))).join('')}</div></div></div>
         ${RBP.sel === 'diy' ? `<div class="rbp-diy"><span class="rbd-l">สัดส่วน DIY</span><div class="rbd-sum">${dms.map(m => `<span class="rbd-c"><b>${m}</b>${fmtNum(+dw[m])}%</span>`).join('')}</div><button class="chip" data-dedit>แก้สัดส่วน</button></div>` : ''}</div>
         <div id="rbpPeriod" class="rbp-per"></div></div>
       <section class="eq rb-sec" id="rb">${R ? '' : hint()}</section>`;
