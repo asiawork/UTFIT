@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-27",
+"updated": "2026-12-28",
 "funds": [
 {
 "id": "M1110_2569|",
@@ -20,49 +20,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1110_2569.pdf",
 "retail": true,
-"seen": "2026-12-27"
-},
-{
-"id": "M1038_2569|",
-"name": "SIGNATURE GINCOMERMF",
-"proj": "กองทุนเปิดซิกเนเจอร์ โกลบอล ไดนามิก อินคัมเพื่อการเลี้ยงชีพ",
-"amc": "พรินซิเพิล",
-"risk": 5,
-"start": "2026-11-16",
-"end": "2026-11-27",
-"period_txt": null,
-"term": false,
-"tenor": null,
-"target": "ตราสารหนี้ มาเลเซีย",
-"master": "Signature Dynamic Income Fund",
-"fx": "ป้องกันตามดุลยพินิจ",
-"fe": 0.0,
-"mg": 0.0,
-"ter": 0.0,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1038_2569.pdf",
-"retail": true,
-"seen": "2026-12-09"
-},
-{
-"id": "M1037_2569|",
-"name": "SIGNATURE GINGRORMF",
-"proj": "กองทุนเปิดซิกเนเจอร์ โกลบอล ไดนามิก อินคัม แอนด์ โกรทเพื่อการเลี้ยงชีพ",
-"amc": "พรินซิเพิล",
-"risk": 6,
-"start": "2026-11-16",
-"end": "2026-11-27",
-"period_txt": null,
-"term": false,
-"tenor": null,
-"target": "ผสม มาเลเซีย",
-"master": "Signature Dynamic Income and Growth Fund",
-"fx": "ป้องกันตามดุลยพินิจ",
-"fe": 0.0,
-"mg": 0.0,
-"ter": 0.0,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1037_2569.pdf",
-"retail": true,
-"seen": "2026-12-09"
+"seen": "2026-12-28"
 },
 {
 "id": "M1155_2569|",
@@ -692,7 +650,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1212_2569.pdf",
 "retail": true,
-"seen": "2026-12-27"
+"seen": "2026-12-28"
 },
 {
 "id": "M1232_2569|",
@@ -713,7 +671,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1232_2569.pdf",
 "retail": true,
-"seen": "2026-12-27"
+"seen": "2026-12-28"
 },
 {
 "id": "M0609_2563|",
@@ -734,7 +692,7 @@
 "ter": null,
 "pros": null,
 "retail": true,
-"seen": "2026-12-27"
+"seen": "2026-12-28"
 },
 {
 "id": "M0056_2565|",
@@ -755,7 +713,7 @@
 "ter": null,
 "pros": null,
 "retail": false,
-"seen": "2026-12-27"
+"seen": "2026-12-28"
 },
 {
 "id": "M1242_2569|",
@@ -776,7 +734,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1242_2569.pdf",
 "retail": true,
-"seen": "2026-12-27"
+"seen": "2026-12-28"
 },
 {
 "id": "M1243_2569|",
@@ -797,7 +755,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1243_2569.pdf",
 "retail": true,
-"seen": "2026-12-27"
+"seen": "2026-12-28"
 },
 {
 "id": "M1072_2569|",
@@ -818,7 +776,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1072_2569.pdf",
 "retail": true,
-"seen": "2026-12-27"
+"seen": "2026-12-28"
 }
 ]
 }
