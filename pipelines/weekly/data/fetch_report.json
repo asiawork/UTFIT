@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-21T11:44:45.408859Z",
+ "run_at": "2026-12-28T07:06:06.925410Z",
  "funds": {
   "KKP TECH-H": {
    "proj_id": "M0471_2563",
@@ -8,7 +8,7 @@
    "proj_name_th": "กองทุนเปิดเคเคพี EXPANDED TECH - HEDGED",
    "comp_name_th": "บริษัทหลักทรัพย์จัดการกองทุน เกียรตินาคินภัทร จำกัด",
    "name": "KKP TECH-H",
-   "days": 115,
+   "days": 121,
    "warning": null
   },
   "SCBNK225": {
@@ -18,7 +18,7 @@
    "proj_name_th": "กองทุนเปิดไทยพาณิชย์หุ้นญี่ปุ่น",
    "comp_name_th": "บริษัทหลักทรัพย์จัดการกองทุน ไทยพาณิชย์ จำกัด",
    "name": "SCBNK225",
-   "days": 301,
+   "days": 307,
    "warning": null
   },
   "KKP GHC-A": {
@@ -28,7 +28,7 @@
    "proj_name_th": "กองทุนเปิดเคเคพี โกลบอล เฮลธ์แคร์",
    "comp_name_th": "บริษัทหลักทรัพย์จัดการกองทุน เกียรตินาคินภัทร จำกัด",
    "name": "KKP GHC-A",
-   "days": 279,
+   "days": 284,
    "warning": null
   },
   "MPDIVMF": {
@@ -38,7 +38,7 @@
    "proj_name_th": "กองทุนเปิดเอ็มเอฟซี พร็อพเพอร์ตี้ ดิวิเดนด์ ฟันด์",
    "comp_name_th": "บริษัทหลักทรัพย์จัดการกองทุน เอ็มเอฟซี จำกัด (มหาชน)",
    "name": "MPDIVMF",
-   "days": 135,
+   "days": 141,
    "warning": null
   },
   "B-BHARATA": {
@@ -48,7 +48,7 @@
    "proj_name_th": "กองทุนเปิดบัวหลวงภารตะ",
    "comp_name_th": "บริษัทหลักทรัพย์จัดการกองทุนรวม  บัวหลวง จำกัด",
    "name": "B-BHARATA",
-   "days": 88,
+   "days": 94,
    "warning": null
   },
   "ES-GTECH": {
@@ -58,7 +58,7 @@
    "proj_name_th": "กองทุนเปิดอีสท์สปริง Global Technology",
    "comp_name_th": "บริษัทหลักทรัพย์จัดการกองทุน อีสท์สปริง (ประเทศไทย) จำกัด",
    "name": "ES-GTECH",
-   "days": 86,
+   "days": 92,
    "warning": null
   }
  },
