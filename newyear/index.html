@@ -201,9 +201,9 @@ nav{border-color:#d6a640}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:10px 0 2px;color:#e6eaf7;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid}.legend b{color:#f6dc8c}
 .esum{display:flex;gap:18px;flex-wrap:wrap;color:#c6cde6}.esum b{color:#fff;font-size:20px}
-.egrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}@media(max-width:860px){.egrid{grid-template-columns:minmax(0,1fr)}}
+.egrid{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:18px;align-items:stretch}@media(max-width:860px){.egrid{grid-template-columns:minmax(0,1fr)}}
 .ecard{background:#fff;border:2px solid #d6a640;border-top:8px solid var(--c);border-radius:18px;padding:14px 16px;color:#0f1a3c}
-.ecard.none{opacity:.6}
+.ecard.none{opacity:.6}.esmall{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.esmall:empty{display:none}.esmall div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.82);border:1px solid #d6a640;border-top:4px solid var(--c);border-radius:12px;padding:6px 14px;color:#0f1a3c;font-size:14px}.esmall i{width:10px;height:10px;border-radius:50%;border:3px solid var(--c)}.esmall span{color:#6b7190}
 .eh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eh i{width:16px;height:16px;border-radius:50%;border:4px solid var(--c);background:#fff}.eh b{font:700 20px var(--head)}.eh span{margin-left:auto;color:#5b6280;font-size:14px}.eh strong{font:800 22px var(--head);color:#0f1a3c}
 .ebar{height:8px;background:#eef0f6;border-radius:9px;margin-top:10px;overflow:hidden}.ebar div{height:100%;background:var(--c);border-radius:9px}
 .epc{font-size:13px;color:#868ca6;margin-top:4px}
@@ -232,7 +232,7 @@ nav.fnav{position:fixed;left:18px;bottom:14px;margin:0;z-index:9}
 main{padding-bottom:56px}
 .whead{margin-bottom:12px}
 .whead h2{font-size:clamp(26px,2.8vw,38px)}
-.egrid{height:max(440px,calc(100vh - 300px));grid-template-rows:repeat(3,minmax(0,1fr));gap:12px}
+.egrid{height:max(300px,calc(100vh - 300px - var(--sm,0px)));grid-template-rows:repeat(var(--rows,3),minmax(0,1fr));gap:12px}
 .ecard{display:flex;flex-direction:column;min-height:0;padding:10px 14px}
 .ecard ol{flex:1;min-height:0;max-height:none;margin-top:6px}
 .ecard li{padding:3px 2px;font-size:14px}
@@ -268,7 +268,7 @@ body[data-v=draw] .msg{margin-top:6px;min-height:76px;display:flex;flex-directio
 </section>
 <section data-v="entries">
 <div class="whead"><h2>สรุปสิทธิ์ก่อนจับรางวัล</h2><div class="esum" id="eSum"></div></div>
-<div class="egrid" id="egrid"></div><div class="ego"><a class="gold big" href="#draw">จับรางวัล</a></div>
+<div class="egrid" id="egrid"></div><div class="esmall" id="esmall"></div><div class="ego"><a class="gold big" href="#draw">จับรางวัล</a></div>
 </section>
 <section data-v="draw">
 <div class="st">
@@ -340,7 +340,7 @@ function deptColors(){const m=new Map(DEPTS.map((d,i)=>[d,DCOL[i]]));let k=DEPTS
 function legend(){const dc=deptColors(),c=new Map();for(const p of pool())c.set(dshort(p.dept),(c.get(dshort(p.dept))||0)+p.t);$('legend').innerHTML=[...dc].filter(([d])=>c.get(d)).map(([d,col])=>`<span style="--lc:${col}"><i></i>${esc(dshort(d))} <b>${c.get(d)}</b></span>`).join('')}
 function renderEntries(){const dc=deptColors(),by=new Map([...dc.keys()].map(d=>[d,[]]));for(const p of S.people)by.get(dshort(p.dept)).push(p);const tot=S.people.reduce((s,x)=>s+x.t,0);
 $('eSum').innerHTML=`<span>ผู้มีสิทธิ์ <b>${S.people.length}</b> คน</span><span>รวม <b>${tot.toLocaleString()}</b> สิทธิ์</span>${S.src&&S.src.sample?'<span>ข้อมูลตัวอย่าง</span>':S.src&&S.src.date?`<span>ข้อมูลถึง ${esc(S.src.date)}</span>`:''}`;
-$('egrid').innerHTML=[...by].filter(([d,l])=>l.length||DEPTS.includes(d)).map(([d,l])=>{const e=l.reduce((s,x)=>s+x.t,0),pc=tot?e/tot*100:0;l.sort((a,b)=>b.t-a.t);return`<div class="ecard${l.length?'':' none'}" style="--c:${dc.get(d)}"><div class="eh"><i></i><b>${esc(dshort(d))}</b><span>${l.length} คน <strong>${e}</strong> สิทธิ์</span></div><div class="ebar"><div style="width:${pc.toFixed(1)}%"></div></div><div class="epc">โอกาส ${pc.toFixed(1)}% ของสิทธิ์ทั้งหมด</div>${l.length?`<ol>${l.map(p=>`<li><b>${esc(p.id)}</b><span>${esc([p.nick,p.name].filter(Boolean).join(' '))}</span><em>${p.t}</em></li>`).join('')}</ol>`:'<div class="enone">ยังไม่มีผู้มีสิทธิ์</div>'}</div>`}).join('')}
+const act=[...by].filter(([d,l])=>l.length),emp=[...by].filter(([d,l])=>!l.length&&DEPTS.includes(d)),cols=act.length<=3?Math.max(1,act.length):act.length===4?2:3;const eg=$('egrid');eg.style.setProperty('--cols',cols);eg.style.setProperty('--rows',Math.max(1,Math.ceil(act.length/cols)));eg.style.setProperty('--sm',emp.length?'62px':'0px');$('esmall').innerHTML=emp.map(([d])=>`<div style="--c:${dc.get(d)}"><i></i><b>${esc(dshort(d))}</b><span>ยังไม่มีผู้มีสิทธิ์</span></div>`).join('');eg.innerHTML=act.map(([d,l])=>{const e=l.reduce((s,x)=>s+x.t,0),pc=tot?e/tot*100:0;l.sort((a,b)=>b.t-a.t);return`<div class="ecard${l.length?'':' none'}" style="--c:${dc.get(d)}"><div class="eh"><i></i><b>${esc(dshort(d))}</b><span>${l.length} คน <strong>${e}</strong> สิทธิ์</span></div><div class="ebar"><div style="width:${pc.toFixed(1)}%"></div></div><div class="epc">โอกาส ${pc.toFixed(1)}% ของสิทธิ์ทั้งหมด</div>${l.length?`<ol>${l.map(p=>`<li><b>${esc(p.id)}</b><span>${esc([p.nick,p.name].filter(Boolean).join(' '))}</span><em>${p.t}</em></li>`).join('')}</ol>`:'<div class="enone">ยังไม่มีผู้มีสิทธิ์</div>'}</div>`}).join('')}
 const disp=x=>x?String(x.id):'';
 const sub=x=>[x.nick,x.name,x.team].filter(Boolean).join('  ');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
