@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-28",
+"updated": "2026-12-29",
 "funds": [
 {
 "id": "M1110_2569|",
@@ -20,7 +20,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1110_2569.pdf",
 "retail": true,
-"seen": "2026-12-28"
+"seen": "2026-12-29"
 },
 {
 "id": "M1155_2569|",
@@ -671,7 +671,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1232_2569.pdf",
 "retail": true,
-"seen": "2026-12-28"
+"seen": "2026-12-29"
 },
 {
 "id": "M0609_2563|",
@@ -692,7 +692,7 @@
 "ter": null,
 "pros": null,
 "retail": true,
-"seen": "2026-12-28"
+"seen": "2026-12-29"
 },
 {
 "id": "M0056_2565|",
@@ -713,7 +713,7 @@
 "ter": null,
 "pros": null,
 "retail": false,
-"seen": "2026-12-28"
+"seen": "2026-12-29"
 },
 {
 "id": "M1242_2569|",
@@ -734,7 +734,28 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1242_2569.pdf",
 "retail": true,
-"seen": "2026-12-28"
+"seen": "2026-12-29"
+},
+{
+"id": "M1256_2569|",
+"name": "SCBSB3M130",
+"proj": "กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 3 เดือน 130",
+"amc": "ไทยพาณิชย์",
+"risk": 3,
+"start": "2026-12-29",
+"end": null,
+"period_txt": "เสนอขายครั้งเดียวในช่วงเปิดเสนอขาย IPO",
+"term": true,
+"tenor": "3 เดือน",
+"target": "ตราสารหนี้ ในประเทศ",
+"master": null,
+"fx": null,
+"fe": null,
+"mg": 0.0,
+"ter": 0.06,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1256_2569.pdf",
+"retail": true,
+"seen": "2026-12-29"
 },
 {
 "id": "M1243_2569|",
@@ -755,7 +776,28 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1243_2569.pdf",
 "retail": true,
-"seen": "2026-12-28"
+"seen": "2026-12-29"
+},
+{
+"id": "M1261_2569|",
+"name": "SCBSB6M112",
+"proj": "กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 6 เดือน 112",
+"amc": "ไทยพาณิชย์",
+"risk": 3,
+"start": "2026-12-29",
+"end": null,
+"period_txt": "เสนอขายครั้งเดียวในช่วงเปิดเสนอขาย IPO",
+"term": true,
+"tenor": "6 เดือน",
+"target": "ตราสารหนี้ ในประเทศ",
+"master": null,
+"fx": null,
+"fe": null,
+"mg": 0.0,
+"ter": 0.06,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1261_2569.pdf",
+"retail": true,
+"seen": "2026-12-29"
 },
 {
 "id": "M1072_2569|",
@@ -776,7 +818,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1072_2569.pdf",
 "retail": true,
-"seen": "2026-12-28"
+"seen": "2026-12-29"
 }
 ]
 }
