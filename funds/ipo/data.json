@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-29",
+"updated": "2026-12-30",
 "funds": [
 {
 "id": "M1110_2569|",
@@ -20,7 +20,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1110_2569.pdf",
 "retail": true,
-"seen": "2026-12-29"
+"seen": "2026-12-30"
 },
 {
 "id": "M1155_2569|",
@@ -674,6 +674,69 @@
 "seen": "2026-12-29"
 },
 {
+"id": "M1242_2569|",
+"name": "SCBSB3M129",
+"proj": "กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 3 เดือน 129",
+"amc": "ไทยพาณิชย์",
+"risk": 3,
+"start": "2026-12-22",
+"end": "2026-12-29",
+"period_txt": "เสนอขายครั้งเดียวในช่วงเปิดเสนอขาย IPO",
+"term": true,
+"tenor": "3 เดือน",
+"target": "ตราสารหนี้ ในประเทศ",
+"master": null,
+"fx": null,
+"fe": null,
+"mg": 0.0,
+"ter": 0.06,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1242_2569.pdf",
+"retail": true,
+"seen": "2026-12-29"
+},
+{
+"id": "M1243_2569|",
+"name": "SCBSB6M111",
+"proj": "กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 6 เดือน 111",
+"amc": "ไทยพาณิชย์",
+"risk": 3,
+"start": "2026-12-22",
+"end": "2026-12-29",
+"period_txt": "เสนอขายครั้งเดียวในช่วงเปิดเสนอขาย IPO",
+"term": true,
+"tenor": "6 เดือน",
+"target": "ตราสารหนี้ ในประเทศ",
+"master": null,
+"fx": null,
+"fe": null,
+"mg": 0.0,
+"ter": 0.06,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1243_2569.pdf",
+"retail": true,
+"seen": "2026-12-29"
+},
+{
+"id": "M1072_2569|",
+"name": "USOV6M6",
+"proj": "กองทุนเปิด ยูไนเต็ด ตราสารภาครัฐ 6 เดือน 6",
+"amc": "ยูโอบี (ประเทศไทย)",
+"risk": 3,
+"start": "2026-12-21",
+"end": "2026-12-29",
+"period_txt": "เสนอขายครั้งเดียว",
+"term": true,
+"tenor": "6 เดือน",
+"target": "ตราสารหนี้ ในประเทศ",
+"master": null,
+"fx": null,
+"fe": 0.0,
+"mg": 0.0,
+"ter": 0.0,
+"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1072_2569.pdf",
+"retail": true,
+"seen": "2026-12-29"
+},
+{
 "id": "M0609_2563|",
 "name": "ONE-TRIG5M1",
 "proj": "กองทุนเปิด วรรณ ไทย ทริกเกอร์ 5M1",
@@ -692,7 +755,7 @@
 "ter": null,
 "pros": null,
 "retail": true,
-"seen": "2026-12-29"
+"seen": "2026-12-30"
 },
 {
 "id": "M0056_2565|",
@@ -713,28 +776,7 @@
 "ter": null,
 "pros": null,
 "retail": false,
-"seen": "2026-12-29"
-},
-{
-"id": "M1242_2569|",
-"name": "SCBSB3M129",
-"proj": "กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 3 เดือน 129",
-"amc": "ไทยพาณิชย์",
-"risk": 3,
-"start": "2026-12-22",
-"end": null,
-"period_txt": "เสนอขายครั้งเดียวในช่วงเปิดเสนอขาย IPO",
-"term": true,
-"tenor": "3 เดือน",
-"target": "ตราสารหนี้ ในประเทศ",
-"master": null,
-"fx": null,
-"fe": null,
-"mg": 0.0,
-"ter": 0.06,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1242_2569.pdf",
-"retail": true,
-"seen": "2026-12-29"
+"seen": "2026-12-30"
 },
 {
 "id": "M1256_2569|",
@@ -755,28 +797,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1256_2569.pdf",
 "retail": true,
-"seen": "2026-12-29"
-},
-{
-"id": "M1243_2569|",
-"name": "SCBSB6M111",
-"proj": "กองทุนเปิดไทยพาณิชย์ตราสารภาครัฐ 6 เดือน 111",
-"amc": "ไทยพาณิชย์",
-"risk": 3,
-"start": "2026-12-22",
-"end": null,
-"period_txt": "เสนอขายครั้งเดียวในช่วงเปิดเสนอขาย IPO",
-"term": true,
-"tenor": "6 เดือน",
-"target": "ตราสารหนี้ ในประเทศ",
-"master": null,
-"fx": null,
-"fe": null,
-"mg": 0.0,
-"ter": 0.06,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1243_2569.pdf",
-"retail": true,
-"seen": "2026-12-29"
+"seen": "2026-12-30"
 },
 {
 "id": "M1261_2569|",
@@ -797,28 +818,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1261_2569.pdf",
 "retail": true,
-"seen": "2026-12-29"
-},
-{
-"id": "M1072_2569|",
-"name": "USOV6M6",
-"proj": "กองทุนเปิด ยูไนเต็ด ตราสารภาครัฐ 6 เดือน 6",
-"amc": "ยูโอบี (ประเทศไทย)",
-"risk": 3,
-"start": "2026-12-21",
-"end": null,
-"period_txt": "เสนอขายครั้งเดียว",
-"term": true,
-"tenor": "6 เดือน",
-"target": "ตราสารหนี้ ในประเทศ",
-"master": null,
-"fx": null,
-"fe": 0.0,
-"mg": 0.0,
-"ter": 0.0,
-"pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1072_2569.pdf",
-"retail": true,
-"seen": "2026-12-29"
+"seen": "2026-12-30"
 }
 ]
 }
