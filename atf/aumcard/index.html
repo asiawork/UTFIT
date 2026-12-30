@@ -250,6 +250,7 @@ function draw() {
   const GOLD = '#f2c46d', LN = '#d4a646', BL = '#5ca9ff', W = '#fff', SOFT = '#dfe6f7';
   const ye = S.style === 'year';   // แบบสิ้นปี: ชื่อเรื่องมีปี ทองไล่สี และไม่แสดงวันที่ของข้อมูล
   const gold = (y0, y1) => { if (!ye) return GOLD; const g = cx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff0c9'); g.addColorStop(.45, '#f4c86f'); g.addColorStop(1, '#c98f2e'); return g; };
+  const blue = (y0, y1) => { const g = cx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#d3e8ff'); g.addColorStop(.45, '#6fb4ff'); g.addColorStop(1, '#2f7fe0'); return g; };
   const box = (x, y, w, h, c) => { cx.fillStyle = ye ? '#0a1128' : '#0d1a3f'; cx.fillRect(x, y, w, h); cx.strokeStyle = c; cx.lineWidth = 2; cx.strokeRect(x, y, w, h); };
   const rect = (x, y, w, h, c) => { cx.fillStyle = c; cx.fillRect(x, y, w, h); };
   cx.setTransform(2, 0, 0, 2, 0, 0); cx.textBaseline = 'alphabetic';
@@ -284,15 +285,15 @@ function draw() {
     put('Auto Top Funds Portfolio', 510, 173, fTi, W, 'center');
   }
 
-  box(46, 203.5, 444, 313, LN); box(530, 203.5, 444, 313, ye ? LN : '#3f7fd6'); box(46, 536.5, 928, 437, LN);
+  box(46, 203.5, 444, 313, LN); box(530, 203.5, 444, 313, ye ? '#4f97ee' : '#3f7fd6'); box(46, 536.5, 928, 437, LN);
   put('Total AUM', 70, 251, fHd, W); put('Total Net Cash', 554, 251, fHd, W);
-  if (ye) { const f = font('X', 700, '0,000.0 M ', 404); put(f1(D.aum) + ' M', 71, 347, f, gold(287, 350), 'left', 396); put(f1(D.total) + ' M', 555, 347, f, W, 'left', 396); }
+  if (ye) { const f = font('X', 700, '0,000.0 M ', 404); put(f1(D.aum) + ' M', 71, 347, f, gold(287, 350), 'left', 396); put(f1(D.total) + ' M', 555, 347, f, blue(287, 350), 'left', 396); }
   else { put(f1(D.aum) + ' M', 72, 343, fBig, GOLD, 'left', 396); put(f1(D.total) + ' M', 556, 343, fBig, BL, 'left', 396); }
   rect(70, 373, 397, 21, '#2a3558'); rect(70, 373, 397 * Math.max(0, Math.min(1, D.aum / S.target)), 21, gold(368, 400));
   put(f1(D.aum / S.target * 100) + '% of the ' + f01(S.target) + ' M target', 70, 434, fS, W, 'left', 396);
 
   const top = Math.max(D.prior, D.net, 1);
-  [[D.pl, D.prior, 380, ye ? '#55607f' : '#3d74c6', W], [String(D.y), D.net, 437, ye ? gold(437, 484) : BL, '#0a1433']].forEach(([l, v, y, c, tc]) => {
+  [[D.pl, D.prior, 380, ye ? '#55607f' : '#3d74c6', W], [String(D.y), D.net, 437, ye ? blue(437, 484) : BL, '#0a1433']].forEach(([l, v, y, c, tc]) => {
     const w = 287 * Math.max(0, v) / top, s = f01(v) + ' M';
     put(l, 554, y + 28, fY, '#d3dcf0'); rect(663, y, w, 47, c);
     cx.font = fV(); const fits = cx.measureText(s).width + 16 <= w;
