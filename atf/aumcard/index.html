@@ -52,6 +52,10 @@
     .row .b{flex:1 1 0;min-height:50px;padding:9px 8px;white-space:nowrap}
     .hold{aspect-ratio:auto;padding:36px 20px}
   }
+  .seg{display:flex;border:1.5px solid #0f1a3c;border-radius:12px;overflow:hidden;margin-bottom:12px}
+  .seg label{flex:1;position:relative;cursor:pointer}.seg input{position:absolute;opacity:0}
+  .seg span{display:flex;align-items:center;justify-content:center;min-height:44px;font:600 15px var(--head);color:#0f1a3c}
+  .seg input:checked+span{background:#0f1a3c;color:#fff}.seg input:focus-visible+span{outline:2px solid #2f56ff;outline-offset:-4px}
   .fb{position:relative;overflow:hidden}.fb input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.fb:focus-within{outline:2px solid #0f1a3c;outline-offset:2px}
   [hidden]{display:none!important}
 </style>
@@ -68,6 +72,7 @@
       <div class="row"><button class="b p" id="make" hidden>ตรวจแล้ว สร้างรูป</button></div>
     </section>
     <section class="out">
+      <div class="seg" role="radiogroup" aria-label="แบบรูป"><label><input type="radio" name="st" value="day"><span>แบบปกติ</span></label><label><input type="radio" name="st" value="year"><span>แบบสิ้นปี</span></label></div>
       <div class="hold" id="hold">ยังไม่มีข้อมูล</div>
       <canvas id="cv" width="2040" height="2040" hidden></canvas>
       <img id="im" alt="รูปสรุป Auto Top Funds Portfolio" hidden>
@@ -94,7 +99,7 @@ const EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','D
 const TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const KEY = 'utfit-aumcard';
 /* aum[ปี][เดือน 0-11] = {v: ล้านบาท, d: วันที่ของข้อมูล หรือ 0 ถ้าเป็นยอดเดือนที่จบแล้ว/กรอกเอง} */
-let S = {aum: {}, prior: {}, target: 10000, text: ''};
+let S = {aum: {}, prior: {}, target: 10000, text: '', style: 'day'};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 /* ยอดเดือนที่จบแล้วส่งมากับลิงก์ได้: #2026=ม.ค.,ก.พ.,...&p=Net Cash ปีก่อนหน้า
@@ -211,6 +216,10 @@ $('pst').onclick = async () => {
   catch (e) { $('txt').focus(); $('txt').select(); flash($('pst'), 'วางในช่องแทน'); }
 };
 $('make').onclick = () => { review = false; ocrWarn = []; suspect.clear(); refresh(); };
+for (const e of document.getElementsByName('st')) {
+  e.checked = e.value === (S.style === 'year' ? 'year' : 'day');
+  e.onchange = () => { S.style = e.value; save(); refresh(false); };
+}
 $('target').value = f0(S.target);
 $('target').oninput = () => { const v = num($('target').value); if (v > 0) { S.target = v; save(); refresh(false); } };
 
@@ -239,6 +248,8 @@ function put(s, x, y, f, col, align = 'left', max = 0) {
 }
 function draw() {
   const GOLD = '#f2c46d', LN = '#d4a646', BL = '#5ca9ff', W = '#fff', SOFT = '#dfe6f7';
+  const ye = S.style === 'year';   // แบบสิ้นปี: ชื่อเรื่องมีปี ทองไล่สี และไม่แสดงวันที่ของข้อมูล
+  const gold = (y0, y1) => { if (!ye) return GOLD; const g = cx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff0c9'); g.addColorStop(.45, '#f4c86f'); g.addColorStop(1, '#c98f2e'); return g; };
   const box = (x, y, w, h, c) => { cx.fillStyle = '#0d1a3f'; cx.fillRect(x, y, w, h); cx.strokeStyle = c; cx.lineWidth = 2; cx.strokeRect(x, y, w, h); };
   const rect = (x, y, w, h, c) => { cx.fillStyle = c; cx.fillRect(x, y, w, h); };
   cx.setTransform(2, 0, 0, 2, 0, 0); cx.textBaseline = 'alphabetic';
@@ -253,13 +264,21 @@ function draw() {
     fY = font('T', 400, '2022-25', 93), fV = font('T', 400, '0,000.0 M', 119), fC = font('T', 400, 'AUM 2026 (Million Baht)', 305), fN = font('T', 400, '0,000', 59), fM = font('T', 400, 'Jan', 39);
   rect(63, 50, 2, 45, '#f3ebd7');
   put('BLS', 72, 68, fLogo, '#f3ebd7'); put('Mutual Funds', 71, 95, fLogo, '#f3ebd7');
-  put('Data as of ' + dmy(D), 973, 84, fAs, '#b9c4e0', 'right');
-  put('Auto Top Funds Portfolio', 510, 173, fTi, W, 'center');
+  if (ye) {
+    put('Year-End Summary', 973, 84, font('B', 700, 'Year-End Summary', 232), gold(62, 90), 'right');
+    const f = font('X', 700, 'Auto Top Funds', 440), t = 'Auto Top Funds '; cx.font = f();
+    const tw = cx.measureText(t).width, x = 510 - (tw + cx.measureText(String(D.y)).width) / 2;
+    put(t, x, 174, f, W); put(String(D.y), x + tw, 174, f, gold(132, 176));
+  } else {
+    put('Data as of ' + dmy(D), 973, 84, fAs, '#b9c4e0', 'right');
+    put('Auto Top Funds Portfolio', 510, 173, fTi, W, 'center');
+  }
 
   box(46, 203.5, 444, 313, LN); box(530, 203.5, 444, 313, '#3f7fd6'); box(46, 536.5, 928, 437, LN);
   put('Total AUM', 70, 251, fHd, W); put('Total Net Cash', 554, 251, fHd, W);
-  put(f1(D.aum) + ' M', 72, 343, fBig, GOLD, 'left', 396); put(f1(D.total) + ' M', 556, 343, fBig, BL, 'left', 396);
-  rect(70, 373, 397, 21, '#2a3558'); rect(70, 373, 397 * Math.max(0, Math.min(1, D.aum / S.target)), 21, GOLD);
+  if (ye) { const f = font('X', 700, '0,000.0 M ', 404); put(f1(D.aum) + ' M', 71, 347, f, gold(287, 350), 'left', 396); put(f1(D.total) + ' M', 555, 347, f, BL, 'left', 396); }
+  else { put(f1(D.aum) + ' M', 72, 343, fBig, GOLD, 'left', 396); put(f1(D.total) + ' M', 556, 343, fBig, BL, 'left', 396); }
+  rect(70, 373, 397, 21, '#2a3558'); rect(70, 373, 397 * Math.max(0, Math.min(1, D.aum / S.target)), 21, gold(368, 400));
   put(f1(D.aum / S.target * 100) + '% of the ' + f01(S.target) + ' M target', 70, 434, fS, W, 'left', 396);
 
   const top = Math.max(D.prior, D.net, 1);
@@ -279,7 +298,7 @@ function draw() {
     put(e, x, 941, fM, i <= n ? SOFT : '#6d7a9e', 'center');
     if (i > n || !A[i]) return;
     const h = 253 * Math.max(0, A[i].v) / mx;
-    rect(x - 24, 895 - h, 48, h, i === n ? GOLD : '#4a5f96');
+    rect(x - 24, 895 - h, 48, h, i === n ? gold(895 - h, 895) : '#4a5f96');
     put(f0(A[i].v), x, 895 - h - 18, fN, W, 'center', 70);
   });
 }
@@ -287,7 +306,7 @@ function draw() {
 /* ---------- คัดลอก / ดาวน์โหลด ---------- */
 /* เตรียมไฟล์ PNG ไว้ล่วงหน้า: iPhone ยอมให้แชร์/คัดลอกเฉพาะเมื่อไฟล์พร้อมตอนแตะปุ่ม และแสดงเป็น <img> เพื่อให้แตะค้างบันทึกได้ */
 let blob = null, seq = 0;
-const fileName = () => `AutoTopFunds_${D.y}-${String(D.m).padStart(2, '0')}-${String(D.d).padStart(2, '0')}.png`;
+const fileName = () => `AutoTopFunds_${S.style === 'year' ? 'YearEnd_' : ''}${D.y}-${String(D.m).padStart(2, '0')}-${String(D.d).padStart(2, '0')}.png`;
 function shoot() {
   const n = ++seq; blob = null; $('sh').disabled = $('cpI').disabled = $('dl').disabled = true;
   $('cv').toBlob(b => {
