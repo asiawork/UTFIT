@@ -250,14 +250,24 @@ function draw() {
   const GOLD = '#f2c46d', LN = '#d4a646', BL = '#5ca9ff', W = '#fff', SOFT = '#dfe6f7';
   const ye = S.style === 'year';   // แบบสิ้นปี: ชื่อเรื่องมีปี ทองไล่สี และไม่แสดงวันที่ของข้อมูล
   const gold = (y0, y1) => { if (!ye) return GOLD; const g = cx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff0c9'); g.addColorStop(.45, '#f4c86f'); g.addColorStop(1, '#c98f2e'); return g; };
-  const box = (x, y, w, h, c) => { cx.fillStyle = '#0d1a3f'; cx.fillRect(x, y, w, h); cx.strokeStyle = c; cx.lineWidth = 2; cx.strokeRect(x, y, w, h); };
+  const box = (x, y, w, h, c) => { cx.fillStyle = ye ? '#0a1128' : '#0d1a3f'; cx.fillRect(x, y, w, h); cx.strokeStyle = c; cx.lineWidth = 2; cx.strokeRect(x, y, w, h); };
   const rect = (x, y, w, h, c) => { cx.fillStyle = c; cx.fillRect(x, y, w, h); };
   cx.setTransform(2, 0, 0, 2, 0, 0); cx.textBaseline = 'alphabetic';
-  const g = cx.createLinearGradient(0, 0, 0, 1020); g.addColorStop(0, '#10265a'); g.addColorStop(1, '#040a1f');
+  const g = cx.createLinearGradient(0, 0, 0, 1020); g.addColorStop(0, ye ? '#0c1533' : '#10265a'); g.addColorStop(1, ye ? '#03060f' : '#040a1f');
   rect(0, 0, 1020, 1020, g);
-  cx.strokeStyle = LN; cx.lineWidth = 4; cx.strokeRect(17, 17, 986, 986);
-  cx.strokeStyle = 'rgba(212,166,70,.3)'; cx.lineWidth = 1; cx.strokeRect(27.5, 27.5, 965, 965);
-  for (const [x, y] of [[17, 17], [1003, 17], [17, 1003], [1003, 1003]]) { cx.fillStyle = GOLD; cx.beginPath(); cx.moveTo(x, y - 12); cx.lineTo(x + 12, y); cx.lineTo(x, y + 12); cx.lineTo(x - 12, y); cx.fill(); }
+  if (ye) {
+    // กรอบแบบสิ้นปี: เส้นทองไล่สี เส้นในหักมุมรับเพชรทั้งสี่มุม
+    const fg = cx.createLinearGradient(0, 0, 1020, 1020); [[0, '#fbe3ae'], [.3, '#c98f2e'], [.5, '#fbe3ae'], [.7, '#c98f2e'], [1, '#fbe3ae']].forEach(([o, c]) => fg.addColorStop(o, c));
+    cx.strokeStyle = fg; cx.lineWidth = 5; cx.strokeRect(14.5, 14.5, 991, 991);
+    const a = 27, z = 993, k = 13; cx.lineWidth = 1.5; cx.beginPath();
+    [[a + k, a], [z - k, a], [z - k, a + k], [z, a + k], [z, z - k], [z - k, z - k], [z - k, z], [a + k, z], [a + k, z - k], [a, z - k], [a, a + k], [a + k, a + k]].forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y));
+    cx.closePath(); cx.stroke();
+    for (const [x, y] of [[29, 29], [991, 29], [29, 991], [991, 991]]) { cx.fillStyle = fg; cx.beginPath(); cx.moveTo(x, y - 6); cx.lineTo(x + 6, y); cx.lineTo(x, y + 6); cx.lineTo(x - 6, y); cx.fill(); }
+  } else {
+    cx.strokeStyle = LN; cx.lineWidth = 4; cx.strokeRect(17, 17, 986, 986);
+    cx.strokeStyle = 'rgba(212,166,70,.3)'; cx.lineWidth = 1; cx.strokeRect(27.5, 27.5, 965, 965);
+    for (const [x, y] of [[17, 17], [1003, 17], [17, 1003], [1003, 1003]]) { cx.fillStyle = GOLD; cx.beginPath(); cx.moveTo(x, y - 12); cx.lineTo(x + 12, y); cx.lineTo(x, y + 12); cx.lineTo(x - 12, y); cx.fill(); }
+  }
 
   const fLogo = font('B', 700, 'Mutual Funds', 191), fAs = font('T', 400, 'Data as of 22/12/2026', 250), fTi = font('X', 700, 'Auto Top Funds Portfolio', 648),
     fHd = font('T', 400, 'Total Net Cash', 248), fBig = font('X', 700, '0,000.0 M', 362), fS = font('T', 400, '00.0% of the 10,000 M target', 309),
@@ -265,7 +275,7 @@ function draw() {
   rect(63, 50, 2, 45, '#f3ebd7');
   put('BLS', 72, 68, fLogo, '#f3ebd7'); put('Mutual Funds', 71, 95, fLogo, '#f3ebd7');
   if (ye) {
-    put('Year-End Summary', 973, 84, font('B', 700, 'Year-End Summary', 232), gold(62, 90), 'right');
+    rect(732, 54, 242, 42, gold(54, 96)); put('Year-End Summary', 853, 82, font('B', 700, 'Year-End Summary', 206), '#0c1533', 'center');
     const f = font('X', 700, 'Auto Top Funds', 440), t = 'Auto Top Funds '; cx.font = f();
     const tw = cx.measureText(t).width, x = 510 - (tw + cx.measureText(String(D.y)).width) / 2;
     put(t, x, 174, f, W); put(String(D.y), x + tw, 174, f, gold(132, 176));
@@ -274,15 +284,15 @@ function draw() {
     put('Auto Top Funds Portfolio', 510, 173, fTi, W, 'center');
   }
 
-  box(46, 203.5, 444, 313, LN); box(530, 203.5, 444, 313, '#3f7fd6'); box(46, 536.5, 928, 437, LN);
+  box(46, 203.5, 444, 313, LN); box(530, 203.5, 444, 313, ye ? LN : '#3f7fd6'); box(46, 536.5, 928, 437, LN);
   put('Total AUM', 70, 251, fHd, W); put('Total Net Cash', 554, 251, fHd, W);
-  if (ye) { const f = font('X', 700, '0,000.0 M ', 404); put(f1(D.aum) + ' M', 71, 347, f, gold(287, 350), 'left', 396); put(f1(D.total) + ' M', 555, 347, f, BL, 'left', 396); }
+  if (ye) { const f = font('X', 700, '0,000.0 M ', 404); put(f1(D.aum) + ' M', 71, 347, f, gold(287, 350), 'left', 396); put(f1(D.total) + ' M', 555, 347, f, W, 'left', 396); }
   else { put(f1(D.aum) + ' M', 72, 343, fBig, GOLD, 'left', 396); put(f1(D.total) + ' M', 556, 343, fBig, BL, 'left', 396); }
   rect(70, 373, 397, 21, '#2a3558'); rect(70, 373, 397 * Math.max(0, Math.min(1, D.aum / S.target)), 21, gold(368, 400));
   put(f1(D.aum / S.target * 100) + '% of the ' + f01(S.target) + ' M target', 70, 434, fS, W, 'left', 396);
 
   const top = Math.max(D.prior, D.net, 1);
-  [[D.pl, D.prior, 380, '#3d74c6', W], [String(D.y), D.net, 437, BL, '#0a1433']].forEach(([l, v, y, c, tc]) => {
+  [[D.pl, D.prior, 380, ye ? '#55607f' : '#3d74c6', W], [String(D.y), D.net, 437, ye ? gold(437, 484) : BL, '#0a1433']].forEach(([l, v, y, c, tc]) => {
     const w = 287 * Math.max(0, v) / top, s = f01(v) + ' M';
     put(l, 554, y + 28, fY, '#d3dcf0'); rect(663, y, w, 47, c);
     cx.font = fV(); const fits = cx.measureText(s).width + 16 <= w;
@@ -298,7 +308,7 @@ function draw() {
     put(e, x, 941, fM, i <= n ? SOFT : '#6d7a9e', 'center');
     if (i > n || !A[i]) return;
     const h = 253 * Math.max(0, A[i].v) / mx;
-    rect(x - 24, 895 - h, 48, h, i === n ? gold(895 - h, 895) : '#4a5f96');
+    rect(x - 24, 895 - h, 48, h, i === n ? gold(895 - h, 895) : ye ? '#55607f' : '#4a5f96');
     put(f0(A[i].v), x, 895 - h - 18, fN, W, 'center', 70);
   });
 }
