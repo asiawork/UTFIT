@@ -276,7 +276,6 @@ function draw() {
   rect(63, 50, 2, 45, '#f3ebd7');
   put('BLS', 72, 68, fLogo, '#f3ebd7'); put('Mutual Funds', 71, 95, fLogo, '#f3ebd7');
   if (ye) {
-    rect(732, 54, 242, 42, gold(54, 96)); put('Year-End Summary', 853, 82, font('B', 700, 'Year-End Summary', 206), '#0c1533', 'center');
     const f = font('X', 700, 'Auto Top Funds', 440), t = 'Auto Top Funds '; cx.font = f();
     const tw = cx.measureText(t).width, x = 510 - (tw + cx.measureText(String(D.y)).width) / 2;
     put(t, x, 174, f, W); put(String(D.y), x + tw, 174, f, gold(132, 176));
