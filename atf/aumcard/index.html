@@ -264,10 +264,14 @@ function draw() {
   rect(70, 373, 397, 21, '#2a3558'); rect(70, 373, 397 * Math.max(0, Math.min(1, D.aum / S.target)), 21, GOLD);
   put(f1(D.aum / S.target * 100) + '% of the ' + f01(S.target) + ' M target', 70, 434, fS, W, 'left', 396);
 
+  // การเติบโตเทียบ ม.ค. ปีเดียวกัน (ไม่โชว์ถ้าไม่มียอด ม.ค. หรือยังไม่โต)
+  const jan = S.aum[D.y][0], gx = D.m > 1 && jan && jan.v > 0 ? D.aum / jan.v : 0;
+  if (gx >= 1.1) { const w = put(gx.toFixed(1) + 'x', 70, 490, font('X', 700, '2.9x', 84), GOLD); put('vs January ' + D.y, 70 + w + 14, 490, fS, W); }
+
   const top = Math.max(D.prior, D.net, 1);
   [[D.pl, D.prior, 380, '#3d74c6', W], [String(D.y), D.net, 437, BL, '#0a1433']].forEach(([l, v, y, c, tc]) => {
     const w = 287 * Math.max(0, v) / top, s = f01(v) + ' M';
-    put(l, 554, y + 28, fY, '#d3dcf0'); rect(663, y, w, 47, c);
+    if (l === String(D.y)) put(l, 554, y + 30, font('B', 700, '2026', 62), W); else put(l, 554, y + 28, fY, '#d3dcf0'); rect(663, y, w, 47, c);
     cx.font = fV(); const fits = cx.measureText(s).width + 16 <= w;
     put(s, fits ? 674 : 663 + w + 10, y + 30, fV, fits ? tc : W);
   });
@@ -278,11 +282,11 @@ function draw() {
   rect(78, 895, 864, 1, '#333f5f');
   EN.forEach((e, i) => {
     const x = 114.5 + 72 * i;
-    put(e, x, 941, fM, i <= n ? SOFT : '#6d7a9e', 'center');
+    put(e, x, 941, i === n ? font('B', 700, 'Dec', 46) : fM, i === n ? GOLD : i < n ? SOFT : '#6d7a9e', 'center');
     if (i > n || !A[i]) return;
     const h = 253 * Math.max(0, A[i].v) / mx;
     rect(x - 24, 895 - h, 48, h, i === n ? GOLD : '#4a5f96');
-    put(f0(A[i].v), x, 895 - h - 18, fN, W, 'center', 70);
+    put(f0(A[i].v), x, 895 - h - 18, i === n ? font('B', 700, '0,000', 74) : fN, i === n ? GOLD : W, 'center', 78);
   });
 }
 
