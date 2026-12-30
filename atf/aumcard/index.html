@@ -70,7 +70,7 @@
     <section class="out">
       <div class="hold" id="hold">ยังไม่มีข้อมูล</div>
       <canvas id="cv" width="2040" height="2040" hidden></canvas>
-      <img id="im" alt="รูปสรุป Auto Top Funds Portfolio" hidden>
+      <img id="im" alt="รูปสรุป Auto Top Funds" hidden>
       <div class="row"><button class="b p" id="sh" disabled hidden>แชร์รูป</button><button class="b" id="cpI" disabled>คัดลอกรูป</button><button class="b" id="dl" disabled>บันทึกรูป</button></div>
       <div class="note" id="fnote" hidden><div id="fmsg"></div><div class="row"><label class="b fb"><input type="file" id="ffile" multiple>เลือกไฟล์ฟอนต์ BLS</label></div></div>
     </section>
@@ -248,15 +248,15 @@ function draw() {
   cx.strokeStyle = 'rgba(212,166,70,.3)'; cx.lineWidth = 1; cx.strokeRect(27.5, 27.5, 965, 965);
   for (const [x, y] of [[17, 17], [1003, 17], [17, 1003], [1003, 1003]]) { cx.fillStyle = GOLD; cx.beginPath(); cx.moveTo(x, y - 12); cx.lineTo(x + 12, y); cx.lineTo(x, y + 12); cx.lineTo(x - 12, y); cx.fill(); }
 
-  const fLogo = font('B', 700, 'Mutual Funds', 191), fAs = font('T', 400, 'Data as of 22/12/2026', 250), fTi = font('X', 700, 'Auto Top Funds Portfolio', 648),
+  const fLogo = font('B', 700, 'Mutual Funds', 191), fAs = font('T', 400, 'Data as of 22/12/2026', 250), fTi = font('X', 700, 'Auto Top Funds', 440),
     fHd = font('T', 400, 'Total Net Cash', 248), fBig = font('X', 700, '0,000.0 M', 394), fS = font('T', 400, '00.0% of the 10,000 M target', 309),
     fY = font('T', 400, '2022-25', 93), fV = font('T', 400, '0,000.0 M', 119), fC = font('T', 400, 'AUM 2026 (Million Baht)', 305), fN = font('T', 400, '0,000', 59), fM = font('T', 400, 'Jan', 39);
   rect(63, 50, 2, 45, '#f3ebd7');
   put('BLS', 72, 68, fLogo, '#f3ebd7'); put('Mutual Funds', 71, 95, fLogo, '#f3ebd7');
   put('Data as of ' + dmy(D), 973, 84, fAs, '#b9c4e0', 'right');
   // ชื่อเรื่องตามด้วยปีสีทอง จัดกลางทั้งบรรทัด
-  cx.font = fTi(); const tt = 'Auto Top Funds Portfolio ', tw = cx.measureText(tt).width, tx = 510 - (tw + cx.measureText(String(D.y)).width) / 2;
-  put(tt, tx, 171, fTi, W); put(String(D.y), tx + tw, 171, fTi, GOLD);
+  cx.font = fTi(); const tt = 'Auto Top Funds ', tw = cx.measureText(tt).width, tx = 510 - (tw + cx.measureText(String(D.y)).width) / 2;
+  put(tt, tx, 174, fTi, W); put(String(D.y), tx + tw, 174, fTi, GOLD);
 
   box(46, 203.5, 444, 313, LN); box(530, 203.5, 444, 313, '#3f7fd6'); box(46, 536.5, 928, 437, LN);
   put('Total AUM', 70, 251, fHd, W); put('Total Net Cash', 554, 251, fHd, W);
