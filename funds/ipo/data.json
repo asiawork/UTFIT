@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-31",
+"updated": "2027-01-01",
 "funds": [
 {
 "id": "M1110_2569|",
@@ -20,7 +20,7 @@
 "ter": 0.0,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1110_2569.pdf",
 "retail": true,
-"seen": "2026-12-31"
+"seen": "2027-01-01"
 },
 {
 "id": "M1155_2569|",
@@ -755,7 +755,7 @@
 "ter": null,
 "pros": null,
 "retail": true,
-"seen": "2026-12-31"
+"seen": "2027-01-01"
 },
 {
 "id": "M0056_2565|",
@@ -776,7 +776,7 @@
 "ter": null,
 "pros": null,
 "retail": false,
-"seen": "2026-12-31"
+"seen": "2027-01-01"
 },
 {
 "id": "M1256_2569|",
@@ -797,7 +797,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1256_2569.pdf",
 "retail": true,
-"seen": "2026-12-31"
+"seen": "2027-01-01"
 },
 {
 "id": "M1261_2569|",
@@ -818,7 +818,7 @@
 "ter": 0.06,
 "pros": "https://secdocumentstorage.blob.core.windows.net/fundfactsheet/M1261_2569.pdf",
 "retail": true,
-"seen": "2026-12-31"
+"seen": "2027-01-01"
 }
 ]
 }
